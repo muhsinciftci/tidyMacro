@@ -50,7 +50,7 @@ def _np(x):
     return x
 
 
-def close(py, r, what=""):
+def close(py, r, what="", rtol=RTOL, atol=ATOL):
     py, r = _np(py), _np(r)
     py = np.asarray(py, dtype=float)
     r = np.asarray(r, dtype=float)
@@ -61,7 +61,7 @@ def close(py, r, what=""):
     if py.size == 1 and r.size == 1:                      # R scalars are length-1 vectors
         py, r = py.reshape(()), r.reshape(())
     assert py.shape == r.shape, f"{what}: shape {py.shape} vs R {r.shape}"
-    np.testing.assert_allclose(py, r, rtol=RTOL, atol=ATOL, err_msg=what)
+    np.testing.assert_allclose(py, r, rtol=rtol, atol=atol, err_msg=what)
 
 
 def scalar(x):
@@ -798,6 +798,12 @@ def test_lpiv():
     assert set(d["band"]) == {"90%", "68%"}
 
 
+# Nonlinear LP with HAC SEs: the reference was generated on Linux and the
+# HAC standard errors differ by ~1e-8 relative on other BLAS/platforms.
+# atol covers band entries close to zero (abs. diff ~6e-9 seen on macOS).
+NLLP_RTOL, NLLP_ATOL = 1e-7, 1e-8
+
+
 def test_nllp():
     c = load_case("nllp")
     tt = c["inputs/tt"]
@@ -813,17 +819,17 @@ def test_nllp():
                       n_threads=2)
     for nm, f in (("state", st), ("sign", sg), ("cubic", cu)):
         for k in ("irfs", "irfs_se", "irfs_cov", "diff", "diff_se", "nobs"):
-            close(f[k], c[f"output/{nm}/{k}"], f"{nm}:{k}")
-    close(st["irfs_upper"], c["output/state/irfs_upper"], "state upper")
-    close(sg["irfs_upper"]["68"], c["output/sign/irfs_upper/68"], "sign upper 68")
-    close(st["betas"]["h3"], c["output/state/betas/h3"], "betas h3")
+            close(f[k], c[f"output/{nm}/{k}"], f"{nm}:{k}", rtol=NLLP_RTOL, atol=NLLP_ATOL)
+    close(st["irfs_upper"], c["output/state/irfs_upper"], "state upper", rtol=NLLP_RTOL, atol=NLLP_ATOL)
+    close(sg["irfs_upper"]["68"], c["output/sign/irfs_upper/68"], "sign upper 68", rtol=NLLP_RTOL, atol=NLLP_ATOL)
+    close(st["betas"]["h3"], c["output/state/betas/h3"], "betas h3", rtol=NLLP_RTOL, atol=NLLP_ATOL)
     for nm, d in (("tidy_state", st.tidy()), ("tidy_sign", sg.tidy(difference=False)),
                   ("pred", cu.predict(size=2)), ("pred_state", st.predict(state=0.3))):
         r = c[f"output/{nm}"]
         assert list(d.columns) == list(r.columns), (nm, list(d.columns), list(r.columns))
         for col in d.columns:
             if pd.api.types.is_numeric_dtype(r[col]):
-                close(d[col], r[col], f"{nm}:{col}")
+                close(d[col], r[col], f"{nm}:{col}", rtol=NLLP_RTOL, atol=NLLP_ATOL)
             else:
                 assert _strs(d[col]) == _strs(r[col]), (nm, col)
     assert "Nonlinear Local Projections" in repr(st)
