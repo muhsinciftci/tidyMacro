@@ -53,6 +53,7 @@ template <typename... Args>
 inline void tm_printf(const char* fmt, Args... args) {
   std::printf(fmt, args...);
 }
+inline void tm_printf(const char* msg) { std::fputs(msg, stdout); }
 
 // Warnings are collected per thread and handed to the host language by the
 // binding after the call (Python: warnings.warn). Call on the main thread.
@@ -171,6 +172,9 @@ template <typename... Args>
 inline void tm_printf(const char* fmt, Args&&... args) {
   Rprintf(fmt, std::forward<Args>(args)...);
 }
+// Plain-message overload: a format string that is not a literal triggers
+// -Wformat-security (CRAN flags it), so print it through "%s".
+inline void tm_printf(const char* msg) { Rprintf("%s", msg); }
 
 inline double tm_qnorm(double p) { return R::qnorm(p, 0.0, 1.0, 1, 0); }
 
