@@ -55,9 +55,11 @@ response is maximised.}
 \item{cumulate}{Integer vector of variable indices (1-based) whose
 responses should be cumulated. Defaults to no cumulation.}
 
-\item{scaling}{Optional length-two numeric vector. Responses are divided
-by the impact response of variable \code{scaling[1]} multiplied by
-\code{scaling[2]}, when that product is nonzero. Default \code{NULL}.}
+\item{scaling}{Optional length-two numeric vector. Every draw is scaled
+so that the impact response of variable \code{scaling[1]} equals
+\code{scaling[2]}, as in \code{\link{fBQIRF}}. Draws with a zero impact
+response are dropped. Before version 1.2.0 the impact response was set
+to \code{1 / scaling[2]}. Default \code{NULL}.}
 
 \item{exog}{T x M matrix of exogenous variables, required when the
 original VAR included them; otherwise \code{NULL}.}

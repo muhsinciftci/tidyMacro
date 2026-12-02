@@ -1,7 +1,5 @@
-#include <RcppArmadillo.h>
-#include "fCompanionMatrix.h"
+#include "fCompanionMatrix_core.h"
 #include "fRemoveBias.h"
-// [[Rcpp::depends(RcppArmadillo)]]
 
 static double max_modulus(const arma::mat& beta, int c, int p) {
     CompanionMatrixResult comp = fCompanionMatrix_cpp(beta, c, p);

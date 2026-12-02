@@ -1,8 +1,6 @@
-#include <RcppArmadillo.h>
 #include "se_cluster.h"
 #include <cstdint>
 #include <unordered_map>
-// [[Rcpp::depends(RcppArmadillo)]]
 
 arma::mat se_cluster_sums_cpp(const arma::mat& scores,
                               const std::vector<arma::uword>& gid,

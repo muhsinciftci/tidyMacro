@@ -1,0 +1,44 @@
+[
+  {
+    "path": "inputs/beta",
+    "type": "float64",
+    "dim": [
+      7,
+      3
+    ],
+    "file": "inputs__beta.bin"
+  },
+  {
+    "path": "inputs/c",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "inputs__c.bin"
+  },
+  {
+    "path": "inputs/p",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "inputs__p.bin"
+  },
+  {
+    "path": "output/comp",
+    "type": "float64",
+    "dim": [
+      6,
+      6
+    ],
+    "file": "output__comp.bin"
+  },
+  {
+    "path": "output/N",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "output__N.bin"
+  }
+]

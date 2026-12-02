@@ -1,0 +1,53 @@
+[
+  {
+    "path": "inputs/y",
+    "type": "float64",
+    "dim": [
+      300,
+      3
+    ],
+    "file": "inputs__y.bin"
+  },
+  {
+    "path": "inputs/p",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "inputs__p.bin"
+  },
+  {
+    "path": "inputs/c",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "inputs__c.bin"
+  },
+  {
+    "path": "inputs/horizon",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "inputs__horizon.bin"
+  },
+  {
+    "path": "inputs/S",
+    "type": "float64",
+    "dim": [
+      3,
+      3
+    ],
+    "file": "inputs__S.bin"
+  },
+  {
+    "path": "output",
+    "type": "float64",
+    "dim": [
+      3,
+      13
+    ],
+    "file": "output.bin"
+  }
+]

@@ -1,0 +1,151 @@
+[
+  {
+    "path": "inputs/df",
+    "type": "data.frame",
+    "file": "inputs__df.csv"
+  },
+  {
+    "path": "output/a/irfs",
+    "type": "float64",
+    "dim": [
+      7,
+      1
+    ],
+    "file": "output__a__irfs.bin"
+  },
+  {
+    "path": "output/a/irfs_se",
+    "type": "float64",
+    "dim": [
+      7,
+      1
+    ],
+    "file": "output__a__irfs_se.bin"
+  },
+  {
+    "path": "output/a/Fstat_fs",
+    "type": "float64",
+    "dim": [
+      7,
+      1
+    ],
+    "file": "output__a__Fstat_fs.bin"
+  },
+  {
+    "path": "output/a/rsqr_fs",
+    "type": "float64",
+    "dim": [
+      7,
+      1
+    ],
+    "file": "output__a__rsqr_fs.bin"
+  },
+  {
+    "path": "output/a/nobs",
+    "type": "int32",
+    "dim": [
+      7,
+      1
+    ],
+    "file": "output__a__nobs.bin"
+  },
+  {
+    "path": "output/a/irfs_upper/90",
+    "type": "float64",
+    "dim": [
+      7,
+      1
+    ],
+    "file": "output__a__irfs_upper__90.bin"
+  },
+  {
+    "path": "output/a/irfs_upper/68",
+    "type": "float64",
+    "dim": [
+      7,
+      1
+    ],
+    "file": "output__a__irfs_upper__68.bin"
+  },
+  {
+    "path": "output/a/irfs_lower/90",
+    "type": "float64",
+    "dim": [
+      7,
+      1
+    ],
+    "file": "output__a__irfs_lower__90.bin"
+  },
+  {
+    "path": "output/a/irfs_lower/68",
+    "type": "float64",
+    "dim": [
+      7,
+      1
+    ],
+    "file": "output__a__irfs_lower__68.bin"
+  },
+  {
+    "path": "output/b/irfs",
+    "type": "float64",
+    "dim": [
+      5,
+      2
+    ],
+    "file": "output__b__irfs.bin"
+  },
+  {
+    "path": "output/b/irfs_se",
+    "type": "float64",
+    "dim": [
+      5,
+      2
+    ],
+    "file": "output__b__irfs_se.bin"
+  },
+  {
+    "path": "output/b/Fstat_fs",
+    "type": "float64",
+    "dim": [
+      5,
+      2
+    ],
+    "file": "output__b__Fstat_fs.bin"
+  },
+  {
+    "path": "output/b/rsqr_fs",
+    "type": "float64",
+    "dim": [
+      5,
+      2
+    ],
+    "file": "output__b__rsqr_fs.bin"
+  },
+  {
+    "path": "output/b/nobs",
+    "type": "int32",
+    "dim": [
+      5,
+      2
+    ],
+    "file": "output__b__nobs.bin"
+  },
+  {
+    "path": "output/b/irfs_upper",
+    "type": "float64",
+    "dim": [
+      5,
+      2
+    ],
+    "file": "output__b__irfs_upper.bin"
+  },
+  {
+    "path": "output/b/irfs_lower",
+    "type": "float64",
+    "dim": [
+      5,
+      2
+    ],
+    "file": "output__b__irfs_lower.bin"
+  }
+]

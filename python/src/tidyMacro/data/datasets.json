@@ -1,0 +1,1526 @@
+{
+  "ACR2019": {
+    "title": "Arias, Caldara & Rubio-Ramirez (2019) Data with the Romer-Romer Instrument",
+    "nrow": 516,
+    "columns": [
+      {
+        "name": "Date",
+        "type": "date",
+        "tz": null,
+        "description": "Month start date (Date), 1965-01 - 2007-12",
+        "check": {
+          "na": 0,
+          "first": "1965-01-01",
+          "last": "2007-12-01"
+        }
+      },
+      {
+        "name": "Real GDP",
+        "type": "double",
+        "tz": null,
+        "description": "Monthly real GDP, level (interpolated to monthly)",
+        "check": {
+          "na": 0,
+          "sum": 4349972.70000001,
+          "first": "3854.9879734142801",
+          "last": "15007.6039498467"
+        }
+      },
+      {
+        "name": "GDP Deflator",
+        "type": "double",
+        "tz": null,
+        "description": "Monthly GDP deflator, level",
+        "check": {
+          "na": 0,
+          "sum": 28941.717,
+          "first": "18.5807201691835",
+          "last": "98.252418081271699"
+        }
+      },
+      {
+        "name": "Commodity Price Idx.",
+        "type": "double",
+        "tz": null,
+        "description": "Commodity price index, level",
+        "check": {
+          "na": 0,
+          "sum": 73047.9812832274,
+          "first": "58.515095000000002",
+          "last": "354.15883333333301"
+        }
+      },
+      {
+        "name": "Total Reserves",
+        "type": "double",
+        "tz": null,
+        "description": "Total reserves, level",
+        "check": {
+          "na": 0,
+          "sum": 16525.89,
+          "first": "11.952",
+          "last": "43.133000000000003"
+        }
+      },
+      {
+        "name": "Non-Borrowed Reserves",
+        "type": "double",
+        "tz": null,
+        "description": "Non-borrowed reserves, level",
+        "check": {
+          "na": 0,
+          "sum": 16137.778,
+          "first": "11.653",
+          "last": "27.702000000000002"
+        }
+      },
+      {
+        "name": "Fed. Funds Rate",
+        "type": "double",
+        "tz": null,
+        "description": "Federal funds rate, in percent",
+        "check": {
+          "na": 0,
+          "sum": 3322.38,
+          "first": "3.8999999999999999",
+          "last": "4.2400000000000002"
+        }
+      },
+      {
+        "name": "RR",
+        "type": "double",
+        "tz": null,
+        "description": "Romer-Romer narrative monetary policy shock, in percentage points. NA before January 1969, where the series does not exist.",
+        "check": {
+          "na": 48,
+          "sum": 1.50000000042044e-06,
+          "first": "0",
+          "last": "-0.0615589"
+        }
+      }
+    ],
+    "doc": "Arias, Caldara & Rubio-Ramirez (2019) Data with the Romer-Romer Instrument\n\nMonthly US data for the six-variable monetary policy VAR of Arias, Caldara\nand Rubio-Ramirez (2019), together with the Romer and Romer (2004)\nnarrative monetary policy shock used as an external instrument. Covers\nJanuary 1965 - December 2007.\n\nFormat: a DataFrame with 516 rows and 8 columns:\n  Date: Month start date (Date), 1965-01 - 2007-12\n  Real GDP: Monthly real GDP, level (interpolated to monthly)\n  GDP Deflator: Monthly GDP deflator, level\n  Commodity Price Idx.: Commodity price index, level\n  Total Reserves: Total reserves, level\n  Non-Borrowed Reserves: Non-borrowed reserves, level\n  Fed. Funds Rate: Federal funds rate, in percent\n  RR: Romer-Romer narrative monetary policy shock, in percentage points.\n    NA before January 1969, where the series does not exist.\n\nDetails:\nThe first six series are the same variables as Uhlig2005 and ADRR2018,\nwhich makes the three directly comparable. They are stored as levels rather\nthan logs: the replication code takes 100 * log() of all but the funds rate\nbefore estimation, and that transformation is left explicit rather than\nbaked into the object.\n\nRR is a narrative instrument, so the 118 exact zeros inside its observed\nspan are genuine months without an identified policy change, not missing\ndata. The 48 leading NA values form one contiguous block, so the instrument\naligns with a single sub-sample of the VAR.\n\nObtained from the replication package of Braun and Bruggemann (2023)\n(https://github.com/r-a-braun/SVAR-IVSR), file dataset_ACR.mat, which\ncarries the Arias, Caldara and Rubio-Ramirez dataset. Note that Braun and\nBruggemann identify the model with zero restrictions and sign restrictions\non both B and \\eqn{A_0 = B^{-1}} in a proxy-augmented Bayesian setup;\nfSignRestr implements the different scheme of Cesa-Bianchi and Sokol\n(2022), so this object supports their data, not a replication of their\nresults.\n\nReferences:\nArias, J. E., Caldara, D., & Rubio-Ramirez, J. F. (2019). The systematic\ncomponent of monetary policy in SVARs: An agnostic identification\nprocedure. Journal of Monetary Economics, 101, 1-13.\ndoi:10.1016/j.jmoneco.2018.07.011\n\nBraun, R., & Bruggemann, R. (2023). Identification of SVAR Models by\nCombining Sign Restrictions With External Instruments. \\emph{Journal of\nBusiness & Economic Statistics}, 41(4), 1077-1089.\ndoi:10.1080/07350015.2022.2104857\n\nRomer, C. D., & Romer, D. H. (2004). A New Measure of Monetary Shocks:\nDerivation and Implications. American Economic Review, 94(4), 1055-1084.\ndoi:10.1257/0002828042002651\n\nSee also:\nfSignRestr, Uhlig2005, ADRR2018\n\nExample:\n  import tidyMacro as tm\n  df = tm.load_data(\"ACR2019\")"
+  },
+  "ADRR2018": {
+    "title": "Antolin-Diaz & Rubio-Ramirez (2018) Data",
+    "nrow": 515,
+    "columns": [
+      {
+        "name": "Date",
+        "type": "date",
+        "tz": null,
+        "description": "Month start date (Date), 1965-01 - 2007-11",
+        "check": {
+          "na": 0,
+          "first": "1965-01-01",
+          "last": "2007-11-01"
+        }
+      },
+      {
+        "name": "Real GDP",
+        "type": "double",
+        "tz": null,
+        "description": "Log real GDP, interpolated to monthly frequency",
+        "check": {
+          "na": 0,
+          "sum": 4616.13774713845,
+          "first": "8.2571823404574776",
+          "last": "9.6175286299418552"
+        }
+      },
+      {
+        "name": "GDP Deflator",
+        "type": "double",
+        "tz": null,
+        "description": "Log GDP deflator, interpolated to monthly frequency",
+        "check": {
+          "na": 0,
+          "sum": 2011.66507951445,
+          "first": "2.9233244851914368",
+          "last": "4.5843754894999629"
+        }
+      },
+      {
+        "name": "Commodity Price Idx.",
+        "type": "double",
+        "tz": null,
+        "description": "Log commodity price index",
+        "check": {
+          "na": 0,
+          "sum": 10808.3364194482,
+          "first": "20.18738040609907",
+          "last": "21.986782612290099"
+        }
+      },
+      {
+        "name": "Total Reserves",
+        "type": "double",
+        "tz": null,
+        "description": "Log total reserves",
+        "check": {
+          "na": 0,
+          "sum": 1723.34494326849,
+          "first": "2.4808986283904608",
+          "last": "3.765724747810848"
+        }
+      },
+      {
+        "name": "Non-Borrowed Reserves",
+        "type": "double",
+        "tz": null,
+        "description": "Log non-borrowed reserves",
+        "check": {
+          "na": 0,
+          "sum": 1706.52318337589,
+          "first": "2.4555636575911262",
+          "last": "3.7572387916272789"
+        }
+      },
+      {
+        "name": "Fed. Funds Rate",
+        "type": "double",
+        "tz": null,
+        "description": "Federal funds rate, in percent",
+        "check": {
+          "na": 0,
+          "sum": 3318.14,
+          "first": "3.8999999999999999",
+          "last": "4.4900000000000002"
+        }
+      }
+    ],
+    "doc": "Antolin-Diaz & Rubio-Ramirez (2018) Data\n\nMonthly US data used to replicate the narrative sign-restriction VAR of\nAntolin-Diaz and Rubio-Ramirez (2018), covering January 1965 - November\n2007. The variables are those of Uhlig2005; the sample runs four years\nlonger.\n\nFormat: a DataFrame with 515 rows and 7 columns:\n  Date: Month start date (Date), 1965-01 - 2007-11\n  Real GDP: Log real GDP, interpolated to monthly frequency\n  GDP Deflator: Log GDP deflator, interpolated to monthly frequency\n  Commodity Price Idx.: Log commodity price index\n  Total Reserves: Log total reserves\n  Non-Borrowed Reserves: Log non-borrowed reserves\n  Fed. Funds Rate: Federal funds rate, in percent\n\nDetails:\nThe paper keeps Uhlig's sign restrictions and adds two narrative\nconstraints tied to the Volcker announcement of October 1979: the monetary\npolicy shock was positive that month (a Type 1, sign restriction), and it\nwas the dominant contributor to the unexpected move in the funds rate (a\nType 2, dominance restriction). Both are imposed by fSignRestr through its\nnarrative argument.\n\nEstimation follows footnote 8 of the paper and uses no constant, the data\nhaving been demeaned. Unlike Uhlig2005, the log-level series are used as\nstored, without rescaling by 100.\n\nData taken from the replication files of the VAR Toolbox of Ambrogio\nCesa-Bianchi (https://github.com/ambropo/VAR-Toolbox).\n\nReferences:\nAntolin-Diaz, J., & Rubio-Ramirez, J. F. (2018). Narrative Sign\nRestrictions for SVARs. American Economic Review, 108(10), 2802-2829.\ndoi:10.1257/aer.20161852\n\nSee also:\nfSignRestr, Uhlig2005\n\nExample:\n  import tidyMacro as tm\n  df = tm.load_data(\"ADRR2018\")"
+  },
+  "BankingDeregulation": {
+    "title": "US Banking Deregulation and the Labor Share",
+    "nrow": 1242,
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "tz": null,
+        "description": "Integer state identifier",
+        "check": {
+          "na": 0,
+          "sum": 33858,
+          "first": "2",
+          "last": "51"
+        }
+      },
+      {
+        "name": "state",
+        "type": "string",
+        "tz": null,
+        "description": "State abbreviation",
+        "check": {
+          "na": 0,
+          "first": "AL",
+          "last": "WY",
+          "n_unique": 46
+        }
+      },
+      {
+        "name": "year",
+        "type": "integer",
+        "tz": null,
+        "description": "Year, 1970–1996",
+        "check": {
+          "na": 0,
+          "sum": 2462886,
+          "first": "1970",
+          "last": "1996"
+        }
+      },
+      {
+        "name": "lshare",
+        "type": "double",
+        "tz": null,
+        "description": "Private labor share (compensation / private GSP)",
+        "check": {
+          "na": 0,
+          "sum": 653.235364049673,
+          "first": "0.55098873376846313",
+          "last": "0.34928762912750244"
+        }
+      },
+      {
+        "name": "bank",
+        "type": "double",
+        "tz": null,
+        "description": "Inter-state banking deregulation in force (0/1)",
+        "check": {
+          "na": 0,
+          "sum": 489,
+          "first": "0",
+          "last": "1"
+        }
+      },
+      {
+        "name": "branch",
+        "type": "double",
+        "tz": null,
+        "description": "Intra-state branching deregulation in force (0/1)",
+        "check": {
+          "na": 0,
+          "sum": 679,
+          "first": "0",
+          "last": "1"
+        }
+      },
+      {
+        "name": "grgsp",
+        "type": "double",
+        "tz": null,
+        "description": "Growth rate of gross state product",
+        "check": {
+          "na": 46,
+          "sum": 40.197642326355,
+          "first": "0.038530826568603516",
+          "last": "0.057299137115478516"
+        }
+      },
+      {
+        "name": "corptax",
+        "type": "double",
+        "tz": null,
+        "description": "State corporate tax rate",
+        "check": {
+          "na": 22,
+          "sum": 7593.1900074482,
+          "first": "5",
+          "last": "0"
+        }
+      },
+      {
+        "name": "unionmem",
+        "type": "double",
+        "tz": null,
+        "description": "Union membership share",
+        "check": {
+          "na": 0,
+          "sum": 22858.5000033379,
+          "first": "22.799999237060547",
+          "last": "10"
+        }
+      },
+      {
+        "name": "popgrowth",
+        "type": "double",
+        "tz": null,
+        "description": "Population growth",
+        "check": {
+          "na": 46,
+          "sum": 13.5781373977661,
+          "first": "0.015191078186035156",
+          "last": "0.010103225708007812"
+        }
+      },
+      {
+        "name": "lnunemp",
+        "type": "double",
+        "tz": null,
+        "description": "Log unemployment rate",
+        "check": {
+          "na": 276,
+          "sum": 1764.07691431046,
+          "first": "1.9169226884841919",
+          "last": "1.6442109346389771"
+        }
+      },
+      {
+        "name": "lnhpi",
+        "type": "double",
+        "tz": null,
+        "description": "Log house price index",
+        "check": {
+          "na": 230,
+          "sum": 4857.96082949638,
+          "first": "4.2740936279296875",
+          "last": "4.9055156707763672"
+        }
+      }
+    ],
+    "doc": "US Banking Deregulation and the Labor Share\n\nAnnual state-level panel (46 US states, 1970–1996) on the private labor\nshare and staggered banking deregulation, from the replication package of\nDube, Girardi, Jordà and Taylor (LP-DiD). Treatment is absorbing.\n\nFormat: a DataFrame with 1242 rows and 12 columns:\n  id: Integer state identifier\n  state: State abbreviation\n  year: Year, 1970–1996\n  lshare: Private labor share (compensation / private GSP)\n  bank: Inter-state banking deregulation in force (0/1)\n  branch: Intra-state branching deregulation in force (0/1)\n  grgsp: Growth rate of gross state product\n  corptax: State corporate tax rate\n  unionmem: Union membership share\n  popgrowth: Population growth\n  lnunemp: Log unemployment rate\n  lnhpi: Log house price index\n\nReferences:\nDube, A., Girardi, D., Jordà, Ò., & Taylor, A. M. (2025). A Local\nProjections Approach to Difference-in-Differences. Journal of Applied\nEconometrics, 40(7), 741–758. doi:10.1002/jae.70000\n\nExample:\n  import tidyMacro as tm\n  df = tm.load_data(\"BankingDeregulation\")"
+  },
+  "BeaudryPortier2014": {
+    "title": "Beaudry & Portier (2014) Data",
+    "nrow": 263,
+    "columns": [
+      {
+        "name": "logTFP",
+        "type": "double",
+        "tz": null,
+        "description": "Log total factor productivity (Fernald index, base approximately 100)",
+        "check": {
+          "na": 0,
+          "sum": 1350.77320211184,
+          "first": "4.60517018598809",
+          "last": "5.4504435522107402"
+        }
+      },
+      {
+        "name": "logSP500",
+        "type": "double",
+        "tz": null,
+        "description": "Log real S&P 500 stock price",
+        "check": {
+          "na": 0,
+          "sum": -1570.70205760576,
+          "first": "-6.7576092735386197",
+          "last": "-5.3978968589699399"
+        }
+      },
+      {
+        "name": "logConsumption",
+        "type": "double",
+        "tz": null,
+        "description": "Log real private consumption",
+        "check": {
+          "na": 0,
+          "sum": -2262.02831767736,
+          "first": "-9.3185770183666996",
+          "last": "-7.9651683601949204"
+        }
+      },
+      {
+        "name": "logHours",
+        "type": "double",
+        "tz": null,
+        "description": "Log total hours worked in the business sector",
+        "check": {
+          "na": 0,
+          "sum": -2120.74344560347,
+          "first": "-8.0570229304656298",
+          "last": "-8.0851636682729495"
+        }
+      }
+    ],
+    "doc": "Beaudry & Portier (2014) Data\n\nQuarterly US data used to identify news shocks following Beaudry and\nPortier (2014) and Barsky and Sims (2011/2012). The news shock is\nidentified as the shock with no contemporaneous effect on TFP that\nmaximises the long-run forecast error variance of TFP.\n\nFormat: a DataFrame with 263 rows and 4 columns:\n  logTFP: Log total factor productivity (Fernald index, base\n    approximately 100)\n  logSP500: Log real S&P 500 stock price\n  logConsumption: Log real private consumption\n  logHours: Log total hours worked in the business sector\n\nDetails:\nData sourced from the replication package of Beaudry and Portier (2014),\navailable at doi:10.3886/E113916V1. The VAR is estimated with p = 2 lags\nand a constant. The news shock is ordered second (after TFP) and identified\nvia the max-share criterion over a 40-quarter horizon.\n\nReferences:\nBeaudry, P., & Portier, F. (2014). News-driven business cycles: Insights\nand challenges. Journal of Economic Literature, 52(4), 993–1074.\n\nBarsky, R. B., & Sims, E. R. (2012). Information, animal spirits, and the\nmeaning of innovations in consumer confidence. American Economic Review,\n102(4), 1343–1377.\n\nExample:\n  import tidyMacro as tm\n  df = tm.load_data(\"BeaudryPortier2014\")"
+  },
+  "Bloom2009": {
+    "title": "Bloom (2009) Data",
+    "nrow": 611,
+    "columns": [
+      {
+        "name": "Date",
+        "type": "date",
+        "tz": null,
+        "description": "Month start date (Date), 1962-07 – 2013-05",
+        "check": {
+          "na": 0,
+          "first": "1962-07-01",
+          "last": "2013-05-01"
+        }
+      },
+      {
+        "name": "SP500",
+        "type": "double",
+        "tz": null,
+        "description": "Log S&P 500 stock price index, in percent",
+        "check": {
+          "na": 0,
+          "sum": 347867.463446503,
+          "first": "400.277736869661",
+          "last": "737.62390037580406"
+        }
+      },
+      {
+        "name": "UNCERT",
+        "type": "double",
+        "tz": null,
+        "description": "Uncertainty indicator: equals 1 in months coinciding with one of 17 identified uncertainty events (e.g. Cuban Missile Crisis, Black Monday), 0 otherwise.",
+        "check": {
+          "na": 0,
+          "sum": 18,
+          "first": "0",
+          "last": "0"
+        }
+      },
+      {
+        "name": "FFR",
+        "type": "double",
+        "tz": null,
+        "description": "Federal funds rate, in percent",
+        "check": {
+          "na": 0,
+          "sum": 3450.53,
+          "first": "2.71",
+          "last": "0.11"
+        }
+      },
+      {
+        "name": "WAGE",
+        "type": "double",
+        "tz": null,
+        "description": "Log average hourly earnings (manufacturing), in percent",
+        "check": {
+          "na": 0,
+          "sum": 128644.539360991,
+          "first": "81.977983149331095",
+          "last": "295.75110607337899"
+        }
+      },
+      {
+        "name": "CPI",
+        "type": "double",
+        "tz": null,
+        "description": "Log Consumer Price Index, in percent",
+        "check": {
+          "na": 0,
+          "sum": 279809.271095463,
+          "first": "340.85039568445899",
+          "last": "544.60086579430799"
+        }
+      },
+      {
+        "name": "HOURS",
+        "type": "double",
+        "tz": null,
+        "description": "Average weekly hours in manufacturing",
+        "check": {
+          "na": 0,
+          "sum": 24850.4,
+          "first": "40.5",
+          "last": "41.799999999999898"
+        }
+      },
+      {
+        "name": "EMPL",
+        "type": "double",
+        "tz": null,
+        "description": "Log employment in manufacturing, in percent",
+        "check": {
+          "na": 0,
+          "sum": 593208.068942772,
+          "first": "965.00136514140797",
+          "last": "938.99081405735103"
+        }
+      },
+      {
+        "name": "INDPRO",
+        "type": "double",
+        "tz": null,
+        "description": "Log industrial production (manufacturing), in percent",
+        "check": {
+          "na": 0,
+          "sum": 244917.774458359,
+          "first": "312.22151335335701",
+          "last": "455.72448977056598"
+        }
+      }
+    ],
+    "doc": "Bloom (2009) Data\n\nMonthly US data used to replicate the uncertainty shock VAR of Bloom\n(2009). Data sourced from https://nbloom.people.stanford.edu/research,\ncovering July 1962 – May 2013.\n\nFormat: a DataFrame with 611 rows and 9 columns:\n  Date: Month start date (Date), 1962-07 – 2013-05\n  SP500: Log S&P 500 stock price index, in percent\n  UNCERT: Uncertainty indicator: equals 1 in months coinciding with one\n    of 17 identified uncertainty events (e.g. Cuban Missile Crisis, Black\n    Monday), 0 otherwise.\n  FFR: Federal funds rate, in percent\n  WAGE: Log average hourly earnings (manufacturing), in percent\n  CPI: Log Consumer Price Index, in percent\n  HOURS: Average weekly hours in manufacturing\n  EMPL: Log employment in manufacturing, in percent\n  INDPRO: Log industrial production (manufacturing), in percent\n\nDetails:\nThe uncertainty shock is identified via Cholesky ordering with UNCERT\nordered first. The 17 event dates follow Bloom (2009) Table 1.\n\nReferences:\nBloom, N. (2009). The impact of uncertainty shocks. Econometrica, 77(3),\n623–685.\n\nExample:\n  import tidyMacro as tm\n  df = tm.load_data(\"Bloom2009\")"
+  },
+  "CBS2022": {
+    "title": "Cesa-Bianchi and Sokol (2022) Data",
+    "nrow": 486,
+    "columns": [
+      {
+        "name": "Date",
+        "type": "date",
+        "tz": null,
+        "description": "Month start date, July 1979 through December 2019",
+        "check": {
+          "na": 0,
+          "first": "1979-07-01",
+          "last": "2019-12-01"
+        }
+      },
+      {
+        "name": "lnRGDP",
+        "type": "double",
+        "tz": null,
+        "description": "Log real GDP",
+        "check": {
+          "na": 3,
+          "sum": 2039.88727501234,
+          "first": "3.6672846332139546",
+          "last": "4.7047166528904691"
+        }
+      },
+      {
+        "name": "CPI",
+        "type": "double",
+        "tz": null,
+        "description": "Log Consumer Price Index",
+        "check": {
+          "na": 0,
+          "sum": 2098.66679940413,
+          "first": "3.6417099287933148",
+          "last": "4.7328329310602228"
+        }
+      },
+      {
+        "name": "i_1YR",
+        "type": "double",
+        "tz": null,
+        "description": "One-year interest rate, stored as a decimal rate",
+        "check": {
+          "na": 0,
+          "sum": 23.2982,
+          "first": "0.096300000000000011",
+          "last": "0.0155"
+        }
+      },
+      {
+        "name": "EBP",
+        "type": "double",
+        "tz": null,
+        "description": "Excess bond premium, in percentage points",
+        "check": {
+          "na": 0,
+          "sum": 35.442130934,
+          "first": "-0.247264875",
+          "last": "-0.38970586699999998"
+        }
+      },
+      {
+        "name": "BondYield",
+        "type": "double",
+        "tz": null,
+        "description": "Corporate bond yield, stored as a decimal rate",
+        "check": {
+          "na": 0,
+          "sum": 38.84157009192,
+          "first": "0.096016171959999994",
+          "last": "0.033455370100000006"
+        }
+      },
+      {
+        "name": "MPshockSign",
+        "type": "double",
+        "tz": null,
+        "description": "Sign-identified monetary policy shock instrument",
+        "check": {
+          "na": 163,
+          "sum": -2.06864568776,
+          "first": "-0.00090451055000000005",
+          "last": "0.013507645"
+        }
+      },
+      {
+        "name": "CBIshockSign",
+        "type": "double",
+        "tz": null,
+        "description": "Sign-identified central bank information shock instrument",
+        "check": {
+          "na": 163,
+          "sum": -1.55634430648,
+          "first": "-0.01909549",
+          "last": "-0.0035076449000000002"
+        }
+      }
+    ],
+    "doc": "Cesa-Bianchi and Sokol (2022) Data\n\nMonthly US macroeconomic and financial data with two external instruments\nfor monetary policy and central bank information shocks.\n\nFormat: a DataFrame with 486 rows and 8 columns:\n  Date: Month start date, July 1979 through December 2019\n  lnRGDP: Log real GDP\n  CPI: Log Consumer Price Index\n  i_1YR: One-year interest rate, stored as a decimal rate\n  EBP: Excess bond premium, in percentage points\n  BondYield: Corporate bond yield, stored as a decimal rate\n  MPshockSign: Sign-identified monetary policy shock instrument\n  CBIshockSign: Sign-identified central bank information shock instrument\n\nDetails:\nThe instruments are jointly observed from February 1990 through December\n2016. Missing values are stored as NA; genuine zeros are retained.\n\nSee also:\nfSignRestr\n\nExample:\n  import tidyMacro as tm\n  df = tm.load_data(\"CBS2022\")"
+  },
+  "DemocracyGrowth": {
+    "title": "Democracy and Growth (ANRR / DDCG Panel)",
+    "nrow": 9384,
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "tz": null,
+        "description": "Integer country identifier (World Bank code)",
+        "check": {
+          "na": 0,
+          "sum": 963696,
+          "first": "2",
+          "last": "202"
+        }
+      },
+      {
+        "name": "country",
+        "type": "string",
+        "tz": null,
+        "description": "Country name",
+        "check": {
+          "na": 0,
+          "first": "Afghanistan",
+          "last": "Zimbabwe",
+          "n_unique": 184
+        }
+      },
+      {
+        "name": "year",
+        "type": "integer",
+        "tz": null,
+        "description": "Year",
+        "check": {
+          "na": 0,
+          "sum": 18627240,
+          "first": "1960",
+          "last": "2010"
+        }
+      },
+      {
+        "name": "lgdp",
+        "type": "double",
+        "tz": null,
+        "description": "Log GDP per capita, multiplied by 100",
+        "check": {
+          "na": 2241,
+          "sum": 5344787.2166748,
+          "first": "667.9952392578125",
+          "last": "577.072998046875"
+        }
+      },
+      {
+        "name": "dem",
+        "type": "double",
+        "tz": null,
+        "description": "Democracy indicator (0/1; NA where undefined)",
+        "check": {
+          "na": 651,
+          "sum": 3777,
+          "first": "0",
+          "last": "0"
+        }
+      }
+    ],
+    "doc": "Democracy and Growth (ANRR / DDCG Panel)\n\nAnnual country-level panel on democracy and GDP per capita from Acemoglu,\nNaidu, Restrepo and Robinson (2019), as shipped in the Dube-Girardi-\nJordà-Taylor LP-DiD replication package. Treatment (democracy) is\nnon-absorbing: countries democratize and revert.\n\nFormat: a DataFrame with 9384 rows and 5 columns:\n  id: Integer country identifier (World Bank code)\n  country: Country name\n  year: Year\n  lgdp: Log GDP per capita, multiplied by 100\n  dem: Democracy indicator (0/1; NA where undefined)\n\nReferences:\nAcemoglu, D., Naidu, S., Restrepo, P., & Robinson, J. A. (2019). Democracy\nDoes Cause Growth. Journal of Political Economy, 127(1), 47–100.\n\nDube, A., Girardi, D., Jordà, Ò., & Taylor, A. M. (2025). A Local\nProjections Approach to Difference-in-Differences. Journal of Applied\nEconometrics, 40(7), 741–758. doi:10.1002/jae.70000\n\nExample:\n  import tidyMacro as tm\n  df = tm.load_data(\"DemocracyGrowth\")"
+  },
+  "GK2015": {
+    "title": "Gertler & Karadi (2015) Data, Forni-Gambetti-Ricco Sample",
+    "nrow": 270,
+    "columns": [
+      {
+        "name": "Date",
+        "type": "date",
+        "tz": null,
+        "description": "Month start date (Date), 1990-01 - 2012-06",
+        "check": {
+          "na": 0,
+          "first": "1990-01-01",
+          "last": "2012-06-01"
+        }
+      },
+      {
+        "name": "BY1",
+        "type": "double",
+        "tz": null,
+        "description": "One-year Treasury rate, in percent",
+        "check": {
+          "na": 0,
+          "sum": 1011.21,
+          "first": "7.9199999999999999",
+          "last": "0.19"
+        }
+      },
+      {
+        "name": "CPI_Inflation",
+        "type": "double",
+        "tz": null,
+        "description": "Monthly CPI inflation, in percent",
+        "check": {
+          "na": 0,
+          "sum": 59.298120828501,
+          "first": "0.94563352420360403",
+          "last": "-0.082670479757407003"
+        }
+      },
+      {
+        "name": "IP_Growth",
+        "type": "double",
+        "tz": null,
+        "description": "Monthly industrial production growth, in percent",
+        "check": {
+          "na": 0,
+          "sum": 44.9413023615243,
+          "first": "-0.66614792633981101",
+          "last": "-0.019583823824209999"
+        }
+      },
+      {
+        "name": "instr",
+        "type": "double",
+        "tz": null,
+        "description": "Three-month-ahead fed funds futures surprise (FF4) in a 30-minute window around FOMC announcements, in percentage points",
+        "check": {
+          "na": 0,
+          "sum": -3.6313328,
+          "first": "0",
+          "last": "0.0036665999999999999"
+        }
+      }
+    ],
+    "doc": "Gertler & Karadi (2015) Data, Forni-Gambetti-Ricco Sample\n\nMonthly US data and the Gertler-Karadi high-frequency monetary policy\nsurprise, restricted to the January 1990 - June 2012 window over which the\ninstrument is observed. This is the sample used by Forni, Gambetti and\nRicco (2024) to test invertibility and recoverability.\n\nFormat: a DataFrame with 270 rows and 5 columns:\n  Date: Month start date (Date), 1990-01 - 2012-06\n  BY1: One-year Treasury rate, in percent\n  CPI_Inflation: Monthly CPI inflation, in percent\n  IP_Growth: Monthly industrial production growth, in percent\n  instr: Three-month-ahead fed funds futures surprise (FF4) in a\n    30-minute window around FOMC announcements, in percentage points\n\nDetails:\nDistinct from GK2015_2, which starts in 1979m7, keeps the price and\nquantity series in log levels, adds the excess bond premium, and leaves FF4\nas NA before 1990. Use this one for the invertibility and recoverability\ntests, which need a balanced sample of macro data and instrument; use\nGK2015_2 for the proxy-SVAR, which estimates the reduced form on the longer\nsample.\n\nThe 49 zero values in instr are genuine - months without an FOMC\nannouncement surprise - not missing observations.\n\nReferences:\nGertler, M., & Karadi, P. (2015). Monetary Policy Surprises, Credit Costs,\nand Economic Activity. American Economic Journal: Macroeconomics, 7(1),\n44-76. doi:10.1257/mac.20130329\n\nForni, M., Gambetti, L., & Ricco, G. (2024). External Instrument SVAR\nAnalysis for Noninvertible Shocks. Journal of Applied Econometrics, 39(7),\n1173-1193. doi:10.1002/jae.3072\n\nSee also:\nfTestInvertibility, fTestRecoverability, GK2015_2\n\nExample:\n  import tidyMacro as tm\n  df = tm.load_data(\"GK2015\")"
+  },
+  "GK2015_2": {
+    "title": "Gertler & Karadi (2015) Data with External Instrument",
+    "nrow": 396,
+    "columns": [
+      {
+        "name": "Date",
+        "type": "date",
+        "tz": null,
+        "description": "Month start date (Date), 1979-07 - 2012-06",
+        "check": {
+          "na": 0,
+          "first": "1979-07-01",
+          "last": "2012-06-01"
+        }
+      },
+      {
+        "name": "Consumer Price Index",
+        "type": "double",
+        "tz": null,
+        "description": "Log CPI",
+        "check": {
+          "na": 0,
+          "sum": 1977.72438,
+          "first": "4.2904590000000002",
+          "last": "5.4333900000000002"
+        }
+      },
+      {
+        "name": "Industrial Production",
+        "type": "double",
+        "tz": null,
+        "description": "Log industrial production",
+        "check": {
+          "na": 0,
+          "sum": 1694.665654,
+          "first": "3.9433409999999998",
+          "last": "4.5760730000000001"
+        }
+      },
+      {
+        "name": "1-year T-Bill",
+        "type": "double",
+        "tz": null,
+        "description": "One-year Treasury rate, in percent",
+        "check": {
+          "na": 0,
+          "sum": 2247.3,
+          "first": "9.6400000000000006",
+          "last": "0.19"
+        }
+      },
+      {
+        "name": "EBP",
+        "type": "double",
+        "tz": null,
+        "description": "Excess bond premium of Gilchrist and Zakrajsek (2012), in percentage points",
+        "check": {
+          "na": 0,
+          "sum": 18.683659,
+          "first": "-0.22395300000000001",
+          "last": "-0.067985000000000004"
+        }
+      },
+      {
+        "name": "FF4",
+        "type": "double",
+        "tz": null,
+        "description": "Three-month-ahead fed funds futures surprise in a 30-minute window around FOMC announcements, cumulated over the month, in percentage points. NA before January 1990, where the futures series does not exist.",
+        "check": {
+          "na": 126,
+          "sum": -3.6313328,
+          "first": "0",
+          "last": "0.0036665999999999999"
+        }
+      }
+    ],
+    "doc": "Gertler & Karadi (2015) Data with External Instrument\n\nMonthly US data and the high-frequency monetary policy surprise used to\nreplicate the proxy-SVAR of Gertler and Karadi (2015), covering July 1979 -\nJune 2012.\n\nFormat: a DataFrame with 396 rows and 6 columns:\n  Date: Month start date (Date), 1979-07 - 2012-06\n  Consumer Price Index: Log CPI\n  Industrial Production: Log industrial production\n  1-year T-Bill: One-year Treasury rate, in percent\n  EBP: Excess bond premium of Gilchrist and Zakrajsek (2012), in\n    percentage points\n  FF4: Three-month-ahead fed funds futures surprise in a 30-minute window\n    around FOMC announcements, cumulated over the month, in percentage\n    points. NA before January 1990, where the futures series does not\n    exist.\n\nDetails:\nThis is a different object from GK2015, which holds a four-variable system\non the shorter 1990m1 sample and carries no instrument. GK2015_2 adds the\nFF4 proxy and starts in 1979m7, so the VAR is estimated on the full sample\nwhile the first stage uses only the 270 months where the instrument is\nobserved.\n\nThe columns are stored in source order. fSignRestr instruments the residual\nof the first endogenous variable, so the policy rate must be reordered to\nthe front before estimation - see the example. Note that 49 of the 270\nobserved FF4 values are genuine zeros (months with no FOMC announcement\nsurprise), not missing data.\n\nData taken from the replication files of the VAR Toolbox of Ambrogio\nCesa-Bianchi (https://github.com/ambropo/VAR-Toolbox), where missing\ninstrument values are flagged with the sentinel 123456789; they are stored\nhere as NA.\n\nReferences:\nGertler, M., & Karadi, P. (2015). Monetary Policy Surprises, Credit Costs,\nand Economic Activity. American Economic Journal: Macroeconomics, 7(1),\n44-76. doi:10.1257/mac.20130329\n\nGilchrist, S., & Zakrajsek, E. (2012). Credit Spreads and Business Cycle\nFluctuations. American Economic Review, 102(4), 1692-1720.\ndoi:10.1257/aer.102.4.1692\n\nSee also:\nfSignRestr, GK2015\n\nExample:\n  import tidyMacro as tm\n  df = tm.load_data(\"GK2015_2\")"
+  },
+  "Gali1999": {
+    "title": "Galí (1999) Data",
+    "nrow": 307,
+    "columns": [
+      {
+        "name": "Date",
+        "type": "date",
+        "tz": null,
+        "description": "Quarter start date (Date), 1947 Q2 – 2023 Q4",
+        "check": {
+          "na": 0,
+          "first": "1947-04-01",
+          "last": "2023-10-01"
+        }
+      },
+      {
+        "name": "Productivity",
+        "type": "double",
+        "tz": null,
+        "description": "Growth rate of labour productivity (GDP per hour, all businesses), in percent",
+        "check": {
+          "na": 0,
+          "sum": 694.030284047106,
+          "first": "2.0095232302166299",
+          "last": "3.26363982385657"
+        }
+      },
+      {
+        "name": "Hours",
+        "type": "double",
+        "tz": null,
+        "description": "Growth rate of total employee hours in non-agricultural establishments, in percent",
+        "check": {
+          "na": 0,
+          "sum": 306.086755863811,
+          "first": "-0.50710568084237895",
+          "last": "0.220622503382017"
+        }
+      }
+    ],
+    "doc": "Galí (1999) Data\n\nQuarterly US data on labour productivity and hours used to replicate Galí\n(1999). Both series enter the VAR in first differences (growth rates). The\ndata run from 1947 Q2 to 2023 Q4; Galí's original sample is 1948 Q1 – 1994\nQ4.\n\nFormat: a DataFrame with 307 rows and 3 columns:\n  Date: Quarter start date (Date), 1947 Q2 – 2023 Q4\n  Productivity: Growth rate of labour productivity (GDP per hour, all\n    businesses), in percent\n  Hours: Growth rate of total employee hours in non-agricultural\n    establishments, in percent\n\nDetails:\nData sourced from Fernald's quarterly TFP series\n(https://www.johnfernald.net/TFP). Productivity is defined as output per\nhour for all businesses; hours are total employee hours in non-agricultural\nestablishments.\n\nThe identifying assumption (Blanchard-Quah long-run restriction) is that\nonly technology shocks can have a permanent effect on the level of labour\nproductivity.\n\nReferences:\nGalí, J. (1999). Technology, employment, and the business cycle: Do\ntechnology shocks explain aggregate fluctuations? American Economic Review,\n89(1), 249–271.\n\nExample:\n  import tidyMacro as tm\n  df = tm.load_data(\"Gali1999\")"
+  },
+  "JordaTaylor2025": {
+    "title": "Jorda and Taylor (2025) Quarterly Local Projection Data",
+    "nrow": 224,
+    "columns": [
+      {
+        "name": "Date",
+        "type": "string",
+        "tz": null,
+        "description": "Quarter as a character string, 1960Q1 through 2015Q4",
+        "check": {
+          "na": 0,
+          "first": "1960Q1",
+          "last": "2015Q4",
+          "n_unique": 224
+        }
+      },
+      {
+        "name": "RRShock",
+        "type": "double",
+        "tz": null,
+        "description": "Romer-Romer monetary policy shock; missing outside its sample",
+        "check": {
+          "na": 68,
+          "sum": -9.11823008812283e-08,
+          "first": "-0.23169788718223569",
+          "last": "-0.38121646642684942"
+        }
+      },
+      {
+        "name": "logCPI",
+        "type": "double",
+        "tz": null,
+        "description": "Log Consumer Price Index, not multiplied by 100",
+        "check": {
+          "na": 0,
+          "sum": -153.239164507366,
+          "first": "-1.7488723993301389",
+          "last": "0.097906805574893951"
+        }
+      },
+      {
+        "name": "dLogCPI",
+        "type": "double",
+        "tz": null,
+        "description": "Annualised quarterly log CPI growth, in percent",
+        "check": {
+          "na": 0,
+          "sum": 740.347472041845,
+          "first": "1.6357898712158201",
+          "last": "0.93320906162261963"
+        }
+      },
+      {
+        "name": "STIR",
+        "type": "double",
+        "tz": null,
+        "description": "Short-term interest rate, in percent",
+        "check": {
+          "na": 0,
+          "sum": 1177.010001041,
+          "first": "3.9300000667572021",
+          "last": "0.15999999642372131"
+        }
+      },
+      {
+        "name": "dSTIR",
+        "type": "double",
+        "tz": null,
+        "description": "Quarterly change in the short-term rate, in percentage points",
+        "check": {
+          "na": 0,
+          "sum": -3.83000001311302,
+          "first": "-0.059999942779541023",
+          "last": "0.019999995827674869"
+        }
+      },
+      {
+        "name": "lGDP",
+        "type": "double",
+        "tz": null,
+        "description": "Log real GDP, not multiplied by 100",
+        "check": {
+          "na": 0,
+          "sum": 1361.49441671371,
+          "first": "5.0829129219055176",
+          "last": "6.8980045318603516"
+        }
+      },
+      {
+        "name": "dLogGDP",
+        "type": "double",
+        "tz": null,
+        "description": "Annualised quarterly log real GDP growth, in percent",
+        "check": {
+          "na": 0,
+          "sum": 735.816278113984,
+          "first": "9.7786760330200195",
+          "last": "0.92661690711975098"
+        }
+      }
+    ],
+    "doc": "Jorda and Taylor (2025) Quarterly Local Projection Data\n\nQuarterly US macroeconomic data and a Romer-Romer monetary policy shock\nfrom the local projection replication files of Jorda and Taylor.\n\nFormat: a DataFrame with 224 rows and 8 columns:\n  Date: Quarter as a character string, 1960Q1 through 2015Q4\n  RRShock: Romer-Romer monetary policy shock; missing outside its sample\n  logCPI: Log Consumer Price Index, not multiplied by 100\n  dLogCPI: Annualised quarterly log CPI growth, in percent\n  STIR: Short-term interest rate, in percent\n  dSTIR: Quarterly change in the short-term rate, in percentage points\n  lGDP: Log real GDP, not multiplied by 100\n  dLogGDP: Annualised quarterly log real GDP growth, in percent\n\nSee also:\nfLP, JordaTaylor2025IV\n\nExample:\n  import tidyMacro as tm\n  df = tm.load_data(\"JordaTaylor2025\")"
+  },
+  "JordaTaylor2025IV": {
+    "title": "Jorda and Taylor (2025) Monthly Instrumental Variable Data",
+    "nrow": 517,
+    "columns": [
+      {
+        "name": "Date",
+        "type": "datetime",
+        "tz": "UTC",
+        "description": "Month start as a UTC POSIXct, 1965-12 through 2008-12",
+        "check": {
+          "na": 0,
+          "first": "1965-12-01T00:00:00",
+          "last": "2008-12-01T00:00:00"
+        }
+      },
+      {
+        "name": "Unemployment",
+        "type": "double",
+        "tz": null,
+        "description": "Unemployment rate, in percent",
+        "check": {
+          "na": 0,
+          "sum": 3044.10000252724,
+          "first": "4",
+          "last": "7.3000001907348633"
+        }
+      },
+      {
+        "name": "Inflation",
+        "type": "double",
+        "tz": null,
+        "description": "PCE price inflation series from the replication data",
+        "check": {
+          "na": 1,
+          "sum": 1996.77931691334,
+          "first": "1.426987886428833",
+          "last": "-6.7284879684448242"
+        }
+      },
+      {
+        "name": "FFRates",
+        "type": "double",
+        "tz": null,
+        "description": "Federal funds rate, in percent",
+        "check": {
+          "na": 0,
+          "sum": 3301.0900041163,
+          "first": "4.320000171661377",
+          "last": "0.15999999642372131"
+        }
+      },
+      {
+        "name": "RRShock",
+        "type": "double",
+        "tz": null,
+        "description": "Updated Romer-Romer monetary policy shock",
+        "check": {
+          "na": 39,
+          "sum": 8.80025219363034e-15,
+          "first": "-0.22377280312911399",
+          "last": "-0.063293991746969702"
+        }
+      },
+      {
+        "name": "KuttnerShock",
+        "type": "double",
+        "tz": null,
+        "description": "Kuttner monetary policy surprise instrument",
+        "check": {
+          "na": 288,
+          "sum": -535,
+          "first": "-4",
+          "last": "-3"
+        }
+      }
+    ],
+    "doc": "Jorda and Taylor (2025) Monthly Instrumental Variable Data\n\nMonthly US data for local projections with external monetary policy\ninstruments, from the local projection replication files of Jorda and\nTaylor.\n\nFormat: a DataFrame with 517 rows and 6 columns:\n  Date: Month start as a UTC POSIXct, 1965-12 through 2008-12\n  Unemployment: Unemployment rate, in percent\n  Inflation: PCE price inflation series from the replication data\n  FFRates: Federal funds rate, in percent\n  RRShock: Updated Romer-Romer monetary policy shock\n  KuttnerShock: Kuttner monetary policy surprise instrument\n\nDetails:\nMissing instrument observations are stored as NA.\n\nSee also:\nfLPIV, JordaTaylor2025\n\nExample:\n  import tidyMacro as tm\n  df = tm.load_data(\"JordaTaylor2025IV\")"
+  },
+  "Kaenzig2021": {
+    "title": "Kaenzig (2021) Data",
+    "nrow": 528,
+    "columns": [
+      {
+        "name": "Date",
+        "type": "date",
+        "tz": null,
+        "description": "Month start date (Date)",
+        "check": {
+          "na": 0,
+          "first": "1974-01-01",
+          "last": "2017-12-01"
+        }
+      },
+      {
+        "name": "Oil_Price",
+        "type": "double",
+        "tz": null,
+        "description": "Log real oil price, in percent",
+        "check": {
+          "na": 0,
+          "sum": 162345.565700607,
+          "first": "307.281201609687",
+          "last": "315.04763106775101"
+        }
+      },
+      {
+        "name": "World_Oil_Prod",
+        "type": "double",
+        "tz": null,
+        "description": "Log world oil production, in percent",
+        "check": {
+          "na": 0,
+          "sum": 584893.265500726,
+          "first": "1092.3669721500423",
+          "last": "1131.2031789094237"
+        }
+      },
+      {
+        "name": "World_Oil_Inven",
+        "type": "double",
+        "tz": null,
+        "description": "Log world oil inventories, in percent",
+        "check": {
+          "na": 0,
+          "sum": 396612.980849993,
+          "first": "627.74922189105564",
+          "last": "787.05380089109576"
+        }
+      },
+      {
+        "name": "World_IP",
+        "type": "double",
+        "tz": null,
+        "description": "Log world industrial production, in percent",
+        "check": {
+          "na": 0,
+          "sum": 226966.067638783,
+          "first": "378.70435122761489",
+          "last": "484.37327146870973"
+        }
+      },
+      {
+        "name": "US_IP",
+        "type": "double",
+        "tz": null,
+        "description": "Log US industrial production, in percent",
+        "check": {
+          "na": 0,
+          "sum": 227067.220626341,
+          "first": "385.24492063041038",
+          "last": "467.61522776640209"
+        }
+      },
+      {
+        "name": "US_CPI",
+        "type": "double",
+        "tz": null,
+        "description": "Log US Consumer Price Index, in percent",
+        "check": {
+          "na": 0,
+          "sum": 260678.713822168,
+          "first": "384.58832029236009",
+          "last": "551.3065777073864"
+        }
+      },
+      {
+        "name": "iv_kanzig_final",
+        "type": "double",
+        "tz": null,
+        "description": "High-frequency external instrument: oil futures price change in a narrow window around OPEC announcements. Contains NA outside announcement dates.",
+        "check": {
+          "na": 111,
+          "sum": -1.29176183638613e-14,
+          "first": "0",
+          "last": "0"
+        }
+      },
+      {
+        "name": "iv_kanzig_control",
+        "type": "double",
+        "tz": null,
+        "description": "The same futures surprise measured in control windows without an OPEC announcement (Kaenzig's placebo series), used by the heteroskedasticity-based identification in fHeteroIRF. Non-zero in control months, 0 in announcement months, NA before 1983m4.",
+        "check": {
+          "na": 111,
+          "sum": -3.75914577244174e-15,
+          "first": "0.084008535835413151",
+          "last": "0.27926090732084957"
+        }
+      }
+    ],
+    "doc": "Kaenzig (2021) Data\n\nMonthly data on global oil markets and US macroeconomic aggregates used to\nreplicate the OPEC production cut shock identification of Kaenzig (2021).\nIncludes a high-frequency external instrument based on oil futures price\nchanges around OPEC announcements.\n\nFormat: a DataFrame with 528 rows and 9 columns:\n  Date: Month start date (Date)\n  Oil_Price: Log real oil price, in percent\n  World_Oil_Prod: Log world oil production, in percent\n  World_Oil_Inven: Log world oil inventories, in percent\n  World_IP: Log world industrial production, in percent\n  US_IP: Log US industrial production, in percent\n  US_CPI: Log US Consumer Price Index, in percent\n  iv_kanzig_final: High-frequency external instrument: oil futures price\n    change in a narrow window around OPEC announcements. Contains NA\n    outside announcement dates.\n  iv_kanzig_control: The same futures surprise measured in control\n    windows without an OPEC announcement (Kaenzig's placebo series), used\n    by the heteroskedasticity-based identification in fHeteroIRF.\n    Non-zero in control months, 0 in announcement months, NA before\n    1983m4.\n\nDetails:\nThe structural shock is identified using the external instrument\niv_kanzig_final via the proxy-SVAR / IV approach. The instrument isolates\nexogenous variation in oil supply caused by OPEC production decisions.\n\nReferences:\nKaenzig, D. A. (2021). The macroeconomic effects of oil supply news:\nEvidence from OPEC announcements. American Economic Review, 111(4),\n1092–1125.\n\nExample:\n  import tidyMacro as tm\n  df = tm.load_data(\"Kaenzig2021\")"
+  },
+  "MianSufiVerner2017": {
+    "title": "Mian, Sufi and Verner (2017) Data",
+    "nrow": 2254,
+    "columns": [
+      {
+        "name": "country",
+        "type": "string",
+        "tz": null,
+        "description": "Country name, as in the replication files",
+        "check": {
+          "na": 0,
+          "first": "Australia",
+          "last": "United States",
+          "n_unique": 30
+        }
+      },
+      {
+        "name": "year",
+        "type": "integer",
+        "tz": null,
+        "description": "Year",
+        "check": {
+          "na": 0,
+          "sum": 4456310,
+          "first": "1940",
+          "last": "2015"
+        }
+      },
+      {
+        "name": "lnGDP",
+        "type": "double",
+        "tz": null,
+        "description": "Log real GDP, constant prices, local currency units",
+        "check": {
+          "na": 764,
+          "sum": 41319.1397628784,
+          "first": "26.187097549438477",
+          "last": "30.284263610839844"
+        }
+      },
+      {
+        "name": "lnGDP_d3",
+        "type": "double",
+        "tz": null,
+        "description": "Three-year growth of real GDP, 100 x (lnGDP in t minus lnGDP in t-3)",
+        "check": {
+          "na": 854,
+          "sum": 15171.199798584,
+          "first": "9.6849441528320312",
+          "last": "6.5479278564453125"
+        }
+      },
+      {
+        "name": "HHD_L1GDP",
+        "type": "double",
+        "tz": null,
+        "description": "Nominal household debt in t over nominal GDP in t-1, in percent",
+        "check": {
+          "na": 1312,
+          "sum": 47863.9811547548,
+          "first": "41.270431518554688",
+          "last": "81.35284423828125"
+        }
+      },
+      {
+        "name": "NFD_L1GDP",
+        "type": "double",
+        "tz": null,
+        "description": "Nominal nonfinancial firm debt in t over nominal GDP in t-1, in percent",
+        "check": {
+          "na": 1322,
+          "sum": 77227.0397605896,
+          "first": "43.905048370361328",
+          "last": "69.740852355957031"
+        }
+      },
+      {
+        "name": "L1D3HHD_GDP",
+        "type": "double",
+        "tz": null,
+        "description": "Change in the household debt to GDP ratio from t-4 to t-1, in percentage points",
+        "check": {
+          "na": 1429,
+          "sum": 3620.74373946339,
+          "first": "4.8142890930175781",
+          "last": "-13.51995849609375"
+        }
+      },
+      {
+        "name": "L1D3NFD_GDP",
+        "type": "double",
+        "tz": null,
+        "description": "Change in the nonfinancial firm debt to GDP ratio from t-4 to t-1, in percentage points",
+        "check": {
+          "na": 1439,
+          "sum": 3183.2889919281,
+          "first": "4.7646713256835938",
+          "last": "-3.7694320678710938"
+        }
+      },
+      {
+        "name": "mainsmp1",
+        "type": "double",
+        "tz": null,
+        "description": "1 for the rows of the paper's main regression sample (1962-2012), NA otherwise",
+        "check": {
+          "na": 1343,
+          "sum": 911,
+          "first": "1",
+          "last": "1"
+        }
+      },
+      {
+        "name": "c_mainsmp",
+        "type": "double",
+        "tz": null,
+        "description": "1 on every row. After a merge with MianSufiVerner2018 it marks the rows that come from this file, the if c_mainsmp == 1 sample of the 2018 update",
+        "check": {
+          "na": 0,
+          "sum": 2254,
+          "first": "1",
+          "last": "1"
+        }
+      }
+    ],
+    "doc": "Mian, Sufi and Verner (2017) Data\n\nAnnual country panel from the replication files of Mian, Sufi and Verner\n(2017), restricted to the GDP and debt series behind Table II and the local\nprojections of Figure 2 of the paper. Used with fLPPanel.\n\nFormat: a DataFrame with 2254 rows and 10 columns:\n  country: Country name, as in the replication files\n  year: Year\n  lnGDP: Log real GDP, constant prices, local currency units\n  lnGDP_d3: Three-year growth of real GDP, 100 x (lnGDP in t minus lnGDP\n    in t-3)\n  HHD_L1GDP: Nominal household debt in t over nominal GDP in t-1, in\n    percent\n  NFD_L1GDP: Nominal nonfinancial firm debt in t over nominal GDP in t-1,\n    in percent\n  L1D3HHD_GDP: Change in the household debt to GDP ratio from t-4 to t-1,\n    in percentage points\n  L1D3NFD_GDP: Change in the nonfinancial firm debt to GDP ratio from t-4\n    to t-1, in percentage points\n  mainsmp1: 1 for the rows of the paper's main regression sample\n    (1962-2012), NA otherwise\n  c_mainsmp: 1 on every row. After a merge with MianSufiVerner2018 it\n    marks the rows that come from this file, the if c_mainsmp == 1 sample\n    of the 2018 update\n\nDetails:\nMissing observations are stored as NA. Table II of the paper regresses\nlnGDP_d3 led k = -1, ..., 5 years on L1D3HHD_GDP and L1D3NFD_GDP with\ncountry fixed effects and standard errors clustered on country and year.\nFigure 2 uses lnGDP, HHD_L1GDP and NFD_L1GDP with five lags. Built by\ninst/MianVerner2018/make_MianSufiVerner.R from masterdata_annual.dta.\n\nReferences:\nMian, A., Sufi, A., & Verner, E. (2017). Household Debt and Business Cycles\nWorldwide. The Quarterly Journal of Economics, 132(4), 1755-1817.\ndoi:10.1093/qje/qjx017\n\nSee also:\nfLPPanel, MianSufiVerner2018\n\nExample:\n  import tidyMacro as tm\n  df = tm.load_data(\"MianSufiVerner2017\")"
+  },
+  "MianSufiVerner2018": {
+    "title": "Mian, Sufi and Verner (2018 Update) Global Debt Data",
+    "nrow": 12730,
+    "columns": [
+      {
+        "name": "country",
+        "type": "string",
+        "tz": null,
+        "description": "Country name, as in the IMF Global Debt Database",
+        "check": {
+          "na": 0,
+          "first": "Afghanistan",
+          "last": "Zimbabwe",
+          "n_unique": 190
+        }
+      },
+      {
+        "name": "year",
+        "type": "integer",
+        "tz": null,
+        "description": "Year",
+        "check": {
+          "na": 0,
+          "sum": 25243590,
+          "first": "1950",
+          "last": "2016"
+        }
+      },
+      {
+        "name": "rgdp",
+        "type": "double",
+        "tz": null,
+        "description": "Real GDP from the World Development Indicators, billions of constant local currency units",
+        "check": {
+          "na": 4311,
+          "sum": 516078574.277718,
+          "first": "185.47026009999999",
+          "last": "14.182495050236501"
+        }
+      },
+      {
+        "name": "hh_ls",
+        "type": "double",
+        "tz": null,
+        "description": "Household debt, loans and debt securities, percent of GDP",
+        "check": {
+          "na": 9942,
+          "sum": 80440.13276695,
+          "first": "3.588417856267597",
+          "last": "4.5791970117944727"
+        }
+      },
+      {
+        "name": "nfc_ls",
+        "type": "double",
+        "tz": null,
+        "description": "Nonfinancial corporate debt, loans and debt securities, percent of GDP",
+        "check": {
+          "na": 9942,
+          "sum": 142257.055717577,
+          "first": "1.1758328456435552",
+          "last": "7.4262584439752759"
+        }
+      }
+    ],
+    "doc": "Mian, Sufi and Verner (2018 Update) Global Debt Data\n\nAnnual extract of the IMF Global Debt Database (vintage of 30 April 2018)\nthat Mian, Sufi and Verner merged with MianSufiVerner2017 to re-estimate\nTable II of their 2017 paper on a much larger set of countries.\n\nFormat: a DataFrame with 12730 rows and 5 columns:\n  country: Country name, as in the IMF Global Debt Database\n  year: Year\n  rgdp: Real GDP from the World Development Indicators, billions of\n    constant local currency units\n  hh_ls: Household debt, loans and debt securities, percent of GDP\n  nfc_ls: Nonfinancial corporate debt, loans and debt securities, percent\n    of GDP\n\nDetails:\nMissing observations are stored as NA. To merge with MianSufiVerner2017,\nrename \"Hong Kong\" to \"Hong Kong SAR\" and \"Korea, Rep.\" to \"Korea, Republic\nof\" there, as the authors' do file does. Built by\ninst/MianVerner2018/make_MianSufiVerner.R from\nGlobalDebtDatabase_v043018merge.dta.\n\nReferences:\nMian, A., Sufi, A., & Verner, E. (2017). Household Debt and Business Cycles\nWorldwide. The Quarterly Journal of Economics, 132(4), 1755-1817.\ndoi:10.1093/qje/qjx017\n\nMbaye, S., Moreno Badia, M., & Chae, K. (2018). Global Debt Database:\nMethodology and Sources. IMF Working Paper 18/111.\n\nSee also:\nfLPPanel, MianSufiVerner2017\n\nExample:\n  import tidyMacro as tm\n  df = tm.load_data(\"MianSufiVerner2018\")"
+  },
+  "TenreyroThwaites2016": {
+    "title": "Tenreyro and Thwaites (2016) Data",
+    "nrow": 254,
+    "columns": [
+      {
+        "name": "Date",
+        "type": "date",
+        "tz": null,
+        "description": "Quarter start, 1947-01-01 through 2010-04-01",
+        "check": {
+          "na": 0,
+          "first": "1947-01-01",
+          "last": "2010-04-01"
+        }
+      },
+      {
+        "name": "logGDP",
+        "type": "double",
+        "tz": null,
+        "description": "Log real GDP",
+        "check": {
+          "na": 0,
+          "sum": 2180.33020315954,
+          "first": "7.4791302276121696",
+          "last": "9.4742111933244306"
+        }
+      },
+      {
+        "name": "Inflation",
+        "type": "double",
+        "tz": null,
+        "description": "PCE inflation at an annual rate, as a fraction (from 1947Q2)",
+        "check": {
+          "na": 1,
+          "sum": 8.20404834459496,
+          "first": "0.032079606733351099",
+          "last": "0.00449974884386606"
+        }
+      },
+      {
+        "name": "FFR",
+        "type": "double",
+        "tz": null,
+        "description": "Federal funds rate, in percent (from 1954Q3)",
+        "check": {
+          "na": 30,
+          "sum": 1228.21,
+          "first": "1.0600000000000001",
+          "last": "0.17999999999999999"
+        }
+      },
+      {
+        "name": "RRShock",
+        "type": "double",
+        "tz": null,
+        "description": "Romer-Romer monetary policy shock, the residual of the linear reaction function summed within each quarter (1969Q1-2002Q4)",
+        "check": {
+          "na": 118,
+          "sum": -1.372058811,
+          "first": "-0.184388582",
+          "last": "-0.64121050899999998"
+        }
+      },
+      {
+        "name": "RRShockNL",
+        "type": "double",
+        "tz": null,
+        "description": "The same shock from the state-dependent reaction function of Tenreyro and Thwaites (1969Q1-2002Q4)",
+        "check": {
+          "na": 118,
+          "sum": -2.05902538619004,
+          "first": "-0.25283989844608201",
+          "last": "-0.57436553741186402"
+        }
+      }
+    ],
+    "doc": "Tenreyro and Thwaites (2016) Data\n\nQuarterly US data from the replication workbook of Tenreyro and Thwaites\n(2016), used to estimate state-dependent and nonlinear responses to\nmonetary policy shocks with fNLLP. Series are in their original units.\n\nFormat: a DataFrame with 254 rows and 6 columns:\n  Date: Quarter start, 1947-01-01 through 2010-04-01\n  logGDP: Log real GDP\n  Inflation: PCE inflation at an annual rate, as a fraction (from 1947Q2)\n  FFR: Federal funds rate, in percent (from 1954Q3)\n  RRShock: Romer-Romer monetary policy shock, the residual of the linear\n    reaction function summed within each quarter (1969Q1-2002Q4)\n  RRShockNL: The same shock from the state-dependent reaction function of\n    Tenreyro and Thwaites (1969Q1-2002Q4)\n\nDetails:\nMissing observations are stored as NA. The paper's text and the workbook\nuse the PCE deflator, although its figure notes say \"GDP deflator\".\n\nReferences:\nTenreyro, S., & Thwaites, G. (2016). Pushing on a String: US Monetary\nPolicy Is Less Powerful in Recessions. \\emph{American Economic Journal:\nMacroeconomics}, 8(4), 43-74. doi:10.1257/mac.20150016\n\nRomer, C. D., & Romer, D. H. (2004). A New Measure of Monetary Shocks:\nDerivation and Implications. American Economic Review, 94(4), 1055-1084.\ndoi:10.1257/0002828042002651\n\nSee also:\nfNLLP\n\nExample:\n  import tidyMacro as tm\n  df = tm.load_data(\"TenreyroThwaites2016\")"
+  },
+  "Uhlig2005": {
+    "title": "Uhlig (2005) Data",
+    "nrow": 468,
+    "columns": [
+      {
+        "name": "Date",
+        "type": "date",
+        "tz": null,
+        "description": "Month start date (Date), 1965-01 - 2003-12",
+        "check": {
+          "na": 0,
+          "first": "1965-01-01",
+          "last": "2003-12-01"
+        }
+      },
+      {
+        "name": "Real GDP",
+        "type": "double",
+        "tz": null,
+        "description": "Log real GDP, interpolated to monthly frequency",
+        "check": {
+          "na": 0,
+          "sum": 4166.25764771292,
+          "first": "8.2571823404574793",
+          "last": "9.5143697671170404"
+        }
+      },
+      {
+        "name": "GDP Deflator",
+        "type": "double",
+        "tz": null,
+        "description": "Log GDP deflator, interpolated to monthly frequency",
+        "check": {
+          "na": 0,
+          "sum": 1798.55388989063,
+          "first": "2.9233244851914399",
+          "last": "4.47266716269624"
+        }
+      },
+      {
+        "name": "Commodity Price Idx.",
+        "type": "double",
+        "tz": null,
+        "description": "Log commodity price index",
+        "check": {
+          "na": 0,
+          "sum": 9792.53428370325,
+          "first": "20.187380406099098",
+          "last": "21.2641402952957"
+        }
+      },
+      {
+        "name": "Total Reserves",
+        "type": "double",
+        "tz": null,
+        "description": "Log total reserves",
+        "check": {
+          "na": 0,
+          "sum": 1544.85350299949,
+          "first": "2.4808986283904599",
+          "last": "3.7504918232414601"
+        }
+      },
+      {
+        "name": "Non-Borrowed Reserves",
+        "type": "double",
+        "tz": null,
+        "description": "Log non-borrowed reserves",
+        "check": {
+          "na": 0,
+          "sum": 1528.2802530892,
+          "first": "2.4555636575911302",
+          "last": "3.74940995385397"
+        }
+      },
+      {
+        "name": "Fed. Funds Rate",
+        "type": "double",
+        "tz": null,
+        "description": "Federal funds rate, in percent",
+        "check": {
+          "na": 0,
+          "sum": 3147.83,
+          "first": "3.8999999999999999",
+          "last": "0.97999999999999998"
+        }
+      }
+    ],
+    "doc": "Uhlig (2005) Data\n\nMonthly US data used to replicate the agnostic sign-restriction VAR of\nUhlig (2005), covering January 1965 - December 2003.\n\nFormat: a DataFrame with 468 rows and 7 columns:\n  Date: Month start date (Date), 1965-01 - 2003-12\n  Real GDP: Log real GDP, interpolated to monthly frequency\n  GDP Deflator: Log GDP deflator, interpolated to monthly frequency\n  Commodity Price Idx.: Log commodity price index\n  Total Reserves: Log total reserves\n  Non-Borrowed Reserves: Log non-borrowed reserves\n  Fed. Funds Rate: Federal funds rate, in percent\n\nDetails:\nThe five log-level series are stored unscaled. Multiply them by 100 before\nestimation so that impulse responses read in percent, as in the original\nreplication code; the funds rate is already in percent and must be left\nalone.\n\nIdentification is by sign restrictions only: a contractionary monetary\npolicy shock raises the funds rate and lowers the GDP deflator, commodity\nprices and non-borrowed reserves for six months. Real GDP and total\nreserves are deliberately left unrestricted - the response of output is the\nobject of the exercise, so it is not assumed.\n\nData taken from the replication files of the VAR Toolbox of Ambrogio\nCesa-Bianchi (https://github.com/ambropo/VAR-Toolbox).\n\nReferences:\nUhlig, H. (2005). What are the effects of monetary policy on output?\nResults from an agnostic identification procedure. Journal of Monetary\nEconomics, 52(2), 381-419. doi:10.1016/j.jmoneco.2004.05.007\n\nSee also:\nfSignRestr for the estimator, ADRR2018 for the same variables over a longer\nsample.\n\nExample:\n  import tidyMacro as tm\n  df = tm.load_data(\"Uhlig2005\")"
+  }
+}

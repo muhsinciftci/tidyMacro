@@ -5,9 +5,9 @@
 \alias{Gali1999}
 \title{Galí (1999) Data}
 \format{
-A data frame with 183 rows and 3 columns:
+A data frame with 307 rows and 3 columns:
 \describe{
-  \item{Date}{Quarter end date (\code{Date}), 1948 Q1 – 1994 Q4}
+  \item{Date}{Quarter start date (\code{Date}), 1947 Q2 – 2023 Q4}
   \item{Productivity}{Growth rate of labour productivity (GDP per hour,
     all businesses), in percent}
   \item{Hours}{Growth rate of total employee hours in non-agricultural
@@ -20,6 +20,8 @@ Gali1999
 \description{
 Quarterly US data on labour productivity and hours used to replicate
 Galí (1999). Both series enter the VAR in first differences (growth rates).
+The data run from 1947 Q2 to 2023 Q4; Galí's original sample is 1948 Q1 –
+1994 Q4.
 }
 \details{
 Data sourced from Fernald's quarterly TFP series

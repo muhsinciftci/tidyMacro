@@ -37,6 +37,10 @@ $$\frac{b_{i1}}{b_{11}} = \frac{\mathbb{E}[z_t u_{it}]}{\mathbb{E}[z_t u_{1t}]},
 
 ## Setup
 
+::: {.panel-tabset group="language"}
+
+## R
+
 ```{r}
 #| label: setup
 library(tidyverse)
@@ -46,9 +50,28 @@ library(tictoc)
 set_theme(fThemeTidyMacro())
 ```
 
+## Python
+
+```python
+import time
+
+import numpy as np
+import pandas as pd
+import plotnine as p9
+import tidyMacro as tm
+
+tm.fSetTidyMacroTheme()
+```
+
+:::
+
 ------------------------------------------------------------------------
 
 ## Data
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: data
@@ -75,7 +98,32 @@ varnames  <- c("Oil Price", "World Oil Prod.", "World Oil Inven.",
 shockname <- "Oil Shock"
 ```
 
+## Python
+
+```python
+Kaenzig2021 = tm.load_data("Kaenzig2021")
+
+finaldata = Kaenzig2021[["Oil_Price", "World_Oil_Prod", "World_Oil_Inven",
+                         "World_IP", "US_IP", "US_CPI"]].to_numpy()
+
+iv_oil = Kaenzig2021[["iv_kanzig_final"]].dropna().to_numpy()
+
+# Truncated to zero (used for instrument-strength diagnostics only)
+iv_oil_trunc = Kaenzig2021[["iv_kanzig_final"]].fillna(0).to_numpy()
+
+N         = finaldata.shape[1]
+varnames  = ["Oil Price", "World Oil Prod.", "World Oil Inven.",
+             "World IP", "US IP", "US CPI"]
+shockname = "Oil Shock"
+```
+
+:::
+
 ## VAR Estimation
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: var-estimation
@@ -91,7 +139,28 @@ hor  <- 48
 wold <- fWoldIRF(var_result, horizon = hor)
 ```
 
+## Python
+
+```python
+p = 12
+c = 1
+
+var_result = tm.fVAR(finaldata, p, c)
+beta       = var_result["beta"]
+residuals  = var_result["residuals"]
+sigma_full = var_result["sigma"]
+
+hor  = 48
+wold = tm.fWoldIRF(var_result, horizon=hor)
+```
+
+:::
+
 ## Proxy SVAR: MBB Bootstrap
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: bootstrap-mbb
@@ -119,7 +188,40 @@ result_mbb <- fBootstrapIVMBB(
 toc()
 ```
 
+## Python
+
+```python
+adjustZ = [1, len(iv_oil)]
+adjustu = [len(residuals) - len(iv_oil) + 1, len(residuals)]
+
+# As in the paper: the proxy spans the whole residual sample (1975M01-2017M12),
+# with the months before the futures data start censored to zero
+iv_oil_full = iv_oil_trunc[-len(residuals):]
+adjust_full = [1, len(residuals)]
+
+t0 = time.perf_counter()
+result_mbb = tm.fBootstrapIVMBB(
+    y          = finaldata,
+    var_result = var_result,
+    Z          = iv_oil_full,
+    nboot      = 10000,
+    blocksize  = 24,          # 0: auto block size, 24 is in the paper
+    adjustZ    = adjust_full,
+    adjustu    = adjust_full,
+    policyvar  = 1,
+    horizon    = hor,
+    n_threads  = 3,
+)
+print(f"{time.perf_counter() - t0:.2f} sec elapsed")
+```
+
+:::
+
 ## Impulse Response Functions
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: fig-irf
@@ -136,7 +238,33 @@ fPlotIRF(
   labs(x = NULL, y = NULL)
 ```
 
+## Python
+
+```python
+(tm.fPlotIRF(
+    result_mbb,
+    varnames   = varnames,
+    shocknames = shockname,
+    scale      = 10,
+    facet_ncol = 3,
+)
+ + p9.xlim(0, 50)
+ + p9.labs(x="", y=""))
+```
+
+:::
+
+::: callout-tip
+## The proxy SVAR is already a unit effect
+
+With `policyvar = 1`, `fBootstrapIVMBB()` normalises every bootstrap draw so that the oil price rises by 1 on impact, and `scale = 10` turns this into a 10% oil price increase. The same figure follows from the general option, `fPlotIRF(result_mbb, normalize = list(variable = 1, size = 10))`. Because the draws are already normalised on the oil price, `normalize` on another variable is refused: re-estimate with that variable as `policyvar` instead.
+:::
+
 ## Instrument Strength
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 u_p <- residuals[, 1]
@@ -164,7 +292,35 @@ tibble(
   tab_header(title = "First-Stage Instrument Strength")
 ```
 
+## Python
+
+```python
+u_p = residuals[:, 0]
+
+# Match the paper: truncate missing values to zero
+iv_trunc_aligned = iv_oil_trunc[-len(u_p):]
+
+strength_trunc = tm.fOLS(y=u_p.reshape(-1, 1), X=iv_trunc_aligned, c=1)
+
+# Without truncation: restrict to proxy sample only
+u_p_fin  = u_p[-len(iv_oil):].reshape(-1, 1)
+strength = tm.fOLS(y=u_p_fin, X=iv_oil, c=1)
+
+stat = lambda r: [float(np.ravel(r[k])[0]) for k in ("F", "Frobust", "r2", "r2adj")]  # noqa: E731
+pd.DataFrame({
+    "Statistic": ["F-stat", "Robust F-stat", "R²", "Adj. R²"],
+    "Truncated (paper)": stat(strength_trunc),
+    "Without truncation": stat(strength),
+}).round(3)
+```
+
+:::
+
 ## IV Identification (Manual Two-Stage)
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 u     <- residuals[(nrow(residuals) - length(iv_oil) + 1):nrow(residuals), ]
@@ -184,7 +340,33 @@ sq_sp   <- solve(t(uhat) %*% uhat) %*% t(uhat) %*% u_q_fin
 s <- c(1, sq_sp[1], sq_sp[2], sq_sp[3], sq_sp[4], sq_sp[5])
 ```
 
+## Python
+
+```python
+u     = residuals[-len(iv_oil):, :]
+T1    = u.shape[0]
+sigma = (u.T @ u) / (T1 - 1 - p - N * p)
+S     = np.linalg.cholesky(sigma)
+
+# Stage 1: regress u_p on instrument
+ols1 = tm.fOLS(y=u_p_fin, X=iv_oil, c=0)
+uhat = np.reshape(ols1["fitted_partial"], (-1, 1))
+
+# Stage 2: regress other residuals on uhat to get s_q / s_p
+u_q_fin = u[-len(iv_oil):, 1:]
+sq_sp   = np.linalg.solve(uhat.T @ uhat, uhat.T @ u_q_fin)
+
+# Structural impact vector (normalised to unit oil price response)
+s = np.r_[1.0, sq_sp.ravel()]
+```
+
+:::
+
 ## Get the Structural Shock
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: structural-shock
@@ -197,7 +379,25 @@ oil_shock <- fGetShock(
 )
 ```
 
+## Python
+
+```python
+oil_shock = tm.fGetShock(
+    residuals  = residuals,
+    sigma_full = sigma_full,
+    s          = s,
+    normalize  = "unit",
+    shockSize  = 1,   # for 10% use 0.1 to match Kaenzig (2021)
+)
+```
+
+:::
+
 ## Historical Decomposition
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: hist-dec
@@ -212,7 +412,27 @@ hd_result <- fHDIV(
 HDshock <- hd_result$HDshock
 ```
 
+## Python
+
+```python
+hd_result = tm.fHDIV(
+    residuals = residuals,
+    sigma     = sigma_full,
+    s         = s,
+    beta      = beta,
+    c         = c,
+    p         = p,
+)
+HDshock = hd_result["HDshock"]
+```
+
+:::
+
 ## Bootstrap Uncertainty Bands for Historical Decomposition
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: boot-hd-bands
@@ -236,6 +456,35 @@ toc()
 HD1_upper <- boot_hd$upper[, 1]
 HD1_lower <- boot_hd$lower[, 1]
 ```
+
+## Python
+
+```python
+t0 = time.perf_counter()
+boot_hd = tm.fBootstrapHDIV(
+    y          = finaldata,
+    var_result = var_result,
+    Z          = iv_oil,
+    s          = s,
+    nboot      = 500,
+    blocksize  = 24,
+    adjustZ    = adjustZ,
+    adjustu    = adjustu,
+    policyvar  = 1,
+    conf       = 90,
+    n_threads  = 2,
+)
+print(f"{time.perf_counter() - t0:.2f} sec elapsed")
+
+HD1_upper = boot_hd["upper"][:, 0]
+HD1_lower = boot_hd["lower"][:, 0]
+```
+
+:::
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: fig-hist-dec
@@ -291,7 +540,59 @@ tibble(
   fThemeTidyMacro()
 ```
 
+## Python
+
+```python
+# Date sequence aligned with VAR residuals sample (1975M01–2017M12)
+dates = pd.date_range("1975-01-01", "2017-12-01", freq="MS")
+
+oil_events = pd.to_datetime([
+    "1978-09-01", "1980-10-01", "1985-12-01", "1990-08-01",
+    "1997-07-01", "2002-11-01", "2008-09-01", "2014-11-01",
+])
+
+oil_event_labels = [
+    "Iranian\nrevolution", "Iran-Iraq\nwar", "OPEC\ncollapse",
+    "Gulf war", "Asian fin.\ncrisis", "Venezuelan\ncrisis",
+    "Global fin.\ncrisis", "Oil crash\n2014",
+]
+
+hd_mean   = HDshock[:, 0].mean()
+y_oil     = finaldata[p:, 0]
+y_oil_dm  = y_oil - y_oil.mean()
+hd_oil_dm = HDshock[:, 0] - hd_mean
+upper_dm  = HD1_upper - hd_mean
+lower_dm  = HD1_lower - hd_mean
+
+labels = {"actual": "Real oil price", "hd": "Contribution oil supply news"}
+df = (pd.DataFrame({"date": dates, "actual": y_oil_dm, "hd": hd_oil_dm})
+        .melt(id_vars="date", var_name="series", value_name="value"))
+df["series"] = pd.Categorical(df["series"].map(labels), categories=list(labels.values()))
+bands  = pd.DataFrame({"date": dates, "lower": lower_dm, "upper": upper_dm})
+events = pd.DataFrame({"date": oil_events, "label": oil_event_labels})
+
+(p9.ggplot(df, p9.aes(x="date", y="value", colour="series", linetype="series"))
+ + p9.geom_ribbon(data=bands, mapping=p9.aes(x="date", ymin="lower", ymax="upper"),
+                  inherit_aes=False, fill=tm.tidyMacro_colors[2], alpha=0.2)
+ + p9.geom_vline(xintercept=oil_events, size=0.6, colour="#E5E5E5")
+ + p9.geom_text(data=events, mapping=p9.aes(x="date", label="label"), y=148,
+                inherit_aes=False, size=9, va="top", colour="#4D4D4D")
+ + p9.geom_line(size=0.7)
+ + p9.scale_colour_manual(values={"Real oil price": tm.tidyMacro_colors[3],
+                                  "Contribution oil supply news": tm.tidyMacro_colors[0]})
+ + p9.scale_x_datetime(date_breaks="5 years", date_labels="%Y")
+ + p9.ylim(-150, 150)
+ + p9.labs(x="", y="%")
+ + tm.fThemeTidyMacro())
+```
+
+:::
+
 ## Forecast Error Variance Decomposition
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: fig-fevd
@@ -307,6 +608,21 @@ fPlotVarDec(
   scale_fill_manual(values = tidyMacro_colors[c(2, 4)])
 ```
 
+## Python
+
+```python
+fevd_result = tm.fFEVDIV(s, S, wold, N, hor, sigma, u, T1=T1, p=p)
+
+(tm.fPlotVarDec(
+    fevd       = fevd_result["fFEVDIV"],
+    varnames   = varnames,
+    shocknames = shockname,
+)
+ + p9.scale_fill_manual(values=[tm.tidyMacro_colors[i] for i in (1, 3)]))
+```
+
+:::
+
 ------------------------------------------------------------------------
 
 ## Weak-IV Robust Inference (Montiel-Olea, Stock, Watson 2021)
@@ -315,6 +631,10 @@ The MBB bootstrap assumes a strong instrument. @montielolea2021 provide confiden
 
 - **Delta method** (inner, darker band): plug-in inference using the asymptotic variance of the IV estimator.
 - **Anderson-Rubin** (outer, lighter band): weak-IV robust confidence set; bounds solve a quadratic inequality and may be unbounded if the instrument is very weak.
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: msw-inference
@@ -333,6 +653,30 @@ msw <- fMSW(
 cat("Wald statistic (HAC-robust F):", round(msw$Waldstat, 2), "\n")
 ```
 
+## Python
+
+```python
+msw = tm.fMSW(
+    var_result = var_result,
+    Z          = iv_oil,
+    finaldata  = finaldata,
+    adjustu    = adjustu,
+    hor        = hor,
+    nvar       = 1,
+    scale      = 1,
+    confidence = 0.9,
+    NWlags     = 0,
+)
+
+print("Wald statistic (HAC-robust F):", round(float(np.ravel(msw["Waldstat"])[0]), 2))
+```
+
+:::
+
+::: {.panel-tabset group="language"}
+
+## R
+
 ```{r}
 #| label: fig-irf-msw
 #| fig-cap: "Weak-IV robust IRFs — Anderson-Rubin (outer) and delta-method (inner) 90% bands"
@@ -350,5 +694,24 @@ fPlotIRF(
 ) +
   labs(x = NULL, y = NULL)
 ```
+
+## Python
+
+```python
+(tm.fPlotIRF(
+    msw,
+    varnames     = varnames,
+    shocknames   = shockname,
+    scale        = 10,
+    facet_ncol   = 3,
+    line_color   = "black",
+    ribbon_fill  = {"Anderson-Rubin": tm.tidyMacro_colors[0],
+                    "Delta method":   tm.tidyMacro_colors[2]},
+    ribbon_alpha = [0.45, 0.45],
+)
+ + p9.labs(x="", y=""))
+```
+
+:::
 
 ## References {.unnumbered}

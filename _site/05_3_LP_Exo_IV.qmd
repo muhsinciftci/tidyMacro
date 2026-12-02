@@ -26,6 +26,10 @@ The empirical exercise projects log CPI (×100) on a unit Romer-Romer monetary p
 
 ## Setup
 
+::: {.panel-tabset group="language"}
+
+## R
+
 ```{r}
 #| label: setup
 library(tidyverse)
@@ -36,9 +40,26 @@ library(patchwork)
 set_theme(fThemeTidyMacro())
 ```
 
+## Python
+
+```python
+import numpy as np
+import pandas as pd
+import plotnine as p9
+import tidyMacro as tm
+
+tm.fSetTidyMacroTheme()
+```
+
+:::
+
 ------------------------------------------------------------------------
 
 ## Data
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: data
@@ -59,6 +80,33 @@ jt_lp <- JordaTaylor2025 |>
 jt_lp |> head()
 ```
 
+## Python
+
+```python
+JordaTaylor2025 = tm.load_data("JordaTaylor2025")
+
+jt = JordaTaylor2025.assign(
+    Date=pd.PeriodIndex(JordaTaylor2025["Date"], freq="Q").to_timestamp())
+jt = jt[(jt["Date"] >= "1985-01-01") & (jt["Date"] <= "2007-10-01")]
+
+jt_lp = pd.DataFrame({
+    "Date":    jt["Date"],
+    "CPI":     100 * jt["logCPI"],
+    "RRShock": jt["RRShock"],
+    "dLogGDP": jt["dLogGDP"],
+    "dLogCPI": jt["dLogCPI"],
+    "dSTIR":   jt["dSTIR"],
+}).reset_index(drop=True)
+
+jt_lp.head()
+```
+
+:::
+
+::: {.panel-tabset group="language"}
+
+## R
+
 ```{r}
 #| label: fig-data
 #| fig-cap: "Variables used in the LP replications"
@@ -72,11 +120,29 @@ jt_lp |>
     labs(x = NULL, y = NULL)
 ```
 
+## Python
+
+```python
+long = jt_lp[["Date", "CPI", "RRShock", "dLogGDP", "dSTIR"]].melt(id_vars="Date", var_name="variable")
+
+(p9.ggplot(long, p9.aes(x="Date", y="value"))
+ + p9.geom_line(size=0.7)
+ + p9.facet_wrap("variable", scales="free", ncol=2)
+ + p9.scale_x_datetime(date_labels="%Y.%m")
+ + p9.labs(x="", y=""))
+```
+
+:::
+
 ------------------------------------------------------------------------
 
 ## 1 · Classic LP-OLS replication — one fit, two bands
 
 The Jordà-Taylor (2025) result. A single call to `fLP()` delivers both the 68% and 95% bands: pass `conf = c(68, 95)` and the bands are rebuilt from the raw `irfs_se` in the fit object — no need to estimate twice.
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: lp-jt
@@ -95,9 +161,33 @@ lp_jt <- fLP(
 )
 ```
 
+## Python
+
+```python
+controls = ["dLogGDP", "dLogCPI", "dSTIR"]
+
+lp_jt = tm.fLP(
+    "CPI ~ RRShock + l(..controls, 1:4)",
+    data       = jt_lp,
+    horizons   = 17,          # MATLAB nsteps = 18 means h = 0, ..., 17
+    shock      = "RRShock",
+    conf       = [68, 95],    # multi-band from one fit
+    nw_lags    = 0,
+    nw_offset  = 0,           # classic Jordà rule; matches OLSmodel.m
+    cumulative = True,
+    n_threads  = 1,
+)
+```
+
+:::
+
 ### Direct plot
 
 `fPlotIRF()` draws one ribbon per band automatically (widest first, so the tighter band sits visually on top).
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: fig-jt-direct
@@ -108,9 +198,22 @@ p1 <- fPlotIRF(lp_jt, facet_scales = "free_y") +
        y = "Percent")
 ```
 
+## Python
+
+```python
+p1 = (tm.fPlotIRF(lp_jt, facet_scales="free_y")
+      + p9.labs(title="CPI response to a unit Romer-Romer shock (Auto)", y="Percent"))
+```
+
+:::
+
 ### Customized plot from tidy data
 
 Every plot can also be assembled by hand from the tidy plot data.
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: fig-jt-custom
@@ -130,11 +233,35 @@ p2 <- fPlotIRF(lp_jt, return_data = TRUE) |>
 p1 + p2
 ```
 
+## Python
+
+```python
+d = tm.fPlotIRF(lp_jt, return_data=True)
+
+p2 = (p9.ggplot(d, p9.aes(x="horizon", y="point"))
+      + p9.geom_ribbon(p9.aes(ymin="lower", ymax="upper", group="band", alpha="band"),
+                       fill="#407EC9")
+      + p9.geom_line(size=0.9, colour="#910048")
+      + p9.geom_hline(yintercept=0, size=0.4, linetype="dashed")
+      + p9.scale_alpha_manual(values={"95%": 0.18, "68%": 0.34})
+      + p9.scale_x_continuous(breaks=range(0, 16, 5))
+      + p9.labs(title="CPI response to Romer-Romer shock (Manual)", y="Percent"))
+
+# Compare charts
+p1 | p2
+```
+
+:::
+
 ------------------------------------------------------------------------
 
 ## 2 · Many responses to one shock: Multi-equation LHS
 
 `fLP()` accepts a vector-valued LHS: `c(y1, y2, y3) ~ shock + ...`. Each LHS variable is estimated as its own local projection against the shared RHS — in parallel across horizons (OpenMP) — and returned as a single `fLP` object. Combined with `conf = c(68, 95)`, one call yields a full multi-response × multi-band figure.
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: lp-multi
@@ -151,12 +278,43 @@ lp_multi <- fLP(
 )
 ```
 
+## Python
+
+```python
+lp_multi = tm.fLP(
+    "c(CPI, dSTIR) ~ RRShock + l(..controls, 1:4)",
+    data       = jt_lp,
+    horizons   = 17,
+    shock      = "RRShock",
+    conf       = [68, 95],
+    nw_lags    = 0,
+    nw_offset  = 0,
+    cumulative = True,
+    n_threads  = 1,
+)
+```
+
+:::
+
+::: {.panel-tabset group="language"}
+
+## R
+
 ```{r}
 #| label: fig-multi
 #| fig-cap: "Multi-equation LP — two responses to one Romer-Romer shock, one fit"
 fPlotIRF(lp_multi, facet_ncol = 2, facet_scales = "free_y") +
   labs(title = "Responses to a Romer-Romer shock (1 fit, 2 LHS × 2 bands)")
 ```
+
+## Python
+
+```python
+(tm.fPlotIRF(lp_multi, facet_ncol=2, facet_scales="free_y")
+ + p9.labs(title="Responses to a Romer-Romer shock (1 fit, 2 LHS × 2 bands)"))
+```
+
+:::
 
 Behind the scenes each response has its own regression; only the RHS is shared. This is materially faster than looping in R because the horizon loop is parallelised in C++ and only the OLS cross-products are formed once per horizon. Note also that `fLP()` does **not** auto-augment the RHS — the RHS you write is exactly what enters each regression. For instance, above the `dSTIR` equation happens to have `dSTIR_l1..l4` on the RHS only because `dSTIR` is a member of the `..controls` macro; if you drop it from `controls`, its own lags disappear from the RHS.
 
@@ -165,6 +323,10 @@ Behind the scenes each response has its own regression; only the RHS is shared. 
 ## 3 · Level vs cumulative responses
 
 `cumulative = TRUE` regresses `y_{t+h} - y_{t-1}` on the RHS; `FALSE` regresses the level `y_{t+h}`. Comparing them makes the "level" vs "long-difference" distinction explicit.
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: lp-level-vs-cum
@@ -194,16 +356,63 @@ lp_lev <- fLP(
 )
 ```
 
+## Python
+
+```python
+lp_cum = tm.fLP(
+    "CPI ~ RRShock + l(..controls, 1:4)",
+    data       = jt_lp,
+    horizons   = 17,
+    shock      = "RRShock",
+    conf       = [68, 90],
+    nw_lags    = 0,
+    nw_offset  = 0,
+    cumulative = True,
+    n_threads  = 1,
+)
+
+lp_lev = tm.fLP(
+    "CPI ~ RRShock + l(..controls, 1:4)",
+    data       = jt_lp,
+    horizons   = 17,
+    shock      = "RRShock",
+    conf       = [68, 90],
+    nw_lags    = 0,
+    nw_offset  = 0,
+    cumulative = False,
+    n_threads  = 1,
+)
+```
+
+:::
+
+::: {.panel-tabset group="language"}
+
+## R
+
 ```{r}
 
 fPlotIRF(lp_cum) + ggtitle('Cumulative Response') + fPlotIRF(lp_lev) + ggtitle('Level Response')
 ```
+
+## Python
+
+```python
+((tm.fPlotIRF(lp_cum) + p9.ggtitle("Cumulative Response"))
+ | (tm.fPlotIRF(lp_lev) + p9.ggtitle("Level Response")))
+```
+
+:::
 
 ------------------------------------------------------------------------
 
 ## 4 · Newey-West bandwidth: matching MATLAB vs the MA&R default
 
 Two bandwidth rules give **identical point estimates** but different SE bands: the classic Jordà `= h` rule (`nw_offset = 0`, matches the MATLAB code bit-for-bit) and the Miranda-Agrippino & Ricco `= h + 1` rule (`nw_offset = 1`, the `fLP()` default). The syntax primer covers the general convention; here we visualise the resulting band gap on this replication.
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: lp-nw-options
@@ -221,6 +430,29 @@ lp_mar   <- fLP(CPI ~ RRShock + l(..controls, 1:4),
 all.equal(as.numeric(lp_jorda$irfs), as.numeric(lp_mar$irfs))
 ```
 
+## Python
+
+```python
+lp_jorda = tm.fLP("CPI ~ RRShock + l(..controls, 1:4)",
+                  data=jt_lp, horizons=17, shock="RRShock",
+                  conf=90, nw_lags=0, nw_offset=0,
+                  cumulative=True, n_threads=1)
+
+lp_mar   = tm.fLP("CPI ~ RRShock + l(..controls, 1:4)",
+                  data=jt_lp, horizons=17, shock="RRShock",
+                  conf=90, nw_lags=0, nw_offset=1,
+                  cumulative=True, n_threads=1)
+
+# IRFs are identical; only the NW bandwidth (and hence SEs) differ.
+np.allclose(lp_jorda.irfs, lp_mar.irfs)
+```
+
+:::
+
+::: {.panel-tabset group="language"}
+
+## R
+
 ```{r}
 #| label: fig-nw
 #| fig-cap: "Same IRF, different NW bandwidth rule at 90%"
@@ -229,6 +461,16 @@ fPlotIRF(`Jordà (h)` = lp_jorda, `Miranda-Agrippino (h+1)` = lp_mar) +
     labs(title = "CPI response — NW bandwidth comparison at 90%",
          y = "Percent")
 ```
+
+## Python
+
+```python
+# fPlotIRF() overlays several fits; argument names become the legend labels.
+(tm.fPlotIRF(**{"Jordà (h)": lp_jorda, "Miranda-Agrippino (h+1)": lp_mar})
+ + p9.labs(title="CPI response — NW bandwidth comparison at 90%", y="Percent"))
+```
+
+:::
 
 ------------------------------------------------------------------------
 
@@ -246,6 +488,10 @@ The specification (Ex6 tab of the JT2025 workbook, monthly 1985M1-2000M1):
 
 The result is delivered horizon-by-horizon via Frisch-Waugh-Lovell 2SLS with a delta-method HAC standard error — the same recipe as the local-projection routine of Cesa-Bianchi's VAR Toolbox in LP-IV mode.
 
+::: {.panel-tabset group="language"}
+
+## R
+
 ```{r}
 #| label: lp-iv-data
 data("JordaTaylor2025IV")
@@ -260,6 +506,29 @@ jt_iv <- JordaTaylor2025IV |>
             rz    = RRShock)
 ```
 
+## Python
+
+```python
+JordaTaylor2025IV = tm.load_data("JordaTaylor2025IV")
+
+iv = JordaTaylor2025IV[(JordaTaylor2025IV["Date"] >= "1985-01-01") &
+                       (JordaTaylor2025IV["Date"] <= "2000-01-01")]
+
+jt_iv = pd.DataFrame({
+    "Date":  iv["Date"],
+    "urate": iv["Unemployment"],
+    "infl":  iv["Inflation"],
+    "ffr":   iv["FFRates"],
+    "rz":    iv["RRShock"],
+}).reset_index(drop=True)
+```
+
+:::
+
+::: {.panel-tabset group="language"}
+
+## R
+
 ```{r}
 #| label: fig-iv-data
 #| fig-cap: "Variables used in the LP-IV replication"
@@ -270,6 +539,21 @@ jt_iv |>
     facet_wrap(~ variable, scales = "free", ncol = 2) +
     labs(x = NULL, y = NULL)
 ```
+
+## Python
+
+```python
+(p9.ggplot(jt_iv.melt(id_vars="Date", var_name="variable"), p9.aes(x="Date", y="value"))
+ + p9.geom_line(size=0.7)
+ + p9.facet_wrap("variable", scales="free", ncol=2)
+ + p9.labs(x="", y=""))
+```
+
+:::
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: lp-iv-fit
@@ -290,9 +574,35 @@ lp_iv <- fLPIV(
 lp_iv
 ```
 
+## Python
+
+```python
+iv_ctrl = ["urate", "infl", "ffr"]
+
+lp_iv = tm.fLPIV(
+    "urate ~ ffr + l(..iv_ctrl, 1:6)",
+    instruments = "~ l(rz, 0:6)",
+    data        = jt_iv,
+    endog       = "ffr",
+    horizons    = 48,
+    conf        = [68, 95],
+    nw_lags_iv  = 6,          # fixed HAC bandwidth = Stata's vce(hac nw 6)
+    cumulative  = True,
+    n_threads   = 1,
+)
+
+lp_iv
+```
+
+:::
+
 The print method summarises the endogenous treatment, control set, instrument formula, and the Newey-West bandwidth rule (fixed vs horizon-varying).
 
 ### Impulse response and first-stage strength
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: fig-iv-irf
@@ -302,6 +612,21 @@ fPlotIRF(lp_iv) +
        subtitle = "Instrument: Romer-Romer shock (0 + 6 lags), NW bandwidth = 6",
        y = "Percentage points")
 ```
+
+## Python
+
+```python
+(tm.fPlotIRF(lp_iv)
+ + p9.labs(title="Unemployment to a unit FFR shock (LP-IV)",
+           subtitle="Instrument: Romer-Romer shock (0 + 6 lags), NW bandwidth = 6",
+           y="Percentage points"))
+```
+
+:::
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: fig-iv-fs
@@ -314,6 +639,50 @@ tibble::tibble(horizon = 0:48, F = as.numeric(lp_iv$Fstat_fs)) |>
          title = "First-stage F across horizons")
 ```
 
+## Python
+
+```python
+fs = pd.DataFrame({"horizon": np.arange(49), "F": lp_iv.Fstat_fs.to_numpy().ravel()})
+
+(p9.ggplot(fs, p9.aes(x="horizon", y="F"))
+ + p9.geom_col(fill="#407EC9", alpha=0.75)
+ + p9.geom_hline(yintercept=10, colour="#910048", linetype="dashed")
+ + p9.labs(x="Horizon", y="First-stage F", title="First-stage F across horizons"))
+```
+
+:::
+
+### A 25 basis point rate increase
+
+`fLPIV()` reports the response to a one-unit change in the endogenous treatment, here one percentage point of the funds rate. `normalize = list(variable = "ffr", size = 0.25)` rescales the point estimate and the bands to a 25 basis point increase:
+
+::: {.panel-tabset group="language"}
+
+## R
+
+```{r}
+#| label: fig-iv-irf-25bp
+#| fig-cap: "Unemployment response to a 25 basis point increase in the federal funds rate (LP-IV, Romer-Romer instrument)"
+fPlotIRF(lp_iv, normalize = list(variable = "ffr", size = 0.25)) +
+  labs(title = "Unemployment to a 25 bp FFR increase (LP-IV)",
+       y = "Percentage points")
+```
+
+## Python
+
+```python
+(tm.fPlotIRF(lp_iv, normalize={"variable": "ffr", "size": 0.25})
+ + p9.labs(title="Unemployment to a 25 bp FFR increase (LP-IV)", y="Percentage points"))
+```
+
+:::
+
+::: callout-warning
+## Units of the shock in LP-OLS versus LP-IV
+
+In `fLP()` the unit is the unit of the **shock series**. With the Romer-Romer shock in section 1, `normalize = list(size = 0.25)` gives the response to a 25 basis point *Romer-Romer shock*, which need not move the funds rate by 25 basis points. To express responses per 25 basis points of the policy rate, put the rate in as the endogenous treatment and the shock as its instrument, as `fLPIV()` does here. `fIRF()` refuses `normalize` on any variable other than the LP shock (or the LP-IV treatment), and on fits estimated with `shock_size = "sd"`.
+:::
+
 The `Fstat_fs` and `rsqr_fs` fields expose the per-horizon first-stage diagnostics for the (residualised) IV projection — worth checking whenever the point estimates look surprising. The df convention (`Th - kc - nz`) is documented in the [syntax primer](05_2_LP_Syntax.html#the-estimating-equations).
 
 ------------------------------------------------------------------------
@@ -322,20 +691,56 @@ The `Fstat_fs` and `rsqr_fs` fields expose the per-horizon first-stage diagnosti
 
 `tidy.fLP()` returns a long data frame. For single-band fits, the shape matches the historical `broom`-style output (`estimate`, `se`, `lower`, `upper`). For multi-band fits, one `lower_X` / `upper_X` column pair is produced per confidence level. It works on both `fLP()` and `fLPIV()` results.
 
+::: {.panel-tabset group="language"}
+
+## R
+
 ```{r}
 #| label: tidy-multi
 tidy.fLP(lp_jt) |> head(6)
 ```
+
+## Python
+
+```python
+lp_jt.tidy().head(6)
+```
+
+:::
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: tidy-single
 tidy.fLP(lp_jorda) |> head()
 ```
 
+## Python
+
+```python
+lp_jorda.tidy().head()
+```
+
+:::
+
+::: {.panel-tabset group="language"}
+
+## R
+
 ```{r}
 #| label: tidy-iv
 tidy.fLP(lp_iv) |> head(6)
 ```
+
+## Python
+
+```python
+lp_iv.tidy().head(6)
+```
+
+:::
 
 ------------------------------------------------------------------------
 

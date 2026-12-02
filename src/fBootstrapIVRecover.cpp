@@ -1,131 +1,11 @@
 #include "fBootstrapIVRecover.h"
-#include "fGetBands.h"
-#include "fOLS.h"
 #include "fVAR.h"
-#include "fGenerateVARData.h"
-#include "fLagMakerMatrix.h"
-#include "fWoldIRF.h"
-#include "fPolyConvolve.h"
-#include "fBootstrapVAR.h"
-#include "omp_threads.h"
 #include <RcppArmadillo.h>
-#include <cmath>
 // [[Rcpp::depends(RcppArmadillo)]]
 // [[Rcpp::plugins(openmp)]]
 
-arma::cube fBootstrapIVRecover_cpp(
-    const arma::mat& y,
-    const arma::vec& instr,
-    const VARResult& var_result,
-    const arma::vec& noise,
-    const arma::vec& delta,
-    int nboot, int p, int c, int r, int hor,
-    const arma::ivec& cumu, int n_threads,
-    std::vector<unsigned char>& ok)
-{
-    const arma::mat& beta = var_result.beta;
-    const arma::mat& eps  = var_result.residuals;
-
-    const int N       = static_cast<int>(y.n_cols);
-    const int T       = static_cast<int>(y.n_rows);
-    const int m       = static_cast<int>(eps.n_rows);
-    const int t_shock = m - r;
-    const int H       = hor + 1;
-
-    arma::cube bootirf(N, H, nboot, arma::fill::zeros);
-    ok.assign(nboot, 0);   // per-draw success, recorded without the R API
-
-    // Pre-generate all bootstrap indices sequentially (Armadillo RNG is not thread-safe)
-    arma::imat all_idx(t_shock, nboot);
-    for (int b = 0; b < nboot; ++b)
-        all_idx.col(b) = arma::randi<arma::ivec>(
-            t_shock, arma::distr_param(0, t_shock - 1));
-
-    const int n_thr = fResolveThreads_cpp(n_threads);
-#ifdef _OPENMP
-#pragma omp parallel for schedule(static) num_threads(n_thr)
-#endif
-    for (int b = 0; b < nboot; ++b) {
-
-        // 1. iid joint resample of VAR residuals and noise
-        const arma::ivec idx = all_idx.col(b);
-
-        arma::mat eps_boot(t_shock, N, arma::fill::none);
-        arma::vec v_boot(t_shock, arma::fill::none);
-        for (int i = 0; i < t_shock; ++i) {
-            eps_boot.row(i) = eps.row(idx(i));
-            v_boot(i)       = noise(idx(i));
-        }
-        // Append final r rows of original eps (fixed final conditions)
-        arma::mat eps_new = arma::join_vert(eps_boot, eps.rows(m - r, m - 1));
-
-        // 2. Generate new y
-        arma::mat y_new = fGenerateVARData(y, p, c, beta, eps_new);
-
-        // 3. Regenerate instrument from DGP: z(t) = delta(F)*e(t) + v(t)
-        arma::mat eps_f(t_shock, N * (r + 1), arma::fill::none);
-        for (int j = 0; j <= r; ++j)
-            eps_f.cols(j * N, (j + 1) * N - 1) =
-                eps_new.rows(j, j + t_shock - 1);
-        arma::mat X_boot = arma::join_horiz(arma::ones(t_shock, 1), eps_f);
-
-        arma::vec z_new = instr;
-        z_new.rows(p, T - r - 1) = X_boot * delta + v_boot;
-
-        // 4. Clean instrument
-        arma::vec z_b = fCleanInstrument_cpp(z_new, p, y_new);
-        const int m_b = static_cast<int>(z_b.n_elem);
-
-        // 5. Estimate VAR and Wold IRF. Drop a rank-deficient or singular
-        //    resample instead of throwing from inside the parallel region.
-        VARResult vr_b = fVAR_cpp(y_new, p, c);
-        if (!vr_b.ok) continue;
-        arma::mat Sigma_inv;
-        if (!arma::inv_sympd(Sigma_inv, vr_b.sigma)) continue;
-        WoldIRFResult wr_b = fWoldIRF_cpp(vr_b, hor);
-        const arma::mat& eps_b = vr_b.residuals;
-
-        // 6. Re-estimate psi(L): regress eps on [1, z_b, lags(z_b)]
-        arma::mat z_b_mat(z_b.n_elem, 1);
-        z_b_mat.col(0) = z_b;
-        arma::mat lag_zb = fLagMakerMatrix(z_b_mat, r);
-        arma::mat Z_b = arma::join_horiz(
-            arma::join_horiz(arma::ones(m_b - r, 1), z_b.rows(r, m_b - 1)),
-            lag_zb);
-
-        // Lightweight OLS: beta only (mode=1 skips r2/varbhat/F-stat)
-        arma::mat psi_b = fOLS_cpp(
-            arma::mat(eps_b.rows(r, m_b - 1)), Z_b, 0, 0, 0, 1).beta;
-
-        arma::cube psiL_b(N, 1, r + 1, arma::fill::zeros);
-        double a2_b = 0.0;
-        for (int i = 0; i <= r; ++i) {
-            arma::vec psi_temp = psi_b.row(1 + i).t();
-            psiL_b.slice(i).col(0) = psi_temp;
-            a2_b += arma::dot(psi_temp, Sigma_inv * psi_temp);
-        }
-
-        if (!std::isfinite(a2_b) || a2_b < 1e-24) continue;
-
-        // 7. Compute IRF, cumulate, sign-normalise
-        arma::cube irf_raw =
-            fPolyConvolve_cpp(wr_b.irfwold, psiL_b, H) / std::sqrt(a2_b);
-
-        arma::mat irf_mb(N, H, arma::fill::none);
-        for (int h = 0; h < H; ++h) irf_mb.col(h) = irf_raw.slice(h).col(0);
-
-        for (int i = 0; i < static_cast<int>(cumu.n_elem); ++i) {
-            int v = cumu(i) - 1;
-            for (int h = 1; h < H; ++h) irf_mb(v, h) += irf_mb(v, h - 1);
-        }
-
-        double sgn = (irf_mb(0, 0) >= 0.0) ? 1.0 : -1.0;
-        bootirf.slice(b) = irf_mb * sgn;
-        ok[b] = 1;
-    }
-
-    return bootirf;
-}
+// fBootstrapIVRecover_cpp, its argument checks and the band step live in
+// fBootstrapIVRecover_core.cpp (shared core).
 
 //' Bootstrap IRFs for the Recoverable Non-Invertible Case
 //'
@@ -151,9 +31,20 @@ arma::cube fBootstrapIVRecover_cpp(
 //' @param conf Primary confidence level (e.g. 90). Default 90.
 //' @param conf2 Secondary confidence level (e.g. 68). Default 68.
 //' @param n_threads OpenMP threads. 0 (default) uses all cores minus one.
+//' @param unit Logical. \code{FALSE} (default) reports responses to a
+//'   one-standard-deviation shock. \code{TRUE} applies a unit effect
+//'   normalisation in every draw: the impact response of variable
+//'   \code{unit_var} equals \code{size}, using that draw's own impact
+//'   response. Draws with a zero impact response are dropped.
+//' @param size Impact response of \code{unit_var} when \code{unit = TRUE}
+//'   (e.g. 0.25 for 25 basis points on a rate in percent). Default 1.
+//' @param unit_var Index (1-based) of the normalisation variable. Default 1.
+//' @param store_draws Logical. If \code{TRUE}, also return the bootstrap
+//'   draws as \code{draws}, an N x (hor+1) x B array. Default \code{FALSE}.
 //'
 //' @return List with N x (hor+1) matrices: upper, lower (at \code{conf}),
-//'   upper2, lower2 (at \code{conf2}), median.
+//'   upper2, lower2 (at \code{conf2}), median; and \code{draws} when
+//'   \code{store_draws = TRUE}.
 //'
 //' @examples
 //' set.seed(123)
@@ -190,39 +81,22 @@ Rcpp::List fBootstrapIVRecover(
     int nboot, int p, int c, int r, int hor,
     const arma::ivec& cumu,
     double conf = 90.0, double conf2 = 68.0,
-    int n_threads = 0)
+    int n_threads = 0,
+    bool unit = false, double size = 1.0, int unit_var = 1,
+    bool store_draws = false)
 {
     VARResult vr = fVARResultFromList_cpp(var_result);
-    fRequireNoExog_cpp(vr.n_exog, "fBootstrapIVRecover");
-    fCheckDrawArgs_cpp(nboot, hor, conf, conf2);
-    if (static_cast<int>(instr.n_elem) != static_cast<int>(y.n_rows))
-        Rcpp::stop("'instr' must have one value per row of 'y' (%d vs %d).",
-                   static_cast<int>(instr.n_elem), static_cast<int>(y.n_rows));
-    const int m_full = static_cast<int>(vr.residuals.n_rows);
-    if (r < 1 || r >= m_full)
-        Rcpp::stop("'r' must be between 1 and %d (the number of future VAR "
-                   "residuals used in the invertibility regression).",
-                   m_full - 1);
-    if (static_cast<int>(noise.n_elem) != m_full - r)
-        Rcpp::stop("'noise' must have T-p-r = %d values, got %d.",
-                   m_full - r, static_cast<int>(noise.n_elem));
-    if (static_cast<int>(delta.n_elem) < r + 1)
-        Rcpp::stop("'delta' must have at least r+1 = %d values, got %d.",
-                   r + 1, static_cast<int>(delta.n_elem));
+    IVBootBandsResult res = fBootstrapIVRecoverBands_cpp(
+        y, instr, vr, noise, delta, nboot, p, c, r, hor, cumu, conf, conf2,
+        n_threads, unit, size, unit_var);
 
-    std::vector<unsigned char> ok;
-    arma::cube bootirf = fBootstrapIVRecover_cpp(
-        y, instr, vr, noise, delta, nboot, p, c, r, hor, cumu, n_threads, ok);
-    bootirf = fKeepValidSlices_cpp(bootirf, ok, "fBootstrapIVRecover");
-
-    // Sort once, extract both confidence bands in a single pass
-    FGetBands2Result bands = fGetBands2_cpp(bootirf, conf, conf2);
-
-    return Rcpp::List::create(
-        Rcpp::Named("upper")   = bands.upper,
-        Rcpp::Named("lower")   = bands.lower,
-        Rcpp::Named("upper2")  = bands.upper2,
-        Rcpp::Named("lower2")  = bands.lower2,
-        Rcpp::Named("median")  = bands.median
+    Rcpp::List out = Rcpp::List::create(
+        Rcpp::Named("upper")   = res.bands.upper,
+        Rcpp::Named("lower")   = res.bands.lower,
+        Rcpp::Named("upper2")  = res.bands.upper2,
+        Rcpp::Named("lower2")  = res.bands.lower2,
+        Rcpp::Named("median")  = res.bands.median
     );
+    if (store_draws) out["draws"] = res.draws;
+    return out;
 }

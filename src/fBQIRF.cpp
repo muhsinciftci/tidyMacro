@@ -2,23 +2,17 @@
 #include <RcppArmadillo.h>
 // [[Rcpp::depends(RcppArmadillo)]]
 
-// Pre-parsed scaling overload — no Rcpp::as, safe to call from OpenMP loops.
-arma::cube fBQIRF_cpp(const arma::cube& wold, const arma::mat& K,
-                      bool has_scaling, int idx_0based, double shock_size) {
-  int N       = wold.n_rows;
-  int horizon = wold.n_slices;
+// fBQIRF_cpp, the scaling check and fBQIRFChecked_cpp live in fBQIRF_core.cpp
+// (shared core).
 
-  arma::cube bqirf(N, N, horizon, arma::fill::none);
-  for (int h = 0; h < horizon; h++) {
-    bqirf.slice(h) = wold.slice(h) * K;
-  }
-
-  if (has_scaling) {
-    double scale_val = bqirf(idx_0based, idx_0based, 0) / shock_size;
-    bqirf /= scale_val;
-  }
-
-  return bqirf;
+// Parse an R `scaling = c(variable, size)` argument on the main thread.
+// Shared by fBQIRF, fBootstrapBQ, fBootstrapMax and fBootstrapMaxCorrected.
+void fParseScaling_cpp(Rcpp::Nullable<arma::vec> scaling, int N,
+                       bool& has_scaling, int& idx_0based, double& shock_size) {
+  arma::vec s;
+  if (scaling.isNotNull()) s = Rcpp::as<arma::vec>(scaling);
+  fCheckScaling_cpp(scaling.isNotNull() ? &s : nullptr, N,
+                    has_scaling, idx_0based, shock_size);
 }
 
 //' Compute Blanchard-Quah (BQ) Impulse Response Functions
@@ -47,7 +41,8 @@ arma::cube fBQIRF_cpp(const arma::cube& wold, const arma::mat& K,
 //' When \code{scaling} is supplied the entire cube is divided by
 //' \eqn{IRF_0(\text{scaling}[1],\, \text{scaling}[1]) \;/\; \text{scaling}[2]},
 //' normalising the impact response of the selected variable to
-//' \code{scaling[2]}.
+//' \code{scaling[2]}. A zero impact response cannot be normalised and is an
+//' error. To normalise only for display, use \code{fIRF(normalize = ...)}.
 //'
 //' @references
 //' Blanchard, O. J., & Quah, D. (1989). The dynamic effects of aggregate
@@ -74,9 +69,7 @@ arma::cube fBQIRF_cpp(const arma::cube& wold, const arma::mat& K,
 // [[Rcpp::export]]
 arma::cube fBQIRF(const arma::cube& wold, const arma::mat& K,
                   Rcpp::Nullable<arma::vec> scaling = R_NilValue) {
-  if (scaling.isNotNull()) {
-    arma::vec s = Rcpp::as<arma::vec>(scaling);
-    return fBQIRF_cpp(wold, K, true, static_cast<int>(s(0)) - 1, s(1));
-  }
-  return fBQIRF_cpp(wold, K, false, 0, 0.0);
+  arma::vec s;
+  if (scaling.isNotNull()) s = Rcpp::as<arma::vec>(scaling);
+  return fBQIRFChecked_cpp(wold, K, scaling.isNotNull() ? &s : nullptr);
 }

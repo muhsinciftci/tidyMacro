@@ -1,0 +1,12 @@
+[
+  {
+    "path": "inputs/data",
+    "type": "data.frame",
+    "file": "inputs__data.csv"
+  },
+  {
+    "path": "output",
+    "type": "data.frame",
+    "file": "output.csv"
+  }
+]

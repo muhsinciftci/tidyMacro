@@ -2,9 +2,19 @@
 % Please edit documentation in R/RcppExports.R
 \name{fHeteroIRF}
 \alias{fHeteroIRF}
-\title{Heteroskedasticity-Based VAR Identification (Proxy IV, Treatment Months)}
+\title{Heteroskedasticity-Based VAR Identification (Treatment and Control Months)}
 \usage{
-fHeteroIRF(var_result, Z, adjustu, indsR1, hor, nvar, scale = 10)
+fHeteroIRF(
+  var_result,
+  Z,
+  adjustu,
+  indsR1,
+  hor,
+  nvar,
+  scale = 10,
+  Zc = NULL,
+  indsR2 = NULL
+)
 }
 \arguments{
 \item{var_result}{List returned by \code{fVAR()}.}
@@ -23,16 +33,26 @@ rows of \code{var_result$residuals} corresponding to the proxy window.}
 \item{nvar}{1-based normalization variable index.}
 
 \item{scale}{Shock size for normalization (default 10).}
+
+\item{Zc}{Optional control proxy (T1 x 1), aligned like \code{Z}:
+the same high-frequency series measured in control windows. Default
+\code{NULL} (treatment months only).}
+
+\item{indsR2}{Optional integer 0/1 vector of length T1; 1 = control
+month. Supplied together with \code{Zc}.}
 }
 \value{
 A list with \code{IRF} (N x hor+1) and \code{b1} (N-vector).
 }
 \description{
-Identifies a structural shock using the external instrument restricted to
-high-variance (treatment) months, following the proxy-SVAR approach of
-Kaenzig (2021). The structural impact vector is estimated via OLS of the
-centred residuals on the centred proxy, restricted to OPEC announcement
-months (\code{indsR1 == 1}).
+Identifies a structural shock from the change in the variance of a
+high-frequency proxy between treatment months (e.g. OPEC announcements)
+and control months (placebo windows without announcements), following
+Rigobon and Sack (2004), Nakamura and Steinsson (2018) and Kaenzig (2021).
+The impact vector is
+\eqn{[Cov_1(u, z) - Cov_0(u, z_c)] / [Var_1(z) - Var_0(z_c)]}, the 2SLS
+estimator of Kaenzig's \code{s04_figure4a.m}. Without a control group
+(\code{Zc = NULL}) it is the proxy-IV estimate on the treatment months only.
 }
 \examples{
 set.seed(123)

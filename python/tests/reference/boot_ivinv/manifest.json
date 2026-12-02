@@ -1,0 +1,135 @@
+[
+  {
+    "path": "inputs/y",
+    "type": "float64",
+    "dim": [
+      300,
+      3
+    ],
+    "file": "inputs__y.bin"
+  },
+  {
+    "path": "inputs/instr",
+    "type": "float64",
+    "dim": [
+      300
+    ],
+    "file": "inputs__instr.bin"
+  },
+  {
+    "path": "inputs/p",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "inputs__p.bin"
+  },
+  {
+    "path": "inputs/c",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "inputs__c.bin"
+  },
+  {
+    "path": "output/b1/upper",
+    "type": "float64",
+    "dim": [
+      3,
+      13
+    ],
+    "file": "output__b1__upper.bin"
+  },
+  {
+    "path": "output/b1/lower",
+    "type": "float64",
+    "dim": [
+      3,
+      13
+    ],
+    "file": "output__b1__lower.bin"
+  },
+  {
+    "path": "output/b1/upper2",
+    "type": "float64",
+    "dim": [
+      3,
+      13
+    ],
+    "file": "output__b1__upper2.bin"
+  },
+  {
+    "path": "output/b1/lower2",
+    "type": "float64",
+    "dim": [
+      3,
+      13
+    ],
+    "file": "output__b1__lower2.bin"
+  },
+  {
+    "path": "output/b1/median",
+    "type": "float64",
+    "dim": [
+      3,
+      13
+    ],
+    "file": "output__b1__median.bin"
+  },
+  {
+    "path": "output/b1/draws",
+    "type": "float64",
+    "dim": [
+      3,
+      13,
+      120
+    ],
+    "file": "output__b1__draws.bin"
+  },
+  {
+    "path": "output/b2/upper",
+    "type": "float64",
+    "dim": [
+      3,
+      9
+    ],
+    "file": "output__b2__upper.bin"
+  },
+  {
+    "path": "output/b2/lower",
+    "type": "float64",
+    "dim": [
+      3,
+      9
+    ],
+    "file": "output__b2__lower.bin"
+  },
+  {
+    "path": "output/b2/upper2",
+    "type": "float64",
+    "dim": [
+      3,
+      9
+    ],
+    "file": "output__b2__upper2.bin"
+  },
+  {
+    "path": "output/b2/lower2",
+    "type": "float64",
+    "dim": [
+      3,
+      9
+    ],
+    "file": "output__b2__lower2.bin"
+  },
+  {
+    "path": "output/b2/median",
+    "type": "float64",
+    "dim": [
+      3,
+      9
+    ],
+    "file": "output__b2__median.bin"
+  }
+]

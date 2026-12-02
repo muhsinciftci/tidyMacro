@@ -3,15 +3,7 @@
 
 #include <RcppArmadillo.h>
 
-// Struct to hold Cholesky FEVD results
-struct FEVDCholResult {
-  arma::cube fevd;  // N x N x (horizon+1) forecast error variance decomposition
-                    // fevd(i, j, h) = share of variance of variable i at horizon h
-                    // explained by shock j
-};
-
-// Internal C++ function (for use in other C++ code)
-FEVDCholResult fFEVDChol_cpp(const arma::cube& chol_irf);
+#include "fFEVDChol_core.h"  // FEVDCholResult, fFEVDChol_cpp
 
 // R wrapper function (for calling from R)
 // shock: 1-indexed. If 0 (default), returns full 3D cube; otherwise returns N x horizon matrix.

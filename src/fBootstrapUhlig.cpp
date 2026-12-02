@@ -8,49 +8,11 @@
 #include "fBootstrapVAR.h"
 #include "fUhligMaxShare.h"
 
-SVARBootResult fBootstrapUhlig_cpp(const arma::mat& y, const VARResult& var_result,
-                                   int nboot, int horizon, int idx,
-                                   double conf, double conf2,
-                                   const arma::uvec& cumulate,
-                                   const arma::mat* exog_ptr, int n_threads, bool verbose) {
-    fCheckBootArgs_cpp(y, var_result, nboot, horizon, conf, conf2);
-    const int N = static_cast<int>(y.n_cols);
-    const int H = horizon + 1;
-
-    SVARBootResult r = fBootstrapSVAR_cpp(
-        y, var_result, nboot, horizon, "residual", exog_ptr, n_threads,
-        N * H, "Uhlig max-share",
-        [&](const VARResult& var_b, const arma::cube& wold_b, arma::vec& out) {
-            bool chol_ok = true;
-            const arma::mat S = fLowerChol_cpp(var_b.sigma, &chol_ok);
-            if (!chol_ok) return false;
-            arma::vec impact = S * fUhligMaxShare_cpp(wold_b, S, idx);
-
-            // Sign: last-horizon response of variable 1 is non-negative
-            if (arma::dot(wold_b.slice(H - 1).row(0), impact) < 0.0)
-                impact = -impact;
-
-            arma::mat irf(N, H, arma::fill::none);
-            for (int h = 0; h < H; ++h) irf.col(h) = wold_b.slice(h) * impact;
-            for (arma::uword ci = 0; ci < cumulate.n_elem; ++ci)
-                irf.row(cumulate(ci)) = arma::cumsum(irf.row(cumulate(ci)));
-            out = arma::vectorise(irf);
-            return true;
-        }, verbose);
-    fSVARBootBands_cpp(r, conf, conf2, n_threads, "fBootstrapUhlig");
-    return r;
-}
+// fBootstrapUhlig_cpp, fUhligArgs_cpp and fBootstrapUhligCorrected_cpp live in
+// fBootstrapUhlig_core.cpp (shared core).
 
 static arma::uvec uhlig_args(int N, int idx, Rcpp::IntegerVector cumulate) {
-    if (N < 2)
-        Rcpp::stop("Uhlig max-share identification requires at least two variables.");
-    if (idx < 1 || idx > N)
-        Rcpp::stop("'idx' is out of range.");
-    arma::uvec cumulate_cpp = (cumulate.size() == 0)
-        ? arma::uvec() : arma::uvec(Rcpp::as<arma::uvec>(cumulate) - 1);
-    if (!cumulate_cpp.is_empty() && cumulate_cpp.max() >= static_cast<arma::uword>(N))
-        Rcpp::stop("'cumulate' contains an out-of-range variable index.");
-    return cumulate_cpp;
+    return fUhligArgs_cpp(N, idx, Rcpp::as<arma::ivec>(cumulate));
 }
 
 //' Bootstrap Uhlig Maximum-Share Impulse Responses
@@ -118,12 +80,8 @@ Rcpp::List fBootstrapUhligCorrected(const arma::mat& y, const Rcpp::List& var_re
   const arma::mat* exog_ptr = exog.isNotNull() ? &exog_mat : nullptr;
   const int N = static_cast<int>(y.n_cols);
   arma::uvec cumulate_cpp = uhlig_args(N, idx, cumulate);
-  fCheckBootArgs_cpp(y, vr, nboot2, horizon, conf, conf2);
-
-  VARResult corrected = fBiasCorrectedVAR_cpp(y, vr, nboot1, "residual",
-                                              exog_ptr, n_threads, verbose);
-  SVARBootResult r = fBootstrapUhlig_cpp(y, corrected, nboot2, horizon, idx - 1,
-                                         conf, conf2, cumulate_cpp, exog_ptr,
-                                         n_threads, verbose);
+  SVARBootResult r = fBootstrapUhligCorrected_cpp(y, vr, nboot1, nboot2, horizon,
+                                                  idx - 1, conf, conf2, cumulate_cpp,
+                                                  exog_ptr, n_threads, verbose);
   return fSVARBootList_cpp(r, "bootuhlig", {N, horizon + 1});
 }

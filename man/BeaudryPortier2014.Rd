@@ -5,7 +5,7 @@
 \alias{BeaudryPortier2014}
 \title{Beaudry & Portier (2014) Data}
 \format{
-A data frame with rows and 4 columns:
+A data frame with 263 rows and 4 columns:
 \describe{
   \item{logTFP}{Log total factor productivity (Fernald index, base approximately 100)}
   \item{logSP500}{Log real S&P 500 stock price}

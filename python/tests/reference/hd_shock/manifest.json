@@ -1,0 +1,123 @@
+[
+  {
+    "path": "inputs/y",
+    "type": "float64",
+    "dim": [
+      300,
+      3
+    ],
+    "file": "inputs__y.bin"
+  },
+  {
+    "path": "inputs/B",
+    "type": "float64",
+    "dim": [
+      3,
+      3
+    ],
+    "file": "inputs__B.bin"
+  },
+  {
+    "path": "inputs/beta",
+    "type": "float64",
+    "dim": [
+      7,
+      3
+    ],
+    "file": "inputs__beta.bin"
+  },
+  {
+    "path": "output/sr/shock",
+    "type": "float64",
+    "dim": [
+      300,
+      3,
+      3
+    ],
+    "file": "output__sr__shock.bin"
+  },
+  {
+    "path": "output/sr/init",
+    "type": "float64",
+    "dim": [
+      300,
+      3
+    ],
+    "file": "output__sr__init.bin"
+  },
+  {
+    "path": "output/sr/const",
+    "type": "float64",
+    "dim": [
+      300,
+      3
+    ],
+    "file": "output__sr__const.bin"
+  },
+  {
+    "path": "output/sr/exo",
+    "type": "float64",
+    "dim": [
+      300,
+      3,
+      1
+    ],
+    "file": "output__sr__exo.bin"
+  },
+  {
+    "path": "output/sr/endo",
+    "type": "float64",
+    "dim": [
+      300,
+      3
+    ],
+    "file": "output__sr__endo.bin"
+  },
+  {
+    "path": "output/raw/shock",
+    "type": "float64",
+    "dim": [
+      300,
+      3,
+      3
+    ],
+    "file": "output__raw__shock.bin"
+  },
+  {
+    "path": "output/raw/init",
+    "type": "float64",
+    "dim": [
+      300,
+      3
+    ],
+    "file": "output__raw__init.bin"
+  },
+  {
+    "path": "output/raw/const",
+    "type": "float64",
+    "dim": [
+      300,
+      3
+    ],
+    "file": "output__raw__const.bin"
+  },
+  {
+    "path": "output/raw/exo",
+    "type": "float64",
+    "dim": [
+      300,
+      3,
+      1
+    ],
+    "file": "output__raw__exo.bin"
+  },
+  {
+    "path": "output/raw/endo",
+    "type": "float64",
+    "dim": [
+      300,
+      3
+    ],
+    "file": "output__raw__endo.bin"
+  }
+]

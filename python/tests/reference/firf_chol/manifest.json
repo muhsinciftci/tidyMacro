@@ -1,0 +1,65 @@
+[
+  {
+    "path": "inputs/point",
+    "type": "float64",
+    "dim": [
+      3,
+      3,
+      13
+    ],
+    "file": "inputs__point.bin"
+  },
+  {
+    "path": "inputs/upper",
+    "type": "float64",
+    "dim": [
+      3,
+      3,
+      13
+    ],
+    "file": "inputs__upper.bin"
+  },
+  {
+    "path": "inputs/lower",
+    "type": "float64",
+    "dim": [
+      3,
+      3,
+      13
+    ],
+    "file": "inputs__lower.bin"
+  },
+  {
+    "path": "inputs/upper2",
+    "type": "float64",
+    "dim": [
+      3,
+      3,
+      13
+    ],
+    "file": "inputs__upper2.bin"
+  },
+  {
+    "path": "inputs/lower2",
+    "type": "float64",
+    "dim": [
+      3,
+      3,
+      13
+    ],
+    "file": "inputs__lower2.bin"
+  },
+  {
+    "path": "inputs/conf",
+    "type": "float64",
+    "dim": [
+      2
+    ],
+    "file": "inputs__conf.bin"
+  },
+  {
+    "path": "output",
+    "type": "data.frame",
+    "file": "output.csv"
+  }
+]

@@ -1,0 +1,198 @@
+[
+  {
+    "path": "inputs/y",
+    "type": "float64",
+    "dim": [
+      300,
+      3
+    ],
+    "file": "inputs__y.bin"
+  },
+  {
+    "path": "inputs/SIGN",
+    "type": "float64",
+    "dim": [
+      3,
+      2
+    ],
+    "file": "inputs__SIGN.bin"
+  },
+  {
+    "path": "inputs/irf",
+    "type": "float64",
+    "dim": [
+      3,
+      3,
+      7
+    ],
+    "file": "inputs__irf.bin"
+  },
+  {
+    "path": "inputs/B",
+    "type": "float64",
+    "dim": [
+      3,
+      3
+    ],
+    "file": "inputs__B.bin"
+  },
+  {
+    "path": "inputs/resid",
+    "type": "float64",
+    "dim": [
+      298,
+      3
+    ],
+    "file": "inputs__resid.bin"
+  },
+  {
+    "path": "inputs/sigma",
+    "type": "float64",
+    "dim": [
+      3,
+      3
+    ],
+    "file": "inputs__sigma.bin"
+  },
+  {
+    "path": "inputs/beta",
+    "type": "float64",
+    "dim": [
+      7,
+      3
+    ],
+    "file": "inputs__beta.bin"
+  },
+  {
+    "path": "output/Q",
+    "type": "float64",
+    "dim": [
+      3,
+      3
+    ],
+    "file": "output__Q.bin"
+  },
+  {
+    "path": "output/chk1",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "output__chk1.bin"
+  },
+  {
+    "path": "output/chk2",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "output__chk2.bin"
+  },
+  {
+    "path": "output/chk3",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "output__chk3.bin"
+  },
+  {
+    "path": "output/post/beta_draws",
+    "type": "float64",
+    "dim": [
+      7,
+      3,
+      5
+    ],
+    "file": "output__post__beta_draws.bin"
+  },
+  {
+    "path": "output/post/sigma_draws",
+    "type": "float64",
+    "dim": [
+      3,
+      3,
+      5
+    ],
+    "file": "output__post__sigma_draws.bin"
+  },
+  {
+    "path": "output/one/B",
+    "type": "float64",
+    "dim": [
+      3,
+      3
+    ],
+    "file": "output__one__B.bin"
+  },
+  {
+    "path": "output/one/n_tried",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "output__one__n_tried.bin"
+  },
+  {
+    "path": "output/one/found",
+    "type": "logical",
+    "value": true
+  },
+  {
+    "path": "output/all/Ball",
+    "type": "float64",
+    "dim": [
+      3,
+      3,
+      299
+    ],
+    "file": "output__all__Ball.bin"
+  },
+  {
+    "path": "output/all/n_found",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "output__all__n_found.bin"
+  },
+  {
+    "path": "output/all/n_tried",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "output__all__n_tried.bin"
+  },
+  {
+    "path": "output/all/n_ruled_out",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "output__all__n_ruled_out.bin"
+  },
+  {
+    "path": "output/all/infeasible",
+    "type": "logical",
+    "value": false
+  },
+  {
+    "path": "output/all/found",
+    "type": "logical",
+    "value": true
+  },
+  {
+    "path": "output/narr/pass",
+    "type": "logical",
+    "value": true
+  },
+  {
+    "path": "output/narr/weight",
+    "type": "float64",
+    "dim": [
+      1
+    ],
+    "file": "output__narr__weight.bin"
+  }
+]

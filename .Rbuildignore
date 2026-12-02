@@ -32,3 +32,9 @@
 ^.*/\.DS_Store$
 ^Rplots\.pdf$
 ^cran-comments\.md$
+
+# Python twin of the package and maintenance scripts (not part of the R build)
+^python$
+^tools$
+^tests/testthat/_baseline$
+^\.github$

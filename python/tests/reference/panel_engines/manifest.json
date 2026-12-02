@@ -1,0 +1,259 @@
+[
+  {
+    "path": "inputs/y",
+    "type": "float64",
+    "dim": [
+      1242
+    ],
+    "file": "inputs__y.bin"
+  },
+  {
+    "path": "inputs/tr",
+    "type": "float64",
+    "dim": [
+      1242
+    ],
+    "file": "inputs__tr.bin"
+  },
+  {
+    "path": "inputs/ii",
+    "type": "int32",
+    "dim": [
+      1242
+    ],
+    "file": "inputs__ii.bin"
+  },
+  {
+    "path": "inputs/ti",
+    "type": "int32",
+    "dim": [
+      1242
+    ],
+    "file": "inputs__ti.bin"
+  },
+  {
+    "path": "inputs/Xu",
+    "type": "float64",
+    "dim": [
+      1242,
+      1
+    ],
+    "file": "inputs__Xu.bin"
+  },
+  {
+    "path": "output/did/event_time",
+    "type": "int32",
+    "dim": [
+      7,
+      1
+    ],
+    "file": "output__did__event_time.bin"
+  },
+  {
+    "path": "output/did/estimate",
+    "type": "float64",
+    "dim": [
+      7,
+      1
+    ],
+    "file": "output__did__estimate.bin"
+  },
+  {
+    "path": "output/did/se",
+    "type": "float64",
+    "dim": [
+      7,
+      1
+    ],
+    "file": "output__did__se.bin"
+  },
+  {
+    "path": "output/did/nobs",
+    "type": "int32",
+    "dim": [
+      7,
+      1
+    ],
+    "file": "output__did__nobs.bin"
+  },
+  {
+    "path": "output/did/nclust",
+    "type": "int32",
+    "dim": [
+      7,
+      1
+    ],
+    "file": "output__did__nclust.bin"
+  },
+  {
+    "path": "output/did/ndrop",
+    "type": "int32",
+    "dim": [
+      7,
+      1
+    ],
+    "file": "output__did__ndrop.bin"
+  },
+  {
+    "path": "output/didx/event_time",
+    "type": "int32",
+    "dim": [
+      6,
+      1
+    ],
+    "file": "output__didx__event_time.bin"
+  },
+  {
+    "path": "output/didx/estimate",
+    "type": "float64",
+    "dim": [
+      6,
+      1
+    ],
+    "file": "output__didx__estimate.bin"
+  },
+  {
+    "path": "output/didx/se",
+    "type": "float64",
+    "dim": [
+      6,
+      1
+    ],
+    "file": "output__didx__se.bin"
+  },
+  {
+    "path": "output/didx/nobs",
+    "type": "int32",
+    "dim": [
+      6,
+      1
+    ],
+    "file": "output__didx__nobs.bin"
+  },
+  {
+    "path": "output/didx/nclust",
+    "type": "int32",
+    "dim": [
+      6,
+      1
+    ],
+    "file": "output__didx__nclust.bin"
+  },
+  {
+    "path": "output/didx/ndrop",
+    "type": "int32",
+    "dim": [
+      6,
+      1
+    ],
+    "file": "output__didx__ndrop.bin"
+  },
+  {
+    "path": "output/pan0/estimate",
+    "type": "float64",
+    "dim": [
+      4,
+      1
+    ],
+    "file": "output__pan0__estimate.bin"
+  },
+  {
+    "path": "output/pan0/SE",
+    "type": "float64",
+    "dim": [
+      4,
+      1
+    ],
+    "file": "output__pan0__SE.bin"
+  },
+  {
+    "path": "output/pan0/df",
+    "type": "float64",
+    "dim": [
+      4,
+      1
+    ],
+    "file": "output__pan0__df.bin"
+  },
+  {
+    "path": "output/pan0/status",
+    "type": "int32",
+    "dim": [
+      4,
+      1
+    ],
+    "file": "output__pan0__status.bin"
+  },
+  {
+    "path": "output/pan0/converged",
+    "type": "int32",
+    "dim": [
+      4,
+      1
+    ],
+    "file": "output__pan0__converged.bin"
+  },
+  {
+    "path": "output/pan0/nobs",
+    "type": "int32",
+    "dim": [
+      4,
+      1
+    ],
+    "file": "output__pan0__nobs.bin"
+  },
+  {
+    "path": "output/pan1/estimate",
+    "type": "float64",
+    "dim": [
+      3,
+      1
+    ],
+    "file": "output__pan1__estimate.bin"
+  },
+  {
+    "path": "output/pan1/SE",
+    "type": "float64",
+    "dim": [
+      3,
+      1
+    ],
+    "file": "output__pan1__SE.bin"
+  },
+  {
+    "path": "output/pan1/df",
+    "type": "float64",
+    "dim": [
+      3,
+      1
+    ],
+    "file": "output__pan1__df.bin"
+  },
+  {
+    "path": "output/pan1/status",
+    "type": "int32",
+    "dim": [
+      3,
+      1
+    ],
+    "file": "output__pan1__status.bin"
+  },
+  {
+    "path": "output/pan1/converged",
+    "type": "int32",
+    "dim": [
+      3,
+      1
+    ],
+    "file": "output__pan1__converged.bin"
+  },
+  {
+    "path": "output/pan1/nobs",
+    "type": "int32",
+    "dim": [
+      3,
+      1
+    ],
+    "file": "output__pan1__nobs.bin"
+  }
+]

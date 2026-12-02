@@ -1,0 +1,88 @@
+[
+  {
+    "path": "inputs/data",
+    "type": "data.frame",
+    "file": "inputs__data.csv"
+  },
+  {
+    "path": "output/irfs",
+    "type": "float64",
+    "dim": [
+      9,
+      1
+    ],
+    "file": "output__irfs.bin"
+  },
+  {
+    "path": "output/irfs_se",
+    "type": "float64",
+    "dim": [
+      9,
+      1
+    ],
+    "file": "output__irfs_se.bin"
+  },
+  {
+    "path": "output/irfs_upper/90",
+    "type": "float64",
+    "dim": [
+      9,
+      1
+    ],
+    "file": "output__irfs_upper__90.bin"
+  },
+  {
+    "path": "output/irfs_upper/68",
+    "type": "float64",
+    "dim": [
+      9,
+      1
+    ],
+    "file": "output__irfs_upper__68.bin"
+  },
+  {
+    "path": "output/irfs_lower/90",
+    "type": "float64",
+    "dim": [
+      9,
+      1
+    ],
+    "file": "output__irfs_lower__90.bin"
+  },
+  {
+    "path": "output/irfs_lower/68",
+    "type": "float64",
+    "dim": [
+      9,
+      1
+    ],
+    "file": "output__irfs_lower__68.bin"
+  },
+  {
+    "path": "output/nobs",
+    "type": "int32",
+    "dim": [
+      9,
+      1
+    ],
+    "file": "output__nobs.bin"
+  },
+  {
+    "path": "output/nw_lags",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "output__nw_lags.bin"
+  },
+  {
+    "path": "output/rhs_vars",
+    "type": "character",
+    "value": ["x", "z", "y_l1", "y_l2"]
+  },
+  {
+    "path": "output/lhs_vars",
+    "type": "character",
+    "value": "y"
+  }
+]

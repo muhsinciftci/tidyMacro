@@ -1,7 +1,7 @@
 #ifndef PANEL_SHIFT_H
 #define PANEL_SHIFT_H
 
-#include <RcppArmadillo.h>
+#include "tm_platform.h"
 #include <unordered_map>
 #include <vector>
 

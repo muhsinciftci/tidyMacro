@@ -15,7 +15,11 @@ fBootstrapIVInvertible(
   cumu,
   conf = 90,
   conf2 = 68,
-  n_threads = 0L
+  n_threads = 0L,
+  unit = FALSE,
+  size = 1,
+  unit_var = 1L,
+  store_draws = FALSE
 )
 }
 \arguments{
@@ -40,10 +44,25 @@ fBootstrapIVInvertible(
 \item{conf2}{Secondary confidence level (e.g. 68). Default 68.}
 
 \item{n_threads}{OpenMP threads. 0 (default) uses all cores minus one.}
+
+\item{unit}{Logical. \code{FALSE} (default) reports responses to a
+one-standard-deviation shock. \code{TRUE} applies a unit effect
+normalisation in every draw: the impact response of variable
+\code{unit_var} equals \code{size}, using that draw's own impact
+response. Draws with a zero impact response are dropped.}
+
+\item{size}{Impact response of \code{unit_var} when \code{unit = TRUE}
+(e.g. 0.25 for 25 basis points on a rate in percent). Default 1.}
+
+\item{unit_var}{Index (1-based) of the normalisation variable. Default 1.}
+
+\item{store_draws}{Logical. If \code{TRUE}, also return the bootstrap
+draws as \code{draws}, an N x (hor+1) x B array. Default \code{FALSE}.}
 }
 \value{
 List with N x (hor+1) matrices: upper, lower (at \code{conf}),
-  upper2, lower2 (at \code{conf2}), median.
+  upper2, lower2 (at \code{conf2}), median; and \code{draws} when
+  \code{store_draws = TRUE}.
 }
 \description{
 Implements the wild bootstrap with Rademacher signs for standard SVAR-IV.

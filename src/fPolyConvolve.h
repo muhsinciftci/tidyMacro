@@ -2,7 +2,8 @@
 #define FPOLYCONVOLVE_H
 
 #include <RcppArmadillo.h>
+#include "fPolyConvolve_core.h"
 
-arma::cube fPolyConvolve_cpp(const arma::cube& A, const arma::cube& B, int nlags);
+// fPolyConvolve_cpp: see fPolyConvolve_core.h (shared core)
 
 #endif

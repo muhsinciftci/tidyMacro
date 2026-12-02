@@ -2,10 +2,12 @@
 #'
 #' Quarterly US data on labour productivity and hours used to replicate
 #' Galí (1999). Both series enter the VAR in first differences (growth rates).
+#' The data run from 1947 Q2 to 2023 Q4; Galí's original sample is 1948 Q1 –
+#' 1994 Q4.
 #'
-#' @format A data frame with 183 rows and 3 columns:
+#' @format A data frame with 307 rows and 3 columns:
 #' \describe{
-#'   \item{Date}{Quarter end date (\code{Date}), 1948 Q1 – 1994 Q4}
+#'   \item{Date}{Quarter start date (\code{Date}), 1947 Q2 – 2023 Q4}
 #'   \item{Productivity}{Growth rate of labour productivity (GDP per hour,
 #'     all businesses), in percent}
 #'   \item{Hours}{Growth rate of total employee hours in non-agricultural
@@ -38,11 +40,11 @@
 #'
 #' Monthly US data used to replicate the uncertainty shock VAR of Bloom (2009).
 #' Data sourced from \url{https://nbloom.people.stanford.edu/research},
-#' covering July 1962 – June 2013.
+#' covering July 1962 – May 2013.
 #'
-#' @format A data frame with 612 rows and 9 columns:
+#' @format A data frame with 611 rows and 9 columns:
 #' \describe{
-#'   \item{Date}{Month start date (\code{Date}), 1962-07 – 2013-06}
+#'   \item{Date}{Month start date (\code{Date}), 1962-07 – 2013-05}
 #'   \item{SP500}{Log S&P 500 stock price index, in percent}
 #'   \item{FFR}{Federal funds rate, in percent}
 #'   \item{WAGE}{Log average hourly earnings (manufacturing), in percent}
@@ -149,7 +151,7 @@
 #' Includes a high-frequency external instrument based on oil futures price
 #' changes around OPEC announcements.
 #'
-#' @format A data frame with rows and 8 columns:
+#' @format A data frame with 528 rows and 9 columns:
 #' \describe{
 #'   \item{Date}{Month start date (\code{Date})}
 #'   \item{Oil_Price}{Log real oil price, in percent}
@@ -161,6 +163,11 @@
 #'   \item{iv_kanzig_final}{High-frequency external instrument: oil futures
 #'     price change in a narrow window around OPEC announcements. Contains
 #'     \code{NA} outside announcement dates.}
+#'   \item{iv_kanzig_control}{The same futures surprise measured in control
+#'     windows without an OPEC announcement (Kaenzig's placebo series), used
+#'     by the heteroskedasticity-based identification in
+#'     \code{\link{fHeteroIRF}}. Non-zero in control months, \code{0} in
+#'     announcement months, \code{NA} before 1983m4.}
 #' }
 #'
 #' @details
@@ -191,7 +198,7 @@
 #' identified as the shock with no contemporaneous effect on TFP that
 #' maximises the long-run forecast error variance of TFP.
 #'
-#' @format A data frame with rows and 4 columns:
+#' @format A data frame with 263 rows and 4 columns:
 #' \describe{
 #'   \item{logTFP}{Log total factor productivity (Fernald index, base approximately 100)}
 #'   \item{logSP500}{Log real S&P 500 stock price}

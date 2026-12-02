@@ -1,6 +1,6 @@
 ---
 title: "Home"
-subtitle: "High-Performance Vector Autoregressions and Local Projections in R"
+subtitle: "High-Performance Vector Autoregressions and Local Projections in R and Python"
 source: visual
 editor: visual
 number-sections: false
@@ -20,18 +20,29 @@ suppressWarnings('tidyverse')
 
 ***Welcome to the website of tidyMacro!***
 
-tidyMacro is an R package for fast estimation and identification of Structural Vector Autoregressions (SVAR) and Local Projections (LP) via C++ (Rcpp/RcppArmadillo).
+tidyMacro is an R and Python package for fast estimation and identification of Structural Vector Autoregressions (SVAR) and Local Projections (LP).
+
+## One C++ core, two languages
+
+The estimators are written once, in C++ with the Armadillo linear algebra library. The R package and the Python package are both thin interfaces to this one core:
+
+- **R:** the core is bound with Rcpp/RcppArmadillo.
+- **Python:** the same C++ files are compiled with nanobind.
+
+No estimator is written twice, so a model gives the same numbers in R and in Python: point estimates, standard errors, local projections, decompositions and the sign-restriction draws (for the same `seed`). Bootstrap bands agree up to Monte Carlo error, because each language draws from its own random number generator. Every function has the same name and arguments in both languages, and the Python package is tested against reference outputs of the R package.
+
+On the replication pages each code chunk has an **R** and a **Python** tab; the results shown are computed with R.
 
 ## Functionality
 
 - Fast reduced form VAR estimations and rich identification schemes
 - Local projections estimations with clean syntax, support for macros
-- Zero dependency on other econometrics packages. Ground up written in C++. All visualizations made with ggplot2 in R.
-- Publication-ready plots out of the box. Each plot is a ggplot2 object, can be ex post customized
+- Zero dependency on other econometrics packages. Ground up written in C++. All visualizations made with ggplot2 in R and plotnine (the ggplot2 grammar) in Python.
+- Publication-ready plots out of the box. Each plot is a ggplot2 (R) or plotnine (Python) object, can be ex post customized
 - A proper theme for visualizations
 - Parallel bootstrap computations via OpenMP for maximum speed.
 - Excellent documentation with detailed examples for every function
-- Import data via tidyverse, clean, modify and then supply your final data piping as matrix for Armadillo calculations
+- Import data via tidyverse (R) or pandas / Polars (Python), clean, modify and then supply your final data as a matrix for Armadillo calculations
 - Example data sets for replications in leading economics journals
 
 ## Models - Identification - Decompositions
@@ -80,7 +91,7 @@ tidyMacro is an R package for fast estimation and identification of Structural V
     - Other options in short run / recursive identification apply here
     - Replication: @kaenzig2021
 
-5.  **Identification via Heteroskedasticity** following @rigobon2003
+5.  **Identification via Heteroskedasticity** following @rigobon2003 (R only for now; the Python version is under construction)
 
     - Impulse Response functions
     - Replication: @kaenzig2021
@@ -137,9 +148,26 @@ or in LaTeX:
 
 ## Installation
 
+::: {.panel-tabset group="language"}
+
+## R
+
 ```{r, eval=FALSE}
 # install.packages("devtools")
 devtools::install_github("muhsinciftci/tidyMacro")
 ```
+
+## Python
+
+```python
+# From PyPI
+pip install "tidyMacro[plot]"     # [plot] adds plotnine for the plots
+
+# Development version from GitHub (compiles the C++ core: needs a C++17
+# compiler, CMake and the Armadillo headers, e.g. brew install armadillo)
+pip install "git+https://github.com/muhsinciftci/tidyMacro.git#subdirectory=python"
+```
+
+:::
 
 ## References {.unnumbered}

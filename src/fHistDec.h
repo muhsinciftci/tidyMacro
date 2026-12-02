@@ -3,18 +3,7 @@
 
 #include <RcppArmadillo.h>
 #include "fVAR.h"
-
-// Struct to hold historical decomposition results
-struct HistDecResult {
-    arma::mat histdec;  // (T-p) x N matrix: contribution of each shock to the series
-    arma::vec ystar;    // (T-p) x 1 demeaned series
-};
-
-// Internal C++ function (for use in other C++ code)
-HistDecResult fHistDec_cpp(const arma::mat& y,
-                           const VARResult& var_result,
-                           const arma::mat& K,
-                           int series);
+#include "fHistDec_core.h"  // HistDecResult, fHistDec_cpp (shared core)
 
 // R wrapper
 Rcpp::List fHistDec(const arma::mat& y,

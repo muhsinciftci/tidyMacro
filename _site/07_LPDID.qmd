@@ -115,6 +115,10 @@ This chapter replicates the two empirical applications of @dube2025. For technic
 
 The outcome is an expression, not just a column name, so `log(y) ~ treat` estimates the model for $\log y$. Every result carries an `ndrop` column counting control columns omitted for collinearity at that horizon (as `reghdfe` does), and non-estimable horizons raise a warning naming the offending event times rather than returning a silent `NaN`.
 
+::: {.panel-tabset group="language"}
+
+## R
+
 ```{r setup}
 library(tidyMacro)
 library(tidyverse)
@@ -124,11 +128,29 @@ data("BankingDeregulation")
 data("DemocracyGrowth")
 ```
 
+## Python
+
+```python
+import plotnine as p9
+import tidyMacro as tm
+
+tm.fSetTidyMacroTheme()
+
+BankingDeregulation = tm.load_data("BankingDeregulation")
+DemocracyGrowth     = tm.load_data("DemocracyGrowth")
+```
+
+:::
+
 ## Banking deregulation and the labor share
 
 The first application revisits @leblebicioglu2020 who study the effect of US **inter-state banking deregulation** on the private labor share: 46 states, 1970–1996, absorbing staggered treatment. Basically they estimate:
 
 $$LS_{s, t + h} - LS_{s, t - 1} = \delta^h_t + \beta_h^{LP-DID} \Delta Policy_{s, t} + \sum_{m = 1}^{M} \eta_m^h X_{s, t - m} + e_{s, t}^h$$
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r banking}
 bank_fe <- fLPDID(
@@ -160,6 +182,44 @@ bank_full <- fLPDID(
     )
 ```
 
+## Python
+
+```python
+bank_fe = tm.fLPDID(
+    "lshare ~ bank",
+    data     = BankingDeregulation,
+    panel_id = ["id", "year"],
+    treat    = "bank",
+    post     = 9, pre = 9,
+    conf     = 95,
+)
+
+bank_ylags = tm.fLPDID(
+    "lshare ~ bank + l(lshare, 1:4) + l(d(lshare), 1:4)",
+    data     = BankingDeregulation,
+    panel_id = ["id", "year"],
+    treat    = "bank", post = 9, pre = 9,
+    conf     = 95,
+)
+
+# additional controls via a ..macro, as in fixest
+ctrl = ["grgsp", "corptax", "unionmem"]
+
+bank_full = tm.fLPDID(
+    "lshare ~ bank + l(lshare, 1:4) + l(d(lshare), 1:4) + l(..ctrl, 1:4)",
+    data     = BankingDeregulation,
+    panel_id = ["id", "year"],
+    treat    = "bank", post = 9, pre = 9,
+    conf     = 95,
+)
+```
+
+:::
+
+::: {.panel-tabset group="language"}
+
+## R
+
 ```{r banking-plot, fig.width=9, fig.height=4}
 fPlotLPDID(
     `Only year FEs`                = bank_fe,
@@ -172,6 +232,22 @@ fPlotLPDID(
 )
 ```
 
+## Python
+
+```python
+tm.fPlotLPDID(
+    **{"Only year FEs":               bank_fe,
+       "+ lagged labor share":        bank_ylags,
+       "+ lagged share and controls": bank_full},
+    ncol  = 3, ci = "bars", scales = "free",
+    title = "Banking deregulation and the labor share (LP-DiD)",
+    xlab  = "Years since deregulation",
+    ylab  = "Labor share",
+)
+```
+
+:::
+
 ## Inference: exact `reghdfe` compatibility
 
 `fLPDID()` is built to reproduce the Stata numbers in the DGJT replication package, not merely to approximate them. Three conventions do the work:
@@ -181,6 +257,10 @@ fPlotLPDID(
 - **Cluster-$t$ critical values** with $G-1$ degrees of freedom for `conf_low` / `conf_high`. With few clusters this is not a rounding detail: at $G = 20$ the multiplier is $2.093$ rather than the normal $1.960$, so normal bands would be roughly 7% too narrow.
 
 The impact horizon of the only-year-FE banking specification is a useful test case, because its sample happens to contain exactly one singleton year cell. Rebuilding that single LP-DiD cell by hand and handing it to `fixest` reproduces all four reported quantities:
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r banking-verify}
 library(fixest)
@@ -223,11 +303,26 @@ bind_rows(
 )
 ```
 
+## Python
+
+```python
+# The cross-check against fixest::feols() (first difference on year fixed
+# effects, clustered by state) is done in R; see the R tab. The Python
+# estimates above are the same numbers as R's fLPDID().
+bank_fe[bank_fe["event_time"] == 0]
+```
+
+:::
+
 `fixest` reports the singleton removal in its own notes, and both routes land on $N = 752$ rather than the 753 rows that enter before the drop. Agreement is to machine precision across the coefficient, the clustered standard error and both band endpoints.
 
 ## Variance-weighted vs. equally-weighted ATT
 
 By default the LP-DiD OLS coefficient is a **variance-weighted** average of clean $2\times2$ comparisons — efficient, but it overweights treatment cohorts observed when the treated share is small. Setting `reweight = TRUE` inverts the implicit weights ($w = 1/(1-p_t)$) and recovers the **equally-weighted** ATT.
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r banking-reweight}
 bank_rw <- fLPDID(
@@ -241,6 +336,26 @@ bank_rw <- fLPDID(
     )
 ```
 
+## Python
+
+```python
+bank_rw = tm.fLPDID(
+    "lshare ~ bank",
+    data     = BankingDeregulation,
+    panel_id = ["id", "year"],
+    treat    = "bank",
+    post     = 9, pre = 9,
+    reweight = True,
+    conf     = 95,
+)
+```
+
+:::
+
+::: {.panel-tabset group="language"}
+
+## R
+
 ```{r banking-reweight-plot, fig.width=9, fig.height=4}
 fPlotLPDID(
     `Variance-weighted (OLS)` = bank_fe,
@@ -251,6 +366,21 @@ fPlotLPDID(
     ylab  = "Labor share"
 )
 ```
+
+## Python
+
+```python
+tm.fPlotLPDID(
+    **{"Variance-weighted (OLS)": bank_fe,
+       "Equally-weighted ATT":    bank_rw},
+    ncol  = 3, ci = "bars", scales = "free",
+    title = "Weighting and the estimand",
+    xlab  = "Years since deregulation",
+    ylab  = "Labor share",
+)
+```
+
+:::
 
 ## Democracy and growth (non-absorbing treatment)
 
@@ -263,6 +393,10 @@ Three flavors of the clean-control condition (`ccc`):
 - `ccc = 0` — no restriction beyond the transition definition (the original ANRR local-projection specification);
 - `ccc = 1` — treated and controls must have a *clean past* (no democracy transitions within the last $L$ years);
 - `ccc = 2` — controls must additionally remain clean up to $t+h$.
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r democracy}
 demo_anrr <- fLPDID(
@@ -290,6 +424,23 @@ demo_ccc2 <- fLPDID(
     )
 ```
 
+## Python
+
+```python
+demo_args = dict(data=DemocracyGrowth, panel_id=["id", "year"],
+                 treat="dem", post=30, pre=20, nonabsorbing=True, L=20, conf=95)
+
+demo_anrr = tm.fLPDID("lgdp ~ dem + l(lgdp, 1:4)", **demo_args, ccc=0)
+demo_ccc1 = tm.fLPDID("lgdp ~ dem + l(lgdp, 1:4)", **demo_args, ccc=1)
+demo_ccc2 = tm.fLPDID("lgdp ~ dem + l(lgdp, 1:4)", **demo_args, ccc=2)
+```
+
+:::
+
+::: {.panel-tabset group="language"}
+
+## R
+
 ```{r democracy-plot, fig.width=9, fig.height=4}
 fPlotLPDID(
   `ANRR LP specification` = demo_anrr,
@@ -302,6 +453,23 @@ fPlotLPDID(
 ) +
   ylim(-40, 60)
 ```
+
+## Python
+
+```python
+(tm.fPlotLPDID(
+    **{"ANRR LP specification": demo_anrr,
+       "LP-DiD (CCC 1)":        demo_ccc1,
+       "LP-DiD (CCC 2)":        demo_ccc2},
+    ncol  = 3, scales = "free",
+    title = "Democracy and growth (LP-DiD)",
+    xlab  = "Years since democratization",
+    ylab  = "GDP per capita (log x 100)",
+)
+ + p9.ylim(-40, 60))
+```
+
+:::
 
 Democratization raises GDP per capita by roughly 15–25 log points over 25–30 years, with flat pre-trends. Restricting to clean controls (`ccc = 1, 2`) moderates the ANRR estimates, as contaminated comparisons are removed from the control group.
 

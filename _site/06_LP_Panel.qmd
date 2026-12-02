@@ -42,6 +42,10 @@ where $x_{it}$ are the shock terms, $w_{it}$ the controls, and the terms after `
 
 ## Setup and data
 
+::: {.panel-tabset group="language"}
+
+## R
+
 ```{r}
 #| label: setup
 library(tidyverse)
@@ -50,7 +54,27 @@ library(tidyMacro)
 set_theme(fThemeTidyMacro())
 ```
 
+## Python
+
+```python
+import itertools
+import textwrap
+
+import numpy as np
+import pandas as pd
+import plotnine as p9
+import tidyMacro as tm
+
+tm.fSetTidyMacroTheme()
+```
+
+:::
+
 `MianSufiVerner2017` is the QJE panel and `MianSufiVerner2018` the IMF Global Debt Database (GDD) extract the authors merged in for the 2018 tests; both are built from the authors' replication files.
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: msv-load-data
@@ -64,6 +88,23 @@ tlag <- function(x, id, year, k = 1) {
 }
 ```
 
+## Python
+
+```python
+MianSufiVerner2017 = tm.load_data("MianSufiVerner2017")
+MianSufiVerner2018 = tm.load_data("MianSufiVerner2018")
+
+# Stata's L.x / F.x on an xtset panel: the value of x in (country, year - k).
+# Missing years stay missing, so a gap in the panel is never bridged.
+def tlag(x, id, year, k=1):
+    s = pd.Series(np.asarray(x, dtype=float),
+                  index=pd.MultiIndex.from_arrays([np.asarray(id), np.asarray(year)]))
+    look = pd.MultiIndex.from_arrays([np.asarray(id), np.asarray(year) - k])
+    return s.reindex(look).to_numpy()
+```
+
+:::
+
 ## Table II: debt expansion and future growth
 
 The paper estimates, for each $k=-1,0,\dots,5$,
@@ -72,6 +113,10 @@ $$\Delta_3 y_{i,t+k} = \alpha_i + \beta_{HH}\,\Delta_3 d^{HH}_{i,t-1} + \beta_F\
 
 The regressors are dated $t$ and the outcome is led $k$ years. Take the regressand to be $\Delta_3 y_{i,t-1}$ (three-year growth ending last year). At horizon $h$ `fLPPanel()` then projects $\Delta_3 y_{i,t+h-1}$, so the seven columns of Table II are horizons $h = 0,\dots,6$ of a single fit, with $k = h - 1$. Both debt terms are shocks, so the fit returns one response per sector.
 
+::: {.panel-tabset group="language"}
+
+## R
+
 ```{r}
 #| label: msv-qje-data
 qje <- MianSufiVerner2017 |>
@@ -79,7 +124,20 @@ qje <- MianSufiVerner2017 |>
   mutate(L1yd3 = tlag(lnGDP_d3, country, year, 1))
 ```
 
+## Python
+
+```python
+qje = MianSufiVerner2017[["country", "year", "lnGDP_d3", "L1D3HHD_GDP", "L1D3NFD_GDP"]].copy()
+qje["L1yd3"] = tlag(qje["lnGDP_d3"], qje["country"], qje["year"], 1)
+```
+
+:::
+
 `ssc = "none"` is the convention of Stata's `xtivreg2, fe cluster(cgroup year)` without the `small` option: Cameron–Gelbach–Miller two-way clustering [@Cameron2011] with no finite-sample multiplier.
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: msv-qje-fit
@@ -95,7 +153,28 @@ fit_qje <- fLPPanel(
 )
 ```
 
+## Python
+
+```python
+fit_qje = tm.fLPPanel(
+    "L1yd3 ~ L1D3HHD_GDP + L1D3NFD_GDP | country",
+    data     = qje,
+    panel_id = ["country", "year"],
+    shock    = ["L1D3HHD_GDP", "L1D3NFD_GDP"],
+    horizons = 6,
+    conf     = 95,
+    cluster  = "~ country + year",
+    ssc      = "none",
+)
+```
+
+:::
+
 The published coefficients and standard errors, copied from Table II of @mianverner2017:
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: msv-qje-published
@@ -120,7 +199,37 @@ left_join(ours, published, by = "k", suffix = c("", "_paper")) |>
   mutate(across(-k, \(x) round(x, 4)))
 ```
 
+## Python
+
+```python
+published = pd.DataFrame({
+    "k":     range(-1, 6),
+    "hh":    [0.176, 0.121, -0.0136, -0.178, -0.337, -0.410, -0.405],
+    "hh_se": [0.0793, 0.0810, 0.0680, 0.0629, 0.0779, 0.0905, 0.102],
+    "f":     [-0.0430, -0.140, -0.159, -0.108, -0.0411, 0.0327, 0.0876],
+    "f_se":  [0.0556, 0.0550, 0.0437, 0.0362, 0.0349, 0.0395, 0.0373],
+})
+
+ours = pd.DataFrame({
+    "k":     fit_qje.horizons - 1,
+    "hh":    fit_qje.irfs["L1D3HHD_GDP"].to_numpy(),
+    "hh_se": fit_qje.irfs_se["L1D3HHD_GDP"].to_numpy(),
+    "f":     fit_qje.irfs["L1D3NFD_GDP"].to_numpy(),
+    "f_se":  fit_qje.irfs_se["L1D3NFD_GDP"].to_numpy(),
+})
+
+(ours.merge(published, on="k", how="left", suffixes=("", "_paper"))
+     [["k", "hh", "hh_paper", "hh_se", "hh_se_paper", "f", "f_paper", "f_se", "f_se_paper"]]
+     .round(4))
+```
+
+:::
+
 Rounded to the three significant digits the paper prints, all 28 numbers agree:
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: msv-qje-check
@@ -129,7 +238,22 @@ paper_cols <- as.matrix(select(published, -k))
 all(abs(signif(ours_cols, 3) - paper_cols) < 1e-12)
 ```
 
+## Python
+
+```python
+signif = np.vectorize(lambda v: float(f"{v:.3g}"))   # R's signif(x, 3)
+ours_cols  = ours.drop(columns="k").to_numpy()
+paper_cols = published.drop(columns="k").to_numpy()
+bool(np.all(np.abs(signif(ours_cols) - paper_cols) < 1e-12))
+```
+
+:::
+
 This includes column (1), $k=-1$, which uses 815 observations rather than the 785 of column (2). The 30 extra rows are the 2013 debt changes: their growth ending in 2012 is observed, while every later lead runs past the end of the data. A per-horizon sample therefore uses them in column (1) only. `fLPPanel()` handles this without any special treatment.
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: fig-msv-qje
@@ -141,6 +265,18 @@ fPlotIRF(fIRF(fit_qje),
   labs(x = "k (growth from t+k-3 to t+k)", y = "Coefficient")
 ```
 
+## Python
+
+```python
+(tm.fPlotIRF(tm.fIRF(fit_qje),
+             shocknames = ["Household debt", "Firm debt"],
+             varnames   = "Three-year GDP growth")
+ + p9.scale_x_continuous(breaks=range(7), labels=lambda hs: [f"{int(h) - 1}" for h in hs])
+ + p9.labs(x="k (growth from t+k-3 to t+k)", y="Coefficient"))
+```
+
+:::
+
 The household debt coefficient changes sign: positive for growth ending in $t-1$ and $t$, about $-0.4$ for growth three to five years ahead. The firm debt coefficient is negative early and fades.
 
 ------------------------------------------------------------------------
@@ -148,6 +284,10 @@ The household debt coefficient changes sign: positive for growth ending in $t-1$
 ## The 2018 update: out-of-sample countries
 
 In 2018 the authors re-ran Table II on the IMF Global Debt Database, which covers far more countries. Following the authors' Stata code, the data are merged, the debt and growth variables are rebuilt from the GDD series, and the panel keeps only years in which both one-year debt changes are observed (`keep if D1HHD_GDP < . & D1NFD_GDP < .`). The lagged regressand is formed after that step, as in their code.
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: msv-gdd-data
@@ -178,7 +318,36 @@ qje_countries <- update |>
   pull()
 ```
 
+## Python
+
+```python
+master_keys = MianSufiVerner2017.assign(
+    country=MianSufiVerner2017["country"].replace({"Hong Kong": "Hong Kong SAR",
+                                                   "Korea, Rep.": "Korea, Republic of"})
+)[["country", "year", "mainsmp1", "c_mainsmp"]]
+
+update = (master_keys.merge(MianSufiVerner2018, on=["country", "year"], how="outer")
+                     .sort_values(["country", "year"]).reset_index(drop=True))
+cy = (update["country"], update["year"])
+update["lnGDP_d3"]    = 100 * (np.log(update["rgdp"]) - np.log(tlag(update["rgdp"], *cy, 3)))
+update["L1D3HHD_GDP"] = tlag(update["hh_ls"],  *cy, 1) - tlag(update["hh_ls"],  *cy, 4)
+update["L1D3NFD_GDP"] = tlag(update["nfc_ls"], *cy, 1) - tlag(update["nfc_ls"], *cy, 4)
+update["D1HHD_GDP"]   = update["hh_ls"]  - tlag(update["hh_ls"],  *cy, 1)
+update["D1NFD_GDP"]   = update["nfc_ls"] - tlag(update["nfc_ls"], *cy, 1)
+update = update.dropna(subset=["D1HHD_GDP", "D1NFD_GDP"]).reset_index(drop=True)
+update["L1yd3"] = tlag(update["lnGDP_d3"], update["country"], update["year"], 1)
+
+# Countries that are part of the original QJE sample
+qje_countries = update.loc[update["mainsmp1"] == 1, "country"].unique()
+```
+
+:::
+
 The three samples of the authors' code are: every country; the rows that belong to the QJE master file (`if c_mainsmp == 1`); and the countries outside the QJE sample. Stata's `if` restricts the rows a regression is run on, while their growth rates stay available as lead targets. The same restriction in `fLPPanel()` sets the regressors to `NA` outside the sample: those rows then never enter as regression rows, but their outcomes are still used as leads.
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: msv-gdd-fit
@@ -206,6 +375,40 @@ fits_update <- map(samples, fit_update)
 map_int(samples, \(d) n_distinct(d$country[!is.na(d$L1D3HHD_GDP)]))
 ```
 
+## Python
+
+```python
+def fit_update(data):
+    return tm.fLPPanel(
+        "L1yd3 ~ L1D3HHD_GDP + L1D3NFD_GDP | country",
+        data     = data,
+        panel_id = ["country", "year"],
+        shock    = ["L1D3HHD_GDP", "L1D3NFD_GDP"],
+        horizons = 6,
+        conf     = 95,
+        cluster  = "~ country + year",
+    )
+
+msv2017 = update.copy()
+msv2017.loc[msv2017["c_mainsmp"] != 1, ["L1D3HHD_GDP", "L1D3NFD_GDP"]] = np.nan
+
+samples = {
+    "Full sample":    update,
+    "MSV2017 sample": msv2017,
+    "IMF2018 sample": update[~update["country"].isin(qje_countries)],
+}
+fits_update = {name: fit_update(d) for name, d in samples.items()}
+
+pd.Series({name: d.loc[d["L1D3HHD_GDP"].notna(), "country"].nunique()
+           for name, d in samples.items()})
+```
+
+:::
+
+::: {.panel-tabset group="language"}
+
+## R
+
 ```{r}
 #| label: fig-msv-gdd
 #| fig-cap: "Table II on the IMF Global Debt Database (2018 update). The boom-bust pattern for household debt holds in the 30 original countries and in the new countries; the firm debt coefficient is close to zero in the large sample."
@@ -215,6 +418,22 @@ do.call(fPlotIRF, c(map(fits_update, fIRF),
   scale_x_continuous(breaks = 0:6, labels = \(h) h - 1) +
   labs(x = "k (growth from t+k-3 to t+k)", y = "Coefficient")
 ```
+
+## Python
+
+```python
+(tm.fPlotIRF(**{name: tm.fIRF(fit) for name, fit in fits_update.items()},
+             shocknames = ["Household debt", "Firm debt"],
+             varnames   = "Three-year GDP growth")
+ + p9.scale_x_continuous(breaks=range(7), labels=lambda hs: [f"{int(h) - 1}" for h in hs])
+ + p9.labs(x="k (growth from t+k-3 to t+k)", y="Coefficient"))
+```
+
+:::
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: msv-gdd-table
@@ -231,10 +450,35 @@ imap_dfr(fits_update, \(fit, sample) tibble(
   select(k, starts_with("hh_"), starts_with("f_"))
 ```
 
+## Python
+
+```python
+rows = pd.concat([pd.DataFrame({
+    "sample": name,
+    "k":      fit.horizons - 1,
+    "hh":     fit.irfs["L1D3HHD_GDP"].to_numpy(),
+    "hh_se":  fit.irfs_se["L1D3HHD_GDP"].to_numpy(),
+    "f":      fit.irfs["L1D3NFD_GDP"].to_numpy(),
+    "f_se":   fit.irfs_se["L1D3NFD_GDP"].to_numpy(),
+}) for name, fit in fits_update.items()]).round(3)
+
+wide = rows.pivot(index="k", columns="sample")
+wide = wide.reindex(columns=pd.MultiIndex.from_product([["hh", "hh_se", "f", "f_se"],
+                                                        list(fits_update)]))
+wide.columns = [f"{v}_{s}" for v, s in wide.columns]
+wide.reset_index()
+```
+
+:::
+
 ::: {.callout-note collapse="true"}
 ### Check against Stata
 
 Stata builds each lead `F.L1yd3` before it runs the regression, so every horizon has its own sample: a row can be a lead target even when its own regressors are missing, and a regression row enters at $h \geq 1$ even when its own $h=0$ outcome is missing. `fLPPanel()` selects the sample the same way, horizon by horizon. The 2018 update has no published numbers to compare with, so the chunk below rebuilds the authors' Stata `xtivreg2` regressions one horizon at a time with `fixest`. It keeps singleton countries, as `xtivreg2` does, and forms the Cameron–Gelbach–Miller two-way variance without a small-sample correction. The same construction reproduces the published Table II exactly.
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: msv-gdd-stata-check
@@ -269,6 +513,15 @@ imap_dfr(fits_update, \(fit, sample) {
   )
 })
 ```
+
+## Python
+
+```python
+# Cross-check against fixest's two-way clustered OLS (the Stata reference) is
+# done in R; see the R tab. The Python fits above are the same numbers as R's.
+```
+
+:::
 :::
 
 ------------------------------------------------------------------------
@@ -282,6 +535,10 @@ $$y_{i,t+h-1} = \alpha^h_i + \sum_{j=1}^{5} \beta^h_{HH,j}\, d^{HH}_{i,t-j} + \s
 where $d^s_{it}$ is nominal sector debt in year $t$ over nominal GDP in $t-1$ (`HHD_L1GDP`, `NFD_L1GDP`), and the response is the sequence $\hat\beta^h_{HH,1}$, $\hat\beta^h_{F,1}$. Dating the regressors at $s = t-1$ gives `fLPPanel()`'s form: outcome $y_{i,s+h}$, shock $d_{i,s}$, controls $d_{i,s-1},\dots,d_{i,s-4}$ and $y_{i,s},\dots,y_{i,s-4}$. Because $y_{i,s}$ is a control, the response at $h=0$ is exactly zero, as in the figure.
 
 The first-difference version projects $\Delta_h y_{i,t+h-1} = y_{i,t+h-1} - y_{i,t-1}$ on five lags of $\Delta d^{HH}$, $\Delta d^{F}$ and $\Delta y$. `cumulative = TRUE` with regressand $\Delta y$ projects $y_{i,s+h} - y_{i,s-1}$. That differs from the paper's outcome by $\Delta y_{i,s}$, which is itself a control, so the debt coefficients are the same.
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: msv-fig2-data
@@ -298,7 +555,30 @@ fig2 <- MianSufiVerner2017 |>
   )
 ```
 
+## Python
+
+```python
+fig2 = pd.DataFrame({
+    "country": MianSufiVerner2017["country"],
+    "year":    MianSufiVerner2017["year"],
+    "y":       100 * MianSufiVerner2017["lnGDP"],
+    "dHH":     MianSufiVerner2017["HHD_L1GDP"],
+    "dF":      MianSufiVerner2017["NFD_L1GDP"],
+})
+cy = (fig2["country"], fig2["year"])
+fig2["dy"]   = fig2["y"]   - tlag(fig2["y"],   *cy, 1)
+fig2["dy3"]  = fig2["y"]   - tlag(fig2["y"],   *cy, 3)
+fig2["ddHH"] = fig2["dHH"] - tlag(fig2["dHH"], *cy, 1)
+fig2["ddF"]  = fig2["dF"]  - tlag(fig2["dF"],  *cy, 1)
+```
+
+:::
+
 Each panel of Figure 2 combines a functional form, an optional linear time trend, and an optional cut at 2006 that removes the Great Recession. One function covers all eight:
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: msv-fig2-fun
@@ -349,7 +629,58 @@ fits_fig2 <- pmap(select(specs, form, trend, pre2007), fit_fig2)
 names(fits_fig2) <- specs$label
 ```
 
+## Python
+
+```python
+def fit_fig2(form, trend, pre2007, outcome=None, horizons=10):
+    data = fig2[fig2["year"] <= 2006] if pre2007 else fig2
+
+    if form == "Levels":
+        rhs    = "dHH + dF + l(dHH, 1:4) + l(dF, 1:4) + y + l(y, 1:4)"
+        shocks = ["dHH", "dF"]
+        lhs    = "y"
+    else:
+        rhs    = "ddHH + ddF + l(ddHH, 1:4) + l(ddF, 1:4) + dy + l(dy, 1:4)"
+        shocks = ["ddHH", "ddF"]
+        lhs    = "dy"
+    if trend:
+        rhs += " + year"
+    cumulative = form == "First differences"
+
+    # The medium-run check replaces the regressand with y_t - y_{t-3}
+    if outcome is not None:
+        lhs        = outcome
+        cumulative = False
+
+    return tm.fLPPanel(
+        f"{lhs} ~ {rhs} | country",
+        data       = data,
+        panel_id   = ["country", "year"],
+        shock      = shocks,
+        horizons   = horizons,
+        cumulative = cumulative,
+        conf       = 95,
+        cluster    = "~ country + year",
+    )
+
+# Panel order of the paper: baseline, trend, pre-2007, trend and pre-2007
+specs = pd.DataFrame(list(itertools.product(["Levels", "First differences"],
+                                            [False, True], [False, True])),
+                     columns=["form", "pre2007", "trend"])
+specs["label"] = (specs["form"]
+                  + np.where(specs["trend"], ", time trend", "")
+                  + np.where(specs["pre2007"], ", pre-2007", ""))
+
+fits_fig2 = {s.label: fit_fig2(s.form, s.trend, s.pre2007) for s in specs.itertuples()}
+```
+
+:::
+
 `fIRF()` turns each fit into the package's long IRF format, so the eight panels of the figure are one `ggplot` call:
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: fig-msv-fig2
@@ -374,9 +705,37 @@ ggplot(irf_fig2, aes(horizon, point, colour = shock, fill = shock)) +
   theme(legend.position = "bottom")
 ```
 
+## Python
+
+```python
+irf_fig2 = pd.concat([tm.fIRF(fit, model=label) for label, fit in fits_fig2.items()],
+                     ignore_index=True)
+irf_fig2["shock"] = np.where(irf_fig2["shock"].isin(["dHH", "ddHH"]), "Household", "Firm")
+irf_fig2["model"] = pd.Categorical(irf_fig2["model"], list(specs["label"]))
+
+(p9.ggplot(irf_fig2, p9.aes("horizon", "point", colour="shock", fill="shock"))
+ + p9.geom_hline(yintercept=0, linetype="dashed", colour="grey")
+ + p9.geom_ribbon(p9.aes(ymin="lower", ymax="upper"), alpha=0.15, colour="none")
+ + p9.geom_line(size=0.8)
+ + p9.facet_wrap("model", ncol=4,
+                 labeller=p9.labeller(model=lambda s: textwrap.fill(s, 28)))
+ + p9.scale_x_continuous(breaks=range(0, 11, 2))
+ + p9.scale_colour_manual(values={"Household": "#0055A4", "Firm": "#B5121B"})
+ + p9.scale_fill_manual(values={"Household": "#0055A4", "Firm": "#B5121B"})
+ + p9.labs(x="Years after shock", y="", colour="", fill="")
+ + tm.fThemeTidyMacro(base_size=10)
+ + p9.theme(legend_position="bottom"))
+```
+
+:::
+
 ### The medium-run effect
 
 The paper summarises the top-left panel with one number: a unit shock to household debt changes log output from $t=3$ to $t=6$ by $-0.42$ (standard error $0.11$), against $0.03$ ($0.06$) for firm debt. The standard error of a difference between two horizons needs their covariance. Projecting $y_{i,s+6} - y_{i,s+3}$ directly avoids that: it is the regressand $y_{i,s} - y_{i,s-3}$ (`dy3`) at horizon 6. The paper notes that the decline from $t=3$ to $t=6$ appears in all eight specifications, so the table reports all eight.
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: msv-fig2-medium-run
@@ -393,6 +752,23 @@ specs |>
   ) |>
   mutate(across(where(is.numeric), \(x) round(x, 3)))
 ```
+
+## Python
+
+```python
+medium_run = [fit_fig2(s.form, s.trend, s.pre2007, outcome="dy3", horizons=6)
+              for s in specs.itertuples()]
+
+pd.DataFrame({
+    "label":        specs["label"],
+    "household":    [fit.irfs.iloc[6, 0]    for fit in medium_run],
+    "household_se": [fit.irfs_se.iloc[6, 0] for fit in medium_run],
+    "firm":         [fit.irfs.iloc[6, 1]    for fit in medium_run],
+    "firm_se":      [fit.irfs_se.iloc[6, 1] for fit in medium_run],
+}).round(3)
+```
+
+:::
 
 The baseline row gives $-0.42$ ($0.11$) for household debt and $0.03$ ($0.06$) for firm debt, the values in the paper.
 

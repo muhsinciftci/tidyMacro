@@ -1,0 +1,79 @@
+[
+  {
+    "path": "inputs/y",
+    "type": "float64",
+    "dim": [
+      300,
+      3
+    ],
+    "file": "inputs__y.bin"
+  },
+  {
+    "path": "inputs/p",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "inputs__p.bin"
+  },
+  {
+    "path": "inputs/c",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "inputs__c.bin"
+  },
+  {
+    "path": "inputs/Z",
+    "type": "float64",
+    "dim": [
+      298,
+      1
+    ],
+    "file": "inputs__Z.bin"
+  },
+  {
+    "path": "inputs/rows",
+    "type": "int32",
+    "dim": [
+      2
+    ],
+    "file": "inputs__rows.bin"
+  },
+  {
+    "path": "inputs/s",
+    "type": "float64",
+    "dim": [
+      3
+    ],
+    "file": "inputs__s.bin"
+  },
+  {
+    "path": "output/HDshock",
+    "type": "float64",
+    "dim": [
+      298,
+      3
+    ],
+    "file": "output__HDshock.bin"
+  },
+  {
+    "path": "output/upper",
+    "type": "float64",
+    "dim": [
+      298,
+      3
+    ],
+    "file": "output__upper.bin"
+  },
+  {
+    "path": "output/lower",
+    "type": "float64",
+    "dim": [
+      298,
+      3
+    ],
+    "file": "output__lower.bin"
+  }
+]

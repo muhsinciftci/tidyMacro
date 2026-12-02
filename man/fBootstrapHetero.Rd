@@ -18,7 +18,9 @@ fBootstrapHetero(
   conf = 90,
   conf2 = 68,
   n_threads = 0L,
-  verbose = FALSE
+  verbose = FALSE,
+  Zc = NULL,
+  indsR2 = NULL
 )
 }
 \arguments{
@@ -50,6 +52,12 @@ fBootstrapHetero(
 
 \item{verbose}{Logical. If \code{TRUE}, report the number of threads
 used. Default \code{FALSE}, so the function is silent.}
+
+\item{Zc}{Optional control proxy (T1 x 1), aligned to
+\code{adjustu}. Default \code{NULL} (treatment months only).}
+
+\item{indsR2}{Optional integer 0/1 vector of length T1 (1 = control
+month), supplied together with \code{Zc}.}
 }
 \value{
 A list with \code{upper}, \code{lower}, \code{upper2},
@@ -58,9 +66,12 @@ A list with \code{upper}, \code{lower}, \code{upper2},
   the original sample; the bootstrap supplies the bands only.
 }
 \description{
-Moving-block bootstrap confidence bands for structural IRFs identified via
-proxy IV restricted to OPEC announcement months (Kaenzig 2021, treatment
-group only). Residuals and proxy are resampled jointly.
+Moving-block bootstrap confidence bands for structural IRFs identified as
+in \code{\link{fHeteroIRF}}, following Kaenzig (2021,
+\code{s04_figure4a.m}). Blocks run over all residuals; the proxies (zero
+outside the window) and the treatment and control indicators are resampled
+with the same blocks. A resample with fewer than 15 non-zero treatment
+proxy values in the window is redrawn.
 }
 \examples{
 set.seed(123)

@@ -31,6 +31,10 @@ $$\Theta(1) = \operatorname{chol}(\Omega), \qquad B_0 = \Phi(1)^{-1}\, \Theta(1)
 
 ## Setup
 
+::: {.panel-tabset group="language"}
+
+## R
+
 ```{r}
 #| label: setup
 library(tidyverse)
@@ -40,13 +44,44 @@ library(tictoc)
 set_theme(fThemeTidyMacro())
 ```
 
+## Python
+
+```python
+import time
+
+import numpy as np
+import plotnine as p9
+import tidyMacro as tm
+
+tm.fSetTidyMacroTheme()
+```
+
+:::
+
 ## Data
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: data
 data("Gali1999")
 Gali1999 |> head()
 ```
+
+## Python
+
+```python
+Gali1999 = tm.load_data("Gali1999")
+Gali1999.head()
+```
+
+:::
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 y <- Gali1999 |> select(Productivity, Hours) |> as.matrix()
@@ -56,7 +91,22 @@ T <- nrow(y)
 N <- ncol(y)
 ```
 
+## Python
+
+```python
+y     = Gali1999[["Productivity", "Hours"]].to_numpy()
+dates = Gali1999["Date"]
+
+T, N = y.shape
+```
+
+:::
+
 ## VAR Estimation
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: var-estimation
@@ -72,7 +122,27 @@ var_result <- fVAR(y, p = p, c = c)
 Sigma <- var_result$sigma
 ```
 
+## Python
+
+```python
+# Lag length selection via AIC
+p = int(tm.fAICBIC(y, pmax=4, c=1)["aic"])
+c = 1
+
+# Estimate VAR
+var_result = tm.fVAR(y, p=p, c=c)
+
+# Variance-covariance matrix of reduced-form residuals
+Sigma = var_result["sigma"]
+```
+
+:::
+
 ## BQ Identification
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: bq-identification
@@ -93,7 +163,32 @@ K <- solve(C1, D1)
 irf_bq <- fBQIRF(wold, K)
 ```
 
+## Python
+
+```python
+horizon = 40
+wold = tm.fWoldIRF(var_result, horizon=horizon)
+
+# Long-run multiplier matrix
+C1 = wold.sum(axis=2)
+
+# Lower Cholesky of long-run covariance
+D1 = np.linalg.cholesky(C1 @ Sigma @ C1.T)
+
+# Structural impact matrix
+K = np.linalg.solve(C1, D1)
+
+# BQ IRFs (in first differences)
+irf_bq = tm.fBQIRF(wold, K)
+```
+
+:::
+
 ## Bootstrap Confidence Bands
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: bootstrap
@@ -110,9 +205,30 @@ boot_bq <- fBootstrapBQ(
 toc()
 ```
 
+## Python
+
+```python
+t0 = time.perf_counter()
+boot_bq = tm.fBootstrapBQ(
+    y          = y,
+    var_result = var_result,
+    nboot      = 1000,
+    horizon    = 40,
+    bootscheme = "residual",
+    cumulate   = [1, 2],
+)
+print(f"{time.perf_counter() - t0:.2f} sec elapsed")
+```
+
+:::
+
 ## Impulse Response Functions
 
 Level responses are recovered by accumulating the first-differenced IRFs. The first shock is the technology shock; the second is the non-technology shock.
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: fig-irf
@@ -129,7 +245,27 @@ fPlotIRF(
   labs(x = NULL)
 ```
 
+## Python
+
+```python
+(tm.fPlotIRF(
+    irf_bq,
+    bands      = boot_bq,
+    varnames   = ["LABPROD", "HOURS"],
+    shocknames = ["Shock:Technology", "Shock:Non-Technology"],
+    cumulate   = [1, 2],   # bands from fBootstrapBQ() are already cumulated
+    shock      = [1, 2],
+)
+ + p9.labs(x=""))
+```
+
+:::
+
 ## Forecast Error Variance Decomposition
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: fig-fevd
@@ -153,7 +289,31 @@ fPlotVarDec(
   scale_fill_manual(values = tidyMacro_colors[1:2])
 ```
 
+## Python
+
+```python
+# Cumulate BQ IRF along horizon (axis 2) to get level responses
+irf_cumu = np.cumsum(irf_bq, axis=2)
+
+# FEVD — reuses Cholesky FEVD function (same maths)
+fevd = tm.fFEVDChol(irf_cumu, shock=0)["fevd"]
+fevd = fevd[:, [1, 0], :]  # optional, for vis purposes
+
+(tm.fPlotVarDec(
+    fevd       = fevd,
+    varnames   = ["LABPROD", "HOURS"],
+    shocknames = ["Technology", "Non-Technology"],
+)
+ + p9.scale_fill_manual(values=tm.tidyMacro_colors[0:2]))
+```
+
+:::
+
 ## Historical Decomposition
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: fig-histdec
@@ -181,6 +341,30 @@ fPlotHistDec(
   scale_x_date(date_breaks = "6 years", date_labels = "%Y")
 ```
 
+## Python
+
+```python
+histdec_all = {}
+ystar_all = np.zeros((T - p, N))
+
+for series, name in enumerate(["LABPROD", "HOURS"], start=1):
+    res = tm.fHistDec(y, var_result, K, series)
+    histdec_all[name] = res["histdec"]
+    ystar_all[:, series - 1] = np.ravel(res["ystar"])
+
+(tm.fPlotHistDec(
+    histdec_list = histdec_all,
+    shock        = 1,
+    shockname    = "Technology",
+    dates        = dates,
+    p            = p,
+    facet_ncol   = 1,
+)
+ + p9.scale_x_datetime(date_breaks="6 years", date_labels="%Y"))
+```
+
+:::
+
 ## Conditional Correlations
 
 Following @galí1999 , we decompose the unconditional correlation between hours and productivity into shock-specific conditional correlations. The conditional correlation for shock $i$ is:
@@ -189,6 +373,10 @@ $$\rho_i = \frac{\sum_{h} \theta_{1i,h}\, \theta_{2i,h}}
 {\sqrt{\left(\sum_{h} \theta_{1i,h}^2\right) \left(\sum_{h} \theta_{2i,h}^2\right)}},$$
 
 where $\theta_{ki,h}$ is the response of variable $k$ to shock $i$ at horizon $h$.
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: cond-corr
@@ -222,6 +410,29 @@ cat("Unconditional correlation (Productivity, Hours):", round(uncond_corr[1, 2],
 cat("Conditional correlation | Technology shock:     ", round(cond_corr[1], 3), "\n")
 cat("Conditional correlation | Non-Technology shock: ", round(cond_corr[2], 3), "\n")
 ```
+
+## Python
+
+```python
+# Dimensions of irf_bq: [variables, shocks, horizon]
+# Numerator: for each shock, sum of cross-products of the IRFs of var 1 and var 2
+numerator = (irf_bq[0] * irf_bq[1]).sum(axis=1)
+
+# Denominator: sqrt of product of sum-of-squares for each shock
+denominator = np.sqrt((irf_bq[0] ** 2).sum(axis=1) * (irf_bq[1] ** 2).sum(axis=1))
+
+# Conditional correlations (one per shock)
+cond_corr = numerator / denominator
+
+# Unconditional correlations
+uncond_corr = np.corrcoef(y, rowvar=False)
+
+print("Unconditional correlation (Productivity, Hours):", round(uncond_corr[0, 1], 3))
+print("Conditional correlation | Technology shock:     ", round(cond_corr[0], 3))
+print("Conditional correlation | Non-Technology shock: ", round(cond_corr[1], 3))
+```
+
+:::
 
 Hours and productivity are nearly uncorrelated unconditionally, which sits uncomfortably with standard RBC theory. Once we condition on the source of variation, the picture sharpens: technology improvements are accompanied by a *decline* in hours, producing a negative conditional correlation. It is the non-technology shock that drives hours and productivity in the same direction — precisely the co-movement that RBC models mistakenly ascribed to technology.
 

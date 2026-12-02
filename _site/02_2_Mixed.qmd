@@ -35,6 +35,10 @@ where $e_1$ selects TFP. The impact vector is $b^{news} = P q^{*}$ and structura
 
 ## Setup
 
+::: {.panel-tabset group="language"}
+
+## R
+
 ```{r}
 #| label: setup
 
@@ -46,7 +50,25 @@ set.seed(12345)
 set_theme(fThemeTidyMacro())
 ```
 
+## Python
+
+```python
+import time
+
+import numpy as np
+import tidyMacro as tm
+
+np.random.seed(12345)
+tm.fSetTidyMacroTheme()
+```
+
+:::
+
 ## Data
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: data
@@ -58,7 +80,23 @@ N        <- ncol(y)
 varnames <- colnames(y)
 ```
 
+## Python
+
+```python
+BeaudryPortier2014 = tm.load_data("BeaudryPortier2014")
+
+y        = BeaudryPortier2014.to_numpy()
+T_obs, N = y.shape
+varnames = list(BeaudryPortier2014.columns)
+```
+
+:::
+
 ## VAR Estimation
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: var-estimation
@@ -70,7 +108,23 @@ var_result <- fVAR(y, p = p, c = c)
 Sigma <- var_result$sigma
 ```
 
+## Python
+
+```python
+p = 2
+c = 1
+
+var_result = tm.fVAR(y, p=p, c=c)
+Sigma = var_result["sigma"]
+```
+
+:::
+
 ## News Shock Identification
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: identification
@@ -87,7 +141,28 @@ S <- t(chol(Sigma))
 struct_irf <- fMaxIRF(wold, S, var_idx = 1L)
 ```
 
+## Python
+
+```python
+horizon = 40
+
+# Wold IRFs by inverting (I - A(L))
+wold = tm.fWoldIRF(var_result, horizon=horizon)
+
+# Lower Cholesky factor of Sigma
+S = np.linalg.cholesky(Sigma)
+
+# LR-Max point estimate
+struct_irf = tm.fMaxIRF(wold, S, var_idx=1)
+```
+
+:::
+
 ## Bootstrap Confidence Bands
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: bootstrap-max
@@ -107,6 +182,30 @@ boot_max <- fBootstrapMaxCorrected(
 toc()
 ```
 
+## Python
+
+```python
+t0 = time.perf_counter()
+boot_max = tm.fBootstrapMaxCorrected(
+    y          = y,
+    var_result = var_result,
+    nboot1     = 1000,
+    nboot2     = 2000,
+    horizon    = horizon,
+    var_idx    = 1,     # maximise long-run effect on TFP (variable 1)
+    cumulate   = [],    # no cumulation (levels data)
+    conf       = 90,    # Outer band
+    conf2      = 68,    # Inner band; matches the original replication
+)
+print(f"{time.perf_counter() - t0:.2f} sec elapsed")
+```
+
+:::
+
+::: {.panel-tabset group="language"}
+
+## R
+
 ```{r}
 #| label: fig-irf-boot-max
 #| fig-cap: "IRF to Tech. news shock — LR-Max bootstrap (68% and 90% confidence bands)"
@@ -114,9 +213,21 @@ toc()
 fPlotIRF(struct_irf, bands = boot_max, varnames = varnames, facet_ncol = 2)
 ```
 
+## Python
+
+```python
+tm.fPlotIRF(struct_irf, bands=boot_max, varnames=varnames, facet_ncol=2)
+```
+
+:::
+
 ## Compare the result to @barsky2012
 
 Now we can compare the results to that of @barsky2012 and plot IRF results. This alternative chooses the zero-impact shock that maximizes the horizon-weighted cumulative contribution to TFP's forecast error variance, matching the maximum-share routine in the replication files.
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: bootstrap-uhlig
@@ -138,6 +249,32 @@ boot_uhlig <- fBootstrapUhligCorrected(
 toc()
 ```
 
+## Python
+
+```python
+struct_irf_uhlig = tm.fUhligIRF(wold, S, idx=1)
+
+t0 = time.perf_counter()
+boot_uhlig = tm.fBootstrapUhligCorrected(
+    y          = y,
+    var_result = var_result,
+    nboot1     = 1000,
+    nboot2     = 2000,
+    horizon    = horizon,
+    idx        = 1,     # maximise FEV share of TFP (variable 1)
+    cumulate   = [],
+    conf       = 90,    # Outer band
+    conf2      = 68,    # Inner band; matches the original replication
+)
+print(f"{time.perf_counter() - t0:.2f} sec elapsed")
+```
+
+:::
+
+::: {.panel-tabset group="language"}
+
+## R
+
 ```{r}
 #| label: fig-irf-boot-uhlig
 #| fig-cap: "IRF to news shock — Uhlig max-share bootstrap (68% and 90% confidence bands)"
@@ -145,5 +282,13 @@ toc()
 fPlotIRF(struct_irf_uhlig, bands = boot_uhlig, varnames = varnames,
          facet_ncol = 2)
 ```
+
+## Python
+
+```python
+tm.fPlotIRF(struct_irf_uhlig, bands=boot_uhlig, varnames=varnames, facet_ncol=2)
+```
+
+:::
 
 ## References {.unnumbered}

@@ -31,6 +31,10 @@ Read this once, then treat the estimator chapters as extensions:
 
 Every LP function takes a two-sided formula whose left-hand side is the outcome (or `c(y1, y2, ...)` for multi-equation `fLP()`) and whose right-hand side is exactly the set of regressors the estimator should use — **no automatic lag augmentation, no hidden intercept fiddling** beyond what the estimator demands mathematically.
 
+::: {.panel-tabset group="language"}
+
+## R
+
 ```{r, eval=FALSE}
 # fLP()      : y ~ shock + controls
 # fLPIV()    : y ~ D     + controls,   instruments = ~ z + l(z, 1:6)
@@ -38,16 +42,40 @@ Every LP function takes a two-sided formula whose left-hand side is the outcome 
 # fLPDID()   : y ~ treat + controls
 ```
 
+## Python
+
+```python
+# fLP()      : "y ~ shock + controls"
+# fLPIV()    : "y ~ D + controls",   instruments = "~ z + l(z, 1:6)"
+# fLPPanel() : "y ~ shock + controls | fe1 + fe2"
+# fLPDID()   : "y ~ treat + controls"
+```
+
+:::
+
 For panel estimators, terms after the pipe `|` are absorbed fixed effects (as in `fixest::feols`). `fLPDID()` does not need a pipe — time fixed effects are part of the estimator and always absorbed, and unit effects are removed by the long difference. Any `| time` you write is accepted as a redundancy check but has no effect.
 
 ### 1.1 · Macro expansion (`..name`)
 
 A character vector in the calling environment can be spliced into the formula with the `..name` token, exactly as in `fixest`:
 
+::: {.panel-tabset group="language"}
+
+## R
+
 ```{r, eval=FALSE}
 controls <- c("ip_l1", "cpi_l1", "rate_l1")
 fLP(ip ~ mp_shock + ..controls, data = df, shock = "mp_shock", horizons = 24)
 ```
+
+## Python
+
+```python
+controls = ["ip_l1", "cpi_l1", "rate_l1"]
+tm.fLP("ip ~ mp_shock + ..controls", data=df, shock="mp_shock", horizons=24)
+```
+
+:::
 
 Macros also work **inside** the lag/lead operators (`l(..controls, 1:3)` expands to `l(ip_l1, 1:3) + l(cpi_l1, 1:3) + l(rate_l1, 1:3)`).
 
@@ -240,6 +268,10 @@ This reproduces the published numbers on balanced and gap-containing panels alik
 
 Both `fPlotIRF()` and `fPlotLPDID()` are the same idea: pass a fit (or several) and get a ggplot back.
 
+::: {.panel-tabset group="language"}
+
+## R
+
 ```{r, eval=FALSE}
 fPlotIRF(lp_fit)                      # single fit → one panel per LHS
 fPlotIRF(lp_fit, return_data = TRUE)  # tibble for hand-rolled ggplot
@@ -249,6 +281,20 @@ fPlotLPDID(m_ols, m_rw)              # unnamed fits get generic labels
 fPlotLPDID(`OLS` = m_ols, `Reweighted` = m_rw)      # named → facet labels
 fPlotLPDID(m_ols, ci = "bars")       # DGJT coefplot style
 ```
+
+## Python
+
+```python
+tm.fPlotIRF(lp_fit)                        # single fit → one panel per LHS
+tm.fPlotIRF(lp_fit, return_data=True)      # DataFrame for a hand-rolled plotnine plot
+tm.fPlotIRF(**{"h": lp_a, "h + 1": lp_b})  # several fits overlaid, one colour each
+
+tm.fPlotLPDID(m_ols, m_rw)                         # unnamed fits get generic labels
+tm.fPlotLPDID(OLS=m_ols, Reweighted=m_rw)          # named → facet labels
+tm.fPlotLPDID(m_ols, ci="bars")                    # DGJT coefplot style
+```
+
+:::
 
 Multi-band `fLP()` / `fLPIV()` / `fLPPanel()` fits automatically get one ribbon per level.
 

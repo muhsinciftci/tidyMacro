@@ -1,0 +1,30 @@
+[
+  {
+    "path": "inputs/chol_irf",
+    "type": "float64",
+    "dim": [
+      2,
+      2,
+      25
+    ],
+    "file": "inputs__chol_irf.bin"
+  },
+  {
+    "path": "inputs/shock",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "inputs__shock.bin"
+  },
+  {
+    "path": "output/fevd",
+    "type": "float64",
+    "dim": [
+      2,
+      2,
+      25
+    ],
+    "file": "output__fevd.bin"
+  }
+]

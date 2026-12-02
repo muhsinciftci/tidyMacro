@@ -20,6 +20,7 @@ fIRF(x, ...)
   scale = 1,
   conf = NULL,
   model = NA_character_,
+  normalize = NULL,
   ...
 )
 
@@ -30,10 +31,18 @@ fIRF(x, ...)
   scale = 1,
   conf = NULL,
   model = NA_character_,
+  normalize = NULL,
   ...
 )
 
-\method{fIRF}{fLP}(x, variables = NULL, scale = 1, model = NA_character_, ...)
+\method{fIRF}{fLP}(
+  x,
+  variables = NULL,
+  scale = 1,
+  model = NA_character_,
+  normalize = NULL,
+  ...
+)
 
 \method{fIRF}{fSignRestr}(
   x,
@@ -42,10 +51,11 @@ fIRF(x, ...)
   shocknames = NULL,
   scale = 1,
   model = NA_character_,
+  normalize = NULL,
   ...
 )
 
-\method{fIRF}{fIRF}(x, scale = 1, model = NULL, ...)
+\method{fIRF}{fIRF}(x, scale = 1, model = NULL, normalize = NULL, ...)
 }
 \arguments{
 \item{x}{Point estimate, result list or fitted object (see Details).}
@@ -74,6 +84,15 @@ from the result (\code{conf} element) or \code{c(90, 68)}. For
 
 \item{model}{Label for the \code{model} column; \code{fPlotIRF()} fills it
 from argument names when missing.}
+
+\item{normalize}{Optional unit effect normalisation,
+\code{list(variable, shock, size)}: the responses to \code{shock} are
+rescaled so that the impact (horizon 0) response of \code{variable}
+equals \code{size}, e.g. \code{size = 0.25} for a 25 basis point rise
+in a rate measured in percent. \code{variable} and \code{shock} are
+names or indices; \code{shock} may be omitted when there is one shock.
+Only the normalised shock is returned. Default \code{NULL} (responses as
+estimated). See Details.}
 
 \item{variables}{For LP fits, the response variables to keep.}
 }
@@ -104,6 +123,40 @@ Supported inputs:
   \item \code{fLP}, \code{fLPIV} and \code{fLPPanel} fits;
   \item \code{fSignRestr} fits (point = posterior median).
 }
+
+\strong{Unit effect normalisation.} Identified shocks are reported as one
+standard deviation by default. With \code{normalize}, every response to the
+shock is divided by the impact response of the normalisation variable and
+multiplied by \code{size}. Because the impulse response is linear in the
+impact vector, this is the unit effect normalisation of Stock and Watson
+(2018). The scaling is applied to every bootstrap or posterior draw with
+that draw's own impact response, and the bands are recomputed from the
+normalised draws, so the band of the normalisation variable collapses to
+\code{size} on impact. Rescaling the bands with the point estimate's impact
+response instead would ignore its sampling uncertainty.
+\itemize{
+  \item Cholesky, Blanchard-Quah, LR-max and Uhlig: pass the bootstrap
+    result as \code{bands}; its draws (\code{bootchol}, \code{bootbq},
+    \code{bootmax}, \code{bootuhlig}) are normalised. The point estimate
+    is scaled by its own impact response.
+  \item \code{fSignRestr}: needs \code{store_draws = TRUE}. The point is
+    the (weighted) median of the normalised draws, not a rescaled
+    \code{IRmed}, because the median of ratios differs from the ratio of
+    medians. Draws whose impact response changes sign trigger a warning:
+    an impact sign restriction on the normalisation variable avoids them.
+  \item \code{fBootstrapIVMBB}, \code{fBootstrapHetero} and \code{fMSW}
+    already normalise every draw on their own variable (\code{policyvar},
+    \code{nvar}); \code{normalize} rescales them to \code{size} and is an
+    error for any other variable.
+  \item \code{fLP}, \code{fLPIV}, \code{fLPPanel}: responses are per unit
+    of the shock (\code{shock_size = "unit"}) and are multiplied by
+    \code{size}. For a shock series that is not the policy rate itself
+    (e.g. a high-frequency surprise), use \code{fLPIV} with the rate as
+    the endogenous treatment to obtain a response to a \code{size} change
+    in the rate.
+}
+FEVDs and historical decompositions are not affected: normalisation only
+changes the reported responses.
 }
 \examples{
 set.seed(123)
@@ -116,6 +169,16 @@ boot  <- fBootstrapChol(y, fit, nboot = 50, horizon = 12, n_threads = 2)
 irf <- fIRF(point, bands = boot, varnames = colnames(y))
 head(irf)
 fPlotIRF(irf, shock = 1)
+
+# Responses to a shock that raises y2 by 0.25 on impact
+irf_u <- fIRF(point, bands = boot, varnames = colnames(y),
+              normalize = list(variable = "y2", shock = 2, size = 0.25))
+subset(irf_u, variable == "y2" & horizon == 0)
+}
+\references{
+Stock, J. H., & Watson, M. W. (2018). Identification and estimation of
+dynamic causal effects in macroeconomics using external instruments.
+\emph{Economic Journal}, 128(610), 917--948.
 }
 \seealso{
 \code{\link{fPlotIRF}}

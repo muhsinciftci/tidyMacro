@@ -1,0 +1,708 @@
+[
+  {
+    "path": "inputs/y",
+    "type": "float64",
+    "dim": [
+      300,
+      3
+    ],
+    "file": "inputs__y.bin"
+  },
+  {
+    "path": "inputs/sign",
+    "type": "float64",
+    "dim": [
+      3,
+      3
+    ],
+    "file": "inputs__sign.bin"
+  },
+  {
+    "path": "output/ols/IRmed",
+    "type": "float64",
+    "dim": [
+      3,
+      3,
+      8
+    ],
+    "file": "output__ols__IRmed.bin"
+  },
+  {
+    "path": "output/ols/IRinf",
+    "type": "float64",
+    "dim": [
+      3,
+      3,
+      8
+    ],
+    "file": "output__ols__IRinf.bin"
+  },
+  {
+    "path": "output/ols/IRsup",
+    "type": "float64",
+    "dim": [
+      3,
+      3,
+      8
+    ],
+    "file": "output__ols__IRsup.bin"
+  },
+  {
+    "path": "output/ols/VDmed",
+    "type": "float64",
+    "dim": [
+      3,
+      3,
+      8
+    ],
+    "file": "output__ols__VDmed.bin"
+  },
+  {
+    "path": "output/ols/VDinf",
+    "type": "float64",
+    "dim": [
+      3,
+      3,
+      8
+    ],
+    "file": "output__ols__VDinf.bin"
+  },
+  {
+    "path": "output/ols/VDsup",
+    "type": "float64",
+    "dim": [
+      3,
+      3,
+      8
+    ],
+    "file": "output__ols__VDsup.bin"
+  },
+  {
+    "path": "output/ols/Ball",
+    "type": "float64",
+    "dim": [
+      3,
+      3,
+      40
+    ],
+    "file": "output__ols__Ball.bin"
+  },
+  {
+    "path": "output/ols/beta_all",
+    "type": "float64",
+    "dim": [
+      7,
+      3,
+      40
+    ],
+    "file": "output__ols__beta_all.bin"
+  },
+  {
+    "path": "output/ols/Bmed",
+    "type": "float64",
+    "dim": [
+      3,
+      3
+    ],
+    "file": "output__ols__Bmed.bin"
+  },
+  {
+    "path": "output/ols/Bfp",
+    "type": "float64",
+    "dim": [
+      3,
+      3
+    ],
+    "file": "output__ols__Bfp.bin"
+  },
+  {
+    "path": "output/ols/IRfp",
+    "type": "float64",
+    "dim": [
+      3,
+      3,
+      8
+    ],
+    "file": "output__ols__IRfp.bin"
+  },
+  {
+    "path": "output/ols/VDfp",
+    "type": "float64",
+    "dim": [
+      3,
+      3,
+      8
+    ],
+    "file": "output__ols__VDfp.bin"
+  },
+  {
+    "path": "output/ols/fp_index",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "output__ols__fp_index.bin"
+  },
+  {
+    "path": "output/ols/weights",
+    "type": "float64",
+    "dim": [
+      40
+    ],
+    "file": "output__ols__weights.bin"
+  },
+  {
+    "path": "output/ols/n_tried",
+    "type": "int32",
+    "dim": [
+      40
+    ],
+    "file": "output__ols__n_tried.bin"
+  },
+  {
+    "path": "output/ols/accept_rate",
+    "type": "float64",
+    "dim": [
+      1
+    ],
+    "file": "output__ols__accept_rate.bin"
+  },
+  {
+    "path": "output/ols/ndraws_tried",
+    "type": "float64",
+    "dim": [
+      1
+    ],
+    "file": "output__ols__ndraws_tried.bin"
+  },
+  {
+    "path": "output/ols/n_param_draws",
+    "type": "float64",
+    "dim": [
+      1
+    ],
+    "file": "output__ols__n_param_draws.bin"
+  },
+  {
+    "path": "output/ols/n_ruled_out",
+    "type": "float64",
+    "dim": [
+      1
+    ],
+    "file": "output__ols__n_ruled_out.bin"
+  },
+  {
+    "path": "output/ols/n_failed",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "output__ols__n_failed.bin"
+  },
+  {
+    "path": "output/ols/n_errors",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "output__ols__n_errors.bin"
+  },
+  {
+    "path": "output/ols/first_error",
+    "type": "character",
+    "value": ""
+  },
+  {
+    "path": "output/ols/bands/90/IRinf",
+    "type": "float64",
+    "dim": [
+      3,
+      3,
+      8
+    ],
+    "file": "output__ols__bands__90__IRinf.bin"
+  },
+  {
+    "path": "output/ols/bands/90/IRsup",
+    "type": "float64",
+    "dim": [
+      3,
+      3,
+      8
+    ],
+    "file": "output__ols__bands__90__IRsup.bin"
+  },
+  {
+    "path": "output/ols/bands/90/VDinf",
+    "type": "float64",
+    "dim": [
+      3,
+      3,
+      8
+    ],
+    "file": "output__ols__bands__90__VDinf.bin"
+  },
+  {
+    "path": "output/ols/bands/90/VDsup",
+    "type": "float64",
+    "dim": [
+      3,
+      3,
+      8
+    ],
+    "file": "output__ols__bands__90__VDsup.bin"
+  },
+  {
+    "path": "output/ols/var/beta",
+    "type": "float64",
+    "dim": [
+      7,
+      3
+    ],
+    "file": "output__ols__var__beta.bin"
+  },
+  {
+    "path": "output/ols/var/residuals",
+    "type": "float64",
+    "dim": [
+      298,
+      3
+    ],
+    "file": "output__ols__var__residuals.bin"
+  },
+  {
+    "path": "output/ols/var/sigma",
+    "type": "float64",
+    "dim": [
+      3,
+      3
+    ],
+    "file": "output__ols__var__sigma.bin"
+  },
+  {
+    "path": "output/ols/var/p",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "output__ols__var__p.bin"
+  },
+  {
+    "path": "output/ols/var/c",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "output__ols__var__c.bin"
+  },
+  {
+    "path": "output/ols/var/n_exog",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "output__ols__var__n_exog.bin"
+  },
+  {
+    "path": "output/ols/varnames",
+    "type": "character",
+    "value": ["a", "b", "c"]
+  },
+  {
+    "path": "output/ols/ident",
+    "type": "character",
+    "value": "sign"
+  },
+  {
+    "path": "output/ols/p",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "output__ols__p.bin"
+  },
+  {
+    "path": "output/ols/c",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "output__ols__c.bin"
+  },
+  {
+    "path": "output/ols/nsteps",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "output__ols__nsteps.bin"
+  },
+  {
+    "path": "output/ols/conf",
+    "type": "float64",
+    "dim": [
+      1
+    ],
+    "file": "output__ols__conf.bin"
+  },
+  {
+    "path": "output/ols/narrative_active",
+    "type": "logical",
+    "value": true
+  },
+  {
+    "path": "output/post/IRmed",
+    "type": "float64",
+    "dim": [
+      3,
+      3,
+      8
+    ],
+    "file": "output__post__IRmed.bin"
+  },
+  {
+    "path": "output/post/IRinf",
+    "type": "float64",
+    "dim": [
+      3,
+      3,
+      8
+    ],
+    "file": "output__post__IRinf.bin"
+  },
+  {
+    "path": "output/post/IRsup",
+    "type": "float64",
+    "dim": [
+      3,
+      3,
+      8
+    ],
+    "file": "output__post__IRsup.bin"
+  },
+  {
+    "path": "output/post/VDmed",
+    "type": "float64",
+    "dim": [
+      3,
+      3,
+      8
+    ],
+    "file": "output__post__VDmed.bin"
+  },
+  {
+    "path": "output/post/VDinf",
+    "type": "float64",
+    "dim": [
+      3,
+      3,
+      8
+    ],
+    "file": "output__post__VDinf.bin"
+  },
+  {
+    "path": "output/post/VDsup",
+    "type": "float64",
+    "dim": [
+      3,
+      3,
+      8
+    ],
+    "file": "output__post__VDsup.bin"
+  },
+  {
+    "path": "output/post/Ball",
+    "type": "float64",
+    "dim": [
+      3,
+      3,
+      30
+    ],
+    "file": "output__post__Ball.bin"
+  },
+  {
+    "path": "output/post/beta_all",
+    "type": "float64",
+    "dim": [
+      7,
+      3,
+      30
+    ],
+    "file": "output__post__beta_all.bin"
+  },
+  {
+    "path": "output/post/Bmed",
+    "type": "float64",
+    "dim": [
+      3,
+      3
+    ],
+    "file": "output__post__Bmed.bin"
+  },
+  {
+    "path": "output/post/Bfp",
+    "type": "float64",
+    "dim": [
+      3,
+      3
+    ],
+    "file": "output__post__Bfp.bin"
+  },
+  {
+    "path": "output/post/IRfp",
+    "type": "float64",
+    "dim": [
+      3,
+      3,
+      8
+    ],
+    "file": "output__post__IRfp.bin"
+  },
+  {
+    "path": "output/post/VDfp",
+    "type": "float64",
+    "dim": [
+      3,
+      3,
+      8
+    ],
+    "file": "output__post__VDfp.bin"
+  },
+  {
+    "path": "output/post/fp_index",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "output__post__fp_index.bin"
+  },
+  {
+    "path": "output/post/weights",
+    "type": "float64",
+    "dim": [
+      30
+    ],
+    "file": "output__post__weights.bin"
+  },
+  {
+    "path": "output/post/n_tried",
+    "type": "int32",
+    "dim": [
+      30
+    ],
+    "file": "output__post__n_tried.bin"
+  },
+  {
+    "path": "output/post/accept_rate",
+    "type": "float64",
+    "dim": [
+      1
+    ],
+    "file": "output__post__accept_rate.bin"
+  },
+  {
+    "path": "output/post/ndraws_tried",
+    "type": "float64",
+    "dim": [
+      1
+    ],
+    "file": "output__post__ndraws_tried.bin"
+  },
+  {
+    "path": "output/post/n_param_draws",
+    "type": "float64",
+    "dim": [
+      1
+    ],
+    "file": "output__post__n_param_draws.bin"
+  },
+  {
+    "path": "output/post/n_ruled_out",
+    "type": "float64",
+    "dim": [
+      1
+    ],
+    "file": "output__post__n_ruled_out.bin"
+  },
+  {
+    "path": "output/post/n_failed",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "output__post__n_failed.bin"
+  },
+  {
+    "path": "output/post/n_errors",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "output__post__n_errors.bin"
+  },
+  {
+    "path": "output/post/first_error",
+    "type": "character",
+    "value": ""
+  },
+  {
+    "path": "output/post/bands/90/IRinf",
+    "type": "float64",
+    "dim": [
+      3,
+      3,
+      8
+    ],
+    "file": "output__post__bands__90__IRinf.bin"
+  },
+  {
+    "path": "output/post/bands/90/IRsup",
+    "type": "float64",
+    "dim": [
+      3,
+      3,
+      8
+    ],
+    "file": "output__post__bands__90__IRsup.bin"
+  },
+  {
+    "path": "output/post/bands/90/VDinf",
+    "type": "float64",
+    "dim": [
+      3,
+      3,
+      8
+    ],
+    "file": "output__post__bands__90__VDinf.bin"
+  },
+  {
+    "path": "output/post/bands/90/VDsup",
+    "type": "float64",
+    "dim": [
+      3,
+      3,
+      8
+    ],
+    "file": "output__post__bands__90__VDsup.bin"
+  },
+  {
+    "path": "output/post/var/beta",
+    "type": "float64",
+    "dim": [
+      7,
+      3
+    ],
+    "file": "output__post__var__beta.bin"
+  },
+  {
+    "path": "output/post/var/residuals",
+    "type": "float64",
+    "dim": [
+      298,
+      3
+    ],
+    "file": "output__post__var__residuals.bin"
+  },
+  {
+    "path": "output/post/var/sigma",
+    "type": "float64",
+    "dim": [
+      3,
+      3
+    ],
+    "file": "output__post__var__sigma.bin"
+  },
+  {
+    "path": "output/post/var/p",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "output__post__var__p.bin"
+  },
+  {
+    "path": "output/post/var/c",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "output__post__var__c.bin"
+  },
+  {
+    "path": "output/post/var/n_exog",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "output__post__var__n_exog.bin"
+  },
+  {
+    "path": "output/post/IRall",
+    "type": "float64",
+    "dim": [
+      3,
+      3,
+      8,
+      30
+    ],
+    "file": "output__post__IRall.bin"
+  },
+  {
+    "path": "output/post/VDall",
+    "type": "float64",
+    "dim": [
+      3,
+      3,
+      8,
+      30
+    ],
+    "file": "output__post__VDall.bin"
+  },
+  {
+    "path": "output/post/varnames",
+    "type": "character",
+    "value": ["a", "b", "c"]
+  },
+  {
+    "path": "output/post/ident",
+    "type": "character",
+    "value": "sign"
+  },
+  {
+    "path": "output/post/p",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "output__post__p.bin"
+  },
+  {
+    "path": "output/post/c",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "output__post__c.bin"
+  },
+  {
+    "path": "output/post/nsteps",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "output__post__nsteps.bin"
+  },
+  {
+    "path": "output/post/conf",
+    "type": "float64",
+    "dim": [
+      1
+    ],
+    "file": "output__post__conf.bin"
+  },
+  {
+    "path": "output/post/narrative_active",
+    "type": "logical",
+    "value": true
+  }
+]

@@ -8,26 +8,7 @@
 #include "fBootstrapVAR.h"
 #include "fCholeskyIRF.h"
 
-SVARBootResult fBootstrapChol_cpp(const arma::mat& y, const VARResult& var_result,
-                                  int nboot, int horizon, double conf, double conf2,
-                                  const std::string& bootscheme,
-                                  const arma::mat* exog_ptr, int n_threads, bool verbose) {
-  fCheckBootArgs_cpp(y, var_result, nboot, horizon, conf, conf2);
-  const int N = static_cast<int>(y.n_cols);
-
-  SVARBootResult r = fBootstrapSVAR_cpp(
-      y, var_result, nboot, horizon, bootscheme, exog_ptr, n_threads,
-      N * N * (horizon + 1), "Cholesky",
-      [](const VARResult& var_b, const arma::cube& wold_b, arma::vec& out) {
-        bool chol_ok = true;
-        const arma::mat S = fLowerChol_cpp(var_b.sigma, &chol_ok);
-        if (!chol_ok) return false;
-        out = arma::vectorise(fCholeskyIRF(wold_b, S));
-        return true;
-      }, verbose);
-  fSVARBootBands_cpp(r, conf, conf2, n_threads, "fBootstrapChol");
-  return r;
-}
+// fBootstrapChol_cpp lives in fBootstrapChol_core.cpp (shared core).
 
 static Rcpp::List chol_boot_list(const SVARBootResult& r, int N, int horizon) {
   return fSVARBootList_cpp(r, "bootchol", {N, N, horizon + 1});

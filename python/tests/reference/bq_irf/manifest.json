@@ -1,0 +1,64 @@
+[
+  {
+    "path": "inputs/y",
+    "type": "float64",
+    "dim": [
+      307,
+      2
+    ],
+    "file": "inputs__y.bin"
+  },
+  {
+    "path": "inputs/p",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "inputs__p.bin"
+  },
+  {
+    "path": "inputs/c",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "inputs__c.bin"
+  },
+  {
+    "path": "inputs/horizon",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "inputs__horizon.bin"
+  },
+  {
+    "path": "inputs/K",
+    "type": "float64",
+    "dim": [
+      2,
+      2
+    ],
+    "file": "inputs__K.bin"
+  },
+  {
+    "path": "output/plain",
+    "type": "float64",
+    "dim": [
+      2,
+      2,
+      21
+    ],
+    "file": "output__plain.bin"
+  },
+  {
+    "path": "output/scaled",
+    "type": "float64",
+    "dim": [
+      2,
+      2,
+      21
+    ],
+    "file": "output__scaled.bin"
+  }
+]

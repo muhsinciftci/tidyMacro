@@ -5,9 +5,9 @@
 \alias{Bloom2009}
 \title{Bloom (2009) Data}
 \format{
-A data frame with 612 rows and 9 columns:
+A data frame with 611 rows and 9 columns:
 \describe{
-  \item{Date}{Month start date (\code{Date}), 1962-07 – 2013-06}
+  \item{Date}{Month start date (\code{Date}), 1962-07 – 2013-05}
   \item{SP500}{Log S&P 500 stock price index, in percent}
   \item{FFR}{Federal funds rate, in percent}
   \item{WAGE}{Log average hourly earnings (manufacturing), in percent}
@@ -26,7 +26,7 @@ Bloom2009
 \description{
 Monthly US data used to replicate the uncertainty shock VAR of Bloom (2009).
 Data sourced from \url{https://nbloom.people.stanford.edu/research},
-covering July 1962 – June 2013.
+covering July 1962 – May 2013.
 }
 \details{
 The uncertainty shock is identified via Cholesky ordering with

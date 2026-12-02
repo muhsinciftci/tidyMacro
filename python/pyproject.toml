@@ -1,0 +1,65 @@
+[build-system]
+requires = ["scikit-build-core>=0.10", "nanobind>=2.0"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "tidyMacro"
+version = "0.1.0"
+description = "Structural vector autoregressions and local projections with a compiled C++ core (Python port of the tidyMacro R package)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Muhsin Ciftci", email = "m.ciftci.econ@gmail.com" }]
+keywords = ["econometrics", "macroeconomics", "VAR", "SVAR", "local projections",
+            "impulse responses", "sign restrictions", "bootstrap"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: MacOS",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: C++",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Mathematics",
+]
+dependencies = ["numpy>=1.24", "pandas>=2.0"]
+
+[project.optional-dependencies]
+plot = ["plotnine>=0.13"]
+test = ["pytest>=7"]
+
+[project.urls]
+Homepage = "https://github.com/muhsinciftci/tidyMacro"
+
+[tool.scikit-build]
+minimum-version = "build-system.requires"
+build-dir = "build/{wheel_tag}"
+wheel.py-api = "cp312"   # stable ABI wheel (one wheel for Python >= 3.12)
+wheel.packages = ["src/tidyMacro"]
+wheel.exclude = ["**/*.cpp"]   # the binding source is compiled into _core
+
+# ---------------------------------------------------------------------------
+# Wheels for PyPI: built by .github/workflows/python-wheels.yml with
+# cibuildwheel. The C++ core is read from ../src, so only wheels (no sdist)
+# go to PyPI. Every wheel is tested with the full pytest suite before upload.
+# ---------------------------------------------------------------------------
+[tool.cibuildwheel]
+build = ["cp310-*", "cp311-*", "cp312-*"]   # cp312 is abi3: covers Python >= 3.12
+skip = ["*-musllinux_*", "*_i686"]
+build-verbosity = 1
+test-extras = ["test", "plot"]
+test-sources = ["python/tests"]
+test-command = "pytest python/tests -q"
+
+[tool.cibuildwheel.linux]
+# manylinux_2_28 (AlmaLinux 8): Armadillo headers from EPEL, OpenBLAS for
+# BLAS/LAPACK (bundled into the wheel by auditwheel).
+before-all = "dnf install -y epel-release && dnf install -y armadillo-devel openblas-devel"
+environment = { CMAKE_ARGS = "-DBLA_VENDOR=OpenBLAS" }
+
+[tool.cibuildwheel.macos]
+# Armadillo headers and libomp from Homebrew; BLAS/LAPACK from Apple's
+# Accelerate. The deployment target follows the runner's macOS version,
+# as Homebrew's libomp is built for it (delocate bundles libomp).
+before-all = "brew install armadillo libomp"
+environment = { MACOSX_DEPLOYMENT_TARGET = "$(sw_vers -productVersion | cut -d. -f1).0", ARMADILLO_ROOT = "$(brew --prefix armadillo)", OpenMP_ROOT = "$(brew --prefix libomp)" }

@@ -102,8 +102,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // fBootstrapIVInvertible
-Rcpp::List fBootstrapIVInvertible(const arma::mat& y, const arma::vec& instr, const Rcpp::List& var_result, int nboot, int p, int c, int hor, const arma::ivec& cumu, double conf, double conf2, int n_threads);
-RcppExport SEXP _tidyMacro_fBootstrapIVInvertible(SEXP ySEXP, SEXP instrSEXP, SEXP var_resultSEXP, SEXP nbootSEXP, SEXP pSEXP, SEXP cSEXP, SEXP horSEXP, SEXP cumuSEXP, SEXP confSEXP, SEXP conf2SEXP, SEXP n_threadsSEXP) {
+Rcpp::List fBootstrapIVInvertible(const arma::mat& y, const arma::vec& instr, const Rcpp::List& var_result, int nboot, int p, int c, int hor, const arma::ivec& cumu, double conf, double conf2, int n_threads, bool unit, double size, int unit_var, bool store_draws);
+RcppExport SEXP _tidyMacro_fBootstrapIVInvertible(SEXP ySEXP, SEXP instrSEXP, SEXP var_resultSEXP, SEXP nbootSEXP, SEXP pSEXP, SEXP cSEXP, SEXP horSEXP, SEXP cumuSEXP, SEXP confSEXP, SEXP conf2SEXP, SEXP n_threadsSEXP, SEXP unitSEXP, SEXP sizeSEXP, SEXP unit_varSEXP, SEXP store_drawsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -118,7 +118,11 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< double >::type conf(confSEXP);
     Rcpp::traits::input_parameter< double >::type conf2(conf2SEXP);
     Rcpp::traits::input_parameter< int >::type n_threads(n_threadsSEXP);
-    rcpp_result_gen = Rcpp::wrap(fBootstrapIVInvertible(y, instr, var_result, nboot, p, c, hor, cumu, conf, conf2, n_threads));
+    Rcpp::traits::input_parameter< bool >::type unit(unitSEXP);
+    Rcpp::traits::input_parameter< double >::type size(sizeSEXP);
+    Rcpp::traits::input_parameter< int >::type unit_var(unit_varSEXP);
+    Rcpp::traits::input_parameter< bool >::type store_draws(store_drawsSEXP);
+    rcpp_result_gen = Rcpp::wrap(fBootstrapIVInvertible(y, instr, var_result, nboot, p, c, hor, cumu, conf, conf2, n_threads, unit, size, unit_var, store_draws));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -147,8 +151,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // fBootstrapIVRecover
-Rcpp::List fBootstrapIVRecover(const arma::mat& y, const arma::vec& instr, const Rcpp::List& var_result, const arma::vec& noise, const arma::vec& delta, int nboot, int p, int c, int r, int hor, const arma::ivec& cumu, double conf, double conf2, int n_threads);
-RcppExport SEXP _tidyMacro_fBootstrapIVRecover(SEXP ySEXP, SEXP instrSEXP, SEXP var_resultSEXP, SEXP noiseSEXP, SEXP deltaSEXP, SEXP nbootSEXP, SEXP pSEXP, SEXP cSEXP, SEXP rSEXP, SEXP horSEXP, SEXP cumuSEXP, SEXP confSEXP, SEXP conf2SEXP, SEXP n_threadsSEXP) {
+Rcpp::List fBootstrapIVRecover(const arma::mat& y, const arma::vec& instr, const Rcpp::List& var_result, const arma::vec& noise, const arma::vec& delta, int nboot, int p, int c, int r, int hor, const arma::ivec& cumu, double conf, double conf2, int n_threads, bool unit, double size, int unit_var, bool store_draws);
+RcppExport SEXP _tidyMacro_fBootstrapIVRecover(SEXP ySEXP, SEXP instrSEXP, SEXP var_resultSEXP, SEXP noiseSEXP, SEXP deltaSEXP, SEXP nbootSEXP, SEXP pSEXP, SEXP cSEXP, SEXP rSEXP, SEXP horSEXP, SEXP cumuSEXP, SEXP confSEXP, SEXP conf2SEXP, SEXP n_threadsSEXP, SEXP unitSEXP, SEXP sizeSEXP, SEXP unit_varSEXP, SEXP store_drawsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -166,7 +170,11 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< double >::type conf(confSEXP);
     Rcpp::traits::input_parameter< double >::type conf2(conf2SEXP);
     Rcpp::traits::input_parameter< int >::type n_threads(n_threadsSEXP);
-    rcpp_result_gen = Rcpp::wrap(fBootstrapIVRecover(y, instr, var_result, noise, delta, nboot, p, c, r, hor, cumu, conf, conf2, n_threads));
+    Rcpp::traits::input_parameter< bool >::type unit(unitSEXP);
+    Rcpp::traits::input_parameter< double >::type size(sizeSEXP);
+    Rcpp::traits::input_parameter< int >::type unit_var(unit_varSEXP);
+    Rcpp::traits::input_parameter< bool >::type store_draws(store_drawsSEXP);
+    rcpp_result_gen = Rcpp::wrap(fBootstrapIVRecover(y, instr, var_result, noise, delta, nboot, p, c, r, hor, cumu, conf, conf2, n_threads, unit, size, unit_var, store_draws));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -479,8 +487,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // fHeteroIRF
-Rcpp::List fHeteroIRF(const Rcpp::List& var_result, const arma::mat& Z, const arma::ivec& adjustu, const arma::ivec& indsR1, int hor, int nvar, double scale);
-RcppExport SEXP _tidyMacro_fHeteroIRF(SEXP var_resultSEXP, SEXP ZSEXP, SEXP adjustuSEXP, SEXP indsR1SEXP, SEXP horSEXP, SEXP nvarSEXP, SEXP scaleSEXP) {
+Rcpp::List fHeteroIRF(const Rcpp::List& var_result, const arma::mat& Z, const arma::ivec& adjustu, const arma::ivec& indsR1, int hor, int nvar, double scale, Rcpp::Nullable<arma::mat> Zc, Rcpp::Nullable<Rcpp::IntegerVector> indsR2);
+RcppExport SEXP _tidyMacro_fHeteroIRF(SEXP var_resultSEXP, SEXP ZSEXP, SEXP adjustuSEXP, SEXP indsR1SEXP, SEXP horSEXP, SEXP nvarSEXP, SEXP scaleSEXP, SEXP ZcSEXP, SEXP indsR2SEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -491,13 +499,15 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< int >::type hor(horSEXP);
     Rcpp::traits::input_parameter< int >::type nvar(nvarSEXP);
     Rcpp::traits::input_parameter< double >::type scale(scaleSEXP);
-    rcpp_result_gen = Rcpp::wrap(fHeteroIRF(var_result, Z, adjustu, indsR1, hor, nvar, scale));
+    Rcpp::traits::input_parameter< Rcpp::Nullable<arma::mat> >::type Zc(ZcSEXP);
+    Rcpp::traits::input_parameter< Rcpp::Nullable<Rcpp::IntegerVector> >::type indsR2(indsR2SEXP);
+    rcpp_result_gen = Rcpp::wrap(fHeteroIRF(var_result, Z, adjustu, indsR1, hor, nvar, scale, Zc, indsR2));
     return rcpp_result_gen;
 END_RCPP
 }
 // fBootstrapHetero
-Rcpp::List fBootstrapHetero(const arma::mat& y, const Rcpp::List& var_result, const arma::mat& Z, const arma::ivec& indsR1, const arma::ivec& adjustu, int nboot, int blocksize, int hor, int nvar, double scale, double conf, double conf2, int n_threads, bool verbose);
-RcppExport SEXP _tidyMacro_fBootstrapHetero(SEXP ySEXP, SEXP var_resultSEXP, SEXP ZSEXP, SEXP indsR1SEXP, SEXP adjustuSEXP, SEXP nbootSEXP, SEXP blocksizeSEXP, SEXP horSEXP, SEXP nvarSEXP, SEXP scaleSEXP, SEXP confSEXP, SEXP conf2SEXP, SEXP n_threadsSEXP, SEXP verboseSEXP) {
+Rcpp::List fBootstrapHetero(const arma::mat& y, const Rcpp::List& var_result, const arma::mat& Z, const arma::ivec& indsR1, const arma::ivec& adjustu, int nboot, int blocksize, int hor, int nvar, double scale, double conf, double conf2, int n_threads, bool verbose, Rcpp::Nullable<arma::mat> Zc, Rcpp::Nullable<Rcpp::IntegerVector> indsR2);
+RcppExport SEXP _tidyMacro_fBootstrapHetero(SEXP ySEXP, SEXP var_resultSEXP, SEXP ZSEXP, SEXP indsR1SEXP, SEXP adjustuSEXP, SEXP nbootSEXP, SEXP blocksizeSEXP, SEXP horSEXP, SEXP nvarSEXP, SEXP scaleSEXP, SEXP confSEXP, SEXP conf2SEXP, SEXP n_threadsSEXP, SEXP verboseSEXP, SEXP ZcSEXP, SEXP indsR2SEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -515,7 +525,9 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< double >::type conf2(conf2SEXP);
     Rcpp::traits::input_parameter< int >::type n_threads(n_threadsSEXP);
     Rcpp::traits::input_parameter< bool >::type verbose(verboseSEXP);
-    rcpp_result_gen = Rcpp::wrap(fBootstrapHetero(y, var_result, Z, indsR1, adjustu, nboot, blocksize, hor, nvar, scale, conf, conf2, n_threads, verbose));
+    Rcpp::traits::input_parameter< Rcpp::Nullable<arma::mat> >::type Zc(ZcSEXP);
+    Rcpp::traits::input_parameter< Rcpp::Nullable<Rcpp::IntegerVector> >::type indsR2(indsR2SEXP);
+    rcpp_result_gen = Rcpp::wrap(fBootstrapHetero(y, var_result, Z, indsR1, adjustu, nboot, blocksize, hor, nvar, scale, conf, conf2, n_threads, verbose, Zc, indsR2));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -953,9 +965,9 @@ static const R_CallMethodDef CallEntries[] = {
     {"_tidyMacro_fBootstrapBQ", (DL_FUNC) &_tidyMacro_fBootstrapBQ, 12},
     {"_tidyMacro_fBootstrapChol", (DL_FUNC) &_tidyMacro_fBootstrapChol, 10},
     {"_tidyMacro_fBootstrapCholCorrected", (DL_FUNC) &_tidyMacro_fBootstrapCholCorrected, 11},
-    {"_tidyMacro_fBootstrapIVInvertible", (DL_FUNC) &_tidyMacro_fBootstrapIVInvertible, 11},
+    {"_tidyMacro_fBootstrapIVInvertible", (DL_FUNC) &_tidyMacro_fBootstrapIVInvertible, 15},
     {"_tidyMacro_fBootstrapIVMBB", (DL_FUNC) &_tidyMacro_fBootstrapIVMBB, 14},
-    {"_tidyMacro_fBootstrapIVRecover", (DL_FUNC) &_tidyMacro_fBootstrapIVRecover, 14},
+    {"_tidyMacro_fBootstrapIVRecover", (DL_FUNC) &_tidyMacro_fBootstrapIVRecover, 18},
     {"_tidyMacro_fBootstrapMax", (DL_FUNC) &_tidyMacro_fBootstrapMax, 12},
     {"_tidyMacro_fBootstrapMaxCorrected", (DL_FUNC) &_tidyMacro_fBootstrapMaxCorrected, 13},
     {"_tidyMacro_fBootstrapUhlig", (DL_FUNC) &_tidyMacro_fBootstrapUhlig, 11},
@@ -975,8 +987,8 @@ static const R_CallMethodDef CallEntries[] = {
     {"_tidyMacro_fHDIV", (DL_FUNC) &_tidyMacro_fHDIV, 6},
     {"_tidyMacro_fBootstrapHDIV", (DL_FUNC) &_tidyMacro_fBootstrapHDIV, 12},
     {"_tidyMacro_fHDShock_cpp", (DL_FUNC) &_tidyMacro_fHDShock_cpp, 6},
-    {"_tidyMacro_fHeteroIRF", (DL_FUNC) &_tidyMacro_fHeteroIRF, 7},
-    {"_tidyMacro_fBootstrapHetero", (DL_FUNC) &_tidyMacro_fBootstrapHetero, 14},
+    {"_tidyMacro_fHeteroIRF", (DL_FUNC) &_tidyMacro_fHeteroIRF, 9},
+    {"_tidyMacro_fBootstrapHetero", (DL_FUNC) &_tidyMacro_fBootstrapHetero, 16},
     {"_tidyMacro_fHistDec", (DL_FUNC) &_tidyMacro_fHistDec, 4},
     {"_tidyMacro_fLP_cpp", (DL_FUNC) &_tidyMacro_fLP_cpp, 13},
     {"_tidyMacro_fLPDID_cpp", (DL_FUNC) &_tidyMacro_fLPDID_cpp, 15},

@@ -40,6 +40,10 @@ These three cases give rise to the following empirical procedure:
 
 ## Setup
 
+::: {.panel-tabset group="language"}
+
+## R
+
 ```{r}
 #| label: setup
 library(tidyverse)
@@ -49,9 +53,27 @@ set.seed(12345)
 set_theme(fThemeTidyMacro())
 ```
 
+## Python
+
+```python
+import numpy as np
+import pandas as pd
+import plotnine as p9
+import tidyMacro as tm
+
+np.random.seed(12345)
+tm.fSetTidyMacroTheme()
+```
+
+:::
+
 ------------------------------------------------------------------------
 
 ## Helper Functions
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: helpers
@@ -66,9 +88,26 @@ clean_instrument <- function(instr, p, X) {
 }
 ```
 
+## Python
+
+```python
+# Clean the instrument: regress on own lags and lags of X, return residuals.
+def clean_instrument(instr, p, X):
+    z0    = np.asarray(instr)[p:].reshape(-1, 1)
+    lag_i = tm.fLagMakerMatrix(np.reshape(instr, (-1, 1)), p)
+    lag_X = tm.fLagMakerMatrix(X, p)
+    return np.ravel(tm.fOLS(y=z0, X=np.column_stack([lag_i, lag_X]), c=1)["err"])
+```
+
+:::
+
 ------------------------------------------------------------------------
 
 ## Data
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: data
@@ -86,9 +125,29 @@ varnames  <- c("1-Year Bond", "CPI Inflation", "IP Growth")
 shockname <- "MP Shock"
 ```
 
+## Python
+
+```python
+GK2015 = tm.load_data("GK2015")
+
+instr = GK2015["instr"].to_numpy()                                 # FF4 surprises (T)
+X     = GK2015[["BY1", "CPI_Inflation", "IP_Growth"]].to_numpy()   # T x N macro variables
+
+dates = GK2015["Date"]           # monthly, 1990-01-01 to 2012-06-01
+T_full, N = X.shape
+varnames  = ["1-Year Bond", "CPI Inflation", "IP Growth"]
+shockname = "MP Shock"
+```
+
+:::
+
 ------------------------------------------------------------------------
 
 ## Parameters
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: params
@@ -99,20 +158,48 @@ cumu <- c(2L, 3L)   # cumulate CPI inflation and IP growth
 r    <- 3L          # horizon for the invertibility test
 ```
 
+## Python
+
+```python
+p    = 7
+c    = 1
+hor  = 60
+cumu = [2, 3]   # cumulate CPI inflation and IP growth (1-based, as in R)
+r    = 3        # horizon for the invertibility test
+```
+
+:::
+
 ------------------------------------------------------------------------
 
 ## Step 1 — Clean the Instrument
 
 Regress $z_0(t)$ on its own lags and the lags of the VAR variables to remove predictable components.
 
+::: {.panel-tabset group="language"}
+
+## R
+
 ```{r}
 #| label: clean-instrument
 z <- clean_instrument(instr, p, X)
 ```
 
+## Python
+
+```python
+z = clean_instrument(instr, p, X)
+```
+
+:::
+
 ------------------------------------------------------------------------
 
 ## Step 2 — VAR Estimation
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: var-estimation
@@ -127,17 +214,47 @@ D    <- fCholeskyIRF(wold, S)   # N x N x (hor+1) Cholesky IRF array
 T_eps <- nrow(eps)   # = T_full - p
 ```
 
+## Python
+
+```python
+var_result = tm.fVAR(X, p, c)
+eps        = var_result["residuals"]
+Sigma      = np.cov(eps, rowvar=False)
+
+wold = tm.fWoldIRF(var_result, horizon=hor)
+S    = np.linalg.cholesky(Sigma)
+D    = tm.fCholeskyIRF(wold, S)   # N x N x (hor+1) Cholesky IRF array
+
+T_eps = eps.shape[0]   # = T_full - p
+```
+
+:::
+
 ------------------------------------------------------------------------
 
 ## Step 3 — F-test for Invertibility
 
 Regress the cleaned instrument $z_1(t)$ on current and $r$ future VAR residuals. Test that the coefficients on future residuals are jointly zero (Null = invertible).
 
+::: {.panel-tabset group="language"}
+
+## R
+
 ```{r}
 #| label: ftest-invertibility
 inv <- fTestInvertibility(z, eps, r)
 cat(sprintf("F-stat: %.4f   p-value: %.4f   Instrument relevance (corr): %.4f\n", inv$F_stat, inv$pval, inv$instr_relev))
 ```
+
+## Python
+
+```python
+inv = tm.fTestInvertibility(z, eps, r)
+print(f"F-stat: {inv['F_stat']:.4f}   p-value: {inv['pval']:.4f}   "
+      f"Instrument relevance (corr): {inv['instr_relev']:.4f}")
+```
+
+:::
 
 A small p-value rejects invertibility — future residuals help predict the instrument.
 
@@ -146,6 +263,10 @@ A small p-value rejects invertibility — future residuals help predict the inst
 ## Step 4 — Ljung-Box Test for Recoverability
 
 Obtain the fitted value $\hat{z}_1(t) = \hat{\delta}(F)\hat{e}(t)$ from the regression above and test for autocorrelation (Null = recoverability).
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: recover-test
@@ -157,6 +278,20 @@ delta <- inv$delta
 fit   <- inv$fit
 vt    <- inv$vt
 ```
+
+## Python
+
+```python
+rec = tm.fTestRecoverability(inv["fit"], lags=2)
+print(f"Ljung-Box p-value (lag {rec['lags']}): {rec['pval']:.4f}")
+
+# Extract downstream objects from the invertibility regression
+delta = inv["delta"]
+fit   = inv["fit"]
+vt    = inv["vt"]
+```
+
+:::
 
 A large p-value: Not able to reject recoverability — we proceed under the recoverable case.
 
@@ -176,15 +311,32 @@ where $\Psi(L)$ collects the coefficients from regressing $\hat{e}(t)$ on curren
 
 The shock is $\hat{\xi}(t) = \hat{z}_1(t) / a_1$ where $a_1 = \text{sd}(\hat{z}_1(t))$.
 
+::: {.panel-tabset group="language"}
+
+## R
+
 ```{r}
 #| label: mp-shock
 a1       <- sd(fit)
 mp_shock <- as.vector(fit) / a1
 ```
 
+## Python
+
+```python
+a1       = np.std(fit, ddof=1)
+mp_shock = np.ravel(fit) / a1
+```
+
+:::
+
 ### (a) Absolute IRFs
 
 The absolute IRF is $b(L) = C(L)\Psi(L) / a_2$ where $\Psi(L)$ is obtained by regressing $\hat{e}(t)$ onto current and past values of the instrument $z_1(t)$.
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: gen-irf
@@ -207,7 +359,35 @@ irf_cumu <- irf_mat
 for (v in cumu) irf_cumu[v, ] <- cumsum(irf_cumu[v, ])
 ```
 
+## Python
+
+```python
+# Regress eps(r+1:end) on [1, z(r+1:end), z_lag1, ..., z_lagr]
+Z_psi = np.column_stack([np.ones(len(z) - r), z[r:], tm.fLagMakerMatrix(z.reshape(-1, 1), r)])
+psi   = np.linalg.solve(Z_psi.T @ Z_psi, Z_psi.T @ eps[r:T_eps])
+# psi: (r+2) x N — row 0 is intercept, rows 1..r+1 are psi_0,...,psi_r
+
+# Build psiL (N x 1 x (r+1)) and scalar a2
+psi_coefs = psi[1:r + 2, :]                                   # (r+1) x N
+psiL      = psi_coefs.T[:, None, :]
+Sigma_inv = np.linalg.inv(Sigma)
+a2        = np.einsum("ij,jk,ik->", psi_coefs, Sigma_inv, psi_coefs)
+
+gammaL  = tm.fPolyConvolve(wold, psiL, hor + 1)   # N x 1 x (hor+1)
+irf_mat = gammaL[:, 0, :] / np.sqrt(a2)           # N x (hor+1)
+
+irf_cumu = irf_mat.copy()
+for v in cumu:
+    irf_cumu[v - 1] = np.cumsum(irf_cumu[v - 1])
+```
+
+:::
+
 ### (c) Historical Decomposition
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: hist-dec
@@ -225,6 +405,27 @@ for (i in seq_len(N)) {
 
 dates_hd <- dates[(p + 1):(T_full - r)]
 ```
+
+## Python
+
+```python
+T_hd      = T_eps - r
+wold_long = tm.fWoldIRF(var_result, horizon=T_hd)
+
+gammaL_long = tm.fPolyConvolve(wold_long, psiL, T_hd) / np.sqrt(a2)
+
+# HD[t, i] = sum_{k <= t} gammaL[i, k] * mp_shock[t - k]: a convolution
+HD = np.column_stack([np.convolve(mp_shock[:T_hd], gammaL_long[i, 0, :T_hd])[:T_hd]
+                      for i in range(N)])
+
+dates_hd = dates.iloc[p:T_full - r].reset_index(drop=True)
+```
+
+:::
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: fig-hist-dec
@@ -263,7 +464,47 @@ ggplot() +
   fThemeTidyMacro()
 ```
 
+## Python
+
+```python
+ystar = X[p:T_full - r] - X[p:T_full - r].mean(axis=0)
+
+hd_tbl = pd.DataFrame({
+    "date":     np.tile(dates_hd, N),
+    "variable": np.repeat(varnames, len(dates_hd)),
+    "hd":       HD.ravel(order="F"),
+    "actual":   ystar.ravel(order="F"),
+})
+hd_tbl["variable"] = pd.Categorical(hd_tbl["variable"], varnames)
+hd_tbl["residual"] = hd_tbl["actual"] - hd_tbl["hd"]
+
+bar_tbl = hd_tbl.melt(id_vars=["date", "variable"], value_vars=["hd", "residual"],
+                      var_name="component", value_name="value")
+bar_tbl["component"] = pd.Categorical(
+    bar_tbl["component"].map({"hd": "MP Contribution", "residual": "Residual"}),
+    ["MP Contribution", "Residual"])
+
+(p9.ggplot()
+ + p9.geom_col(data=bar_tbl, mapping=p9.aes(x="date", y="value", fill="component"),
+               position="stack", width=28)
+ + p9.geom_line(data=hd_tbl, mapping=p9.aes(x="date", y="actual"),
+                colour=tm.tidyMacro_colors[3], size=0.7)
+ + p9.geom_hline(yintercept=0, linetype="dashed", colour="#707372", size=0.4)
+ + p9.facet_wrap("variable", scales="free_y", ncol=1)
+ + p9.scale_x_datetime(date_labels="%Y")
+ + p9.scale_fill_manual(values={"MP Contribution": tm.tidyMacro_colors[2],
+                                "Residual":        "#8B4513"})
+ + p9.labs(x="", y="", fill="")
+ + tm.fThemeTidyMacro())
+```
+
+:::
+
 ### (d) Spectral FEVD
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: spectral-fevd
@@ -287,7 +528,32 @@ cat("Spectral FEVD (Fourier frequencies):\n");  print(round(fevd_fourier,  4))
 cat("\nSpectral FEVD (linspace grid):\n");       print(round(fevd_linspace, 4))
 ```
 
+## Python
+
+```python
+bands       = np.array([[2, 18], [18, 96], [96, 360]])
+band_labels = ["Erratic (2–18m)", "Business cycle (18–96m)", "Long run (96–360m)"]
+gridpoints  = 128
+
+irf_s = irf_mat   # N x (hor+1), unit-variance MP shock IRF
+
+fevd_fourier  = np.column_stack([np.ravel(tm.fSpectralFEVD(D, irf_s, b, gridpoints, True))
+                                 for b in bands])
+fevd_linspace = np.column_stack([np.ravel(tm.fSpectralFEVD(D, irf_s, b, gridpoints, False))
+                                 for b in bands])
+
+as_table = lambda m: pd.DataFrame(m, index=varnames, columns=band_labels).round(4)  # noqa: E731
+print("Spectral FEVD (Fourier frequencies):");  print(as_table(fevd_fourier))
+print("\nSpectral FEVD (linspace grid):");      print(as_table(fevd_linspace))
+```
+
+:::
+
 ### Bootstrap IRFs — Recoverable Case
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: boot-recover
@@ -305,6 +571,30 @@ boot_rec <- fBootstrapIVRecover(
   conf = 90, conf2 = 68
 )
 ```
+
+## Python
+
+```python
+nboot = 2000
+
+boot_rec = tm.fBootstrapIVRecover(
+    y          = X,
+    instr      = instr,
+    var_result = var_result,
+    noise      = np.ravel(vt),
+    delta      = np.ravel(delta),
+    nboot      = nboot,
+    p = p, c = c, r = r, hor = hor,
+    cumu       = cumu,
+    conf = 90, conf2 = 68,
+)
+```
+
+:::
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: fig-irf-recover
@@ -332,11 +622,43 @@ ggplot(irf_tbl, aes(x = horizon)) +
   fThemeTidyMacro()
 ```
 
+## Python
+
+```python
+h_seq = np.arange(hor + 1)
+
+irf_tbl = pd.DataFrame({
+    "variable": np.repeat(varnames, hor + 1),
+    "horizon":  np.tile(h_seq, N),
+    "point":    irf_cumu.ravel(),
+    "upper90":  boot_rec["upper"].ravel(),
+    "lower90":  boot_rec["lower"].ravel(),
+    "upper68":  boot_rec["upper2"].ravel(),
+    "lower68":  boot_rec["lower2"].ravel(),
+})
+irf_tbl["variable"] = pd.Categorical(irf_tbl["variable"], varnames)
+
+(p9.ggplot(irf_tbl, p9.aes(x="horizon"))
+ + p9.geom_ribbon(p9.aes(ymin="lower90", ymax="upper90"), fill="#407EC9", alpha=0.20)
+ + p9.geom_ribbon(p9.aes(ymin="lower68", ymax="upper68"), fill="#407EC9", alpha=0.35)
+ + p9.geom_line(p9.aes(y="point"), colour="#910048", size=0.8)
+ + p9.geom_hline(yintercept=0, linetype="dashed", colour="#707372", size=0.5)
+ + p9.facet_wrap("variable", scales="free", ncol=2)
+ + p9.labs(x="Horizon (months)", y="")
+ + tm.fThemeTidyMacro())
+```
+
+:::
+
 ------------------------------------------------------------------------
 
 ## The Invertible Case — Standard SVAR-IV
 
 For comparison, we apply the standard SVAR-IV procedure **assuming invertibility.** This would of course be wrong but here we show what would result in
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: standard-iv
@@ -352,7 +674,29 @@ irf_cumu_inv <- irf_n
 for (v in cumu) irf_cumu_inv[v, ] <- cumsum(irf_cumu_inv[v, ])
 ```
 
+## Python
+
+```python
+# Stage 1: regress eps on cleaned instrument, get impact vector
+s0 = (z @ eps) / (z @ z)     # length N
+s  = s0 / s0[0]               # normalise to unit 1YB impact
+
+scaler = np.sqrt(s @ Sigma_inv @ s)
+
+irf_n = np.einsum("ijh,j->ih", wold, s) / scaler   # N x (hor+1)
+
+irf_cumu_inv = irf_n.copy()
+for v in cumu:
+    irf_cumu_inv[v - 1] = np.cumsum(irf_cumu_inv[v - 1])
+```
+
+:::
+
 ### Bootstrap IRFs — Invertible Case (Wild)
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: boot-invertible
@@ -367,6 +711,26 @@ boot_inv <- fBootstrapIVInvertible(
   conf = 90, conf2 = 68
 )
 ```
+
+## Python
+
+```python
+boot_inv = tm.fBootstrapIVInvertible(
+    y          = X,
+    instr      = instr,
+    var_result = var_result,
+    nboot      = nboot,
+    p = p, c = c, hor = hor,
+    cumu       = cumu,
+    conf = 90, conf2 = 68,
+)
+```
+
+:::
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: fig-irf-invertible
@@ -392,6 +756,32 @@ ggplot(irf_inv_tbl, aes(x = horizon)) +
   fThemeTidyMacro()
 ```
 
+## Python
+
+```python
+irf_inv_tbl = pd.DataFrame({
+    "variable": np.repeat(varnames, hor + 1),
+    "horizon":  np.tile(h_seq, N),
+    "point":    irf_cumu_inv.ravel(),
+    "upper90":  boot_inv["upper"].ravel(),
+    "lower90":  boot_inv["lower"].ravel(),
+    "upper68":  boot_inv["upper2"].ravel(),
+    "lower68":  boot_inv["lower2"].ravel(),
+})
+irf_inv_tbl["variable"] = pd.Categorical(irf_inv_tbl["variable"], varnames)
+
+(p9.ggplot(irf_inv_tbl, p9.aes(x="horizon"))
+ + p9.geom_ribbon(p9.aes(ymin="lower90", ymax="upper90"), fill="#407EC9", alpha=0.20)
+ + p9.geom_ribbon(p9.aes(ymin="lower68", ymax="upper68"), fill="#407EC9", alpha=0.35)
+ + p9.geom_line(p9.aes(y="point"), colour="#910048", size=0.8)
+ + p9.geom_hline(yintercept=0, linetype="dashed", colour="#707372", size=0.5)
+ + p9.facet_wrap("variable", scales="free", ncol=2)
+ + p9.labs(x="Horizon (months)", y="")
+ + tm.fThemeTidyMacro())
+```
+
+:::
+
 ------------------------------------------------------------------------
 
 ## The Non-Recoverable Case — Relative IRFs and Bounds
@@ -400,6 +790,10 @@ If the shock were non-recoverable, we can only identify *relative* IRFs and comp
 
 ### Relative IRFs
 
+::: {.panel-tabset group="language"}
+
+## R
+
 ```{r}
 #| label: relative-irf
 # Relative IRF: gammaL normalised by gammaL(1,1,1) — the impact on 1YB
@@ -407,6 +801,22 @@ irf_rel      <- gammaL[, 1, ] / gammaL[1, 1, 1]   # N x (hor+1)
 irf_rel_cumu <- irf_rel
 for (v in cumu) irf_rel_cumu[v, ] <- cumsum(irf_rel_cumu[v, ])
 ```
+
+## Python
+
+```python
+# Relative IRF: gammaL normalised by gammaL[0, 0, 0] — the impact on 1YB
+irf_rel      = gammaL[:, 0, :] / gammaL[0, 0, 0]   # N x (hor+1)
+irf_rel_cumu = irf_rel.copy()
+for v in cumu:
+    irf_rel_cumu[v - 1] = np.cumsum(irf_rel_cumu[v - 1])
+```
+
+:::
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: fig-irf-relative
@@ -426,7 +836,30 @@ tibble(
   fThemeTidyMacro()
 ```
 
+## Python
+
+```python
+rel = pd.DataFrame({
+    "variable": pd.Categorical(np.repeat(varnames, hor + 1), varnames),
+    "horizon":  np.tile(h_seq, N),
+    "value":    irf_rel_cumu.ravel(),
+})
+
+(p9.ggplot(rel, p9.aes(x="horizon", y="value"))
+ + p9.geom_line(colour="#910048", size=0.8)
+ + p9.geom_hline(yintercept=0, linetype="dashed", colour="#707372", size=0.5)
+ + p9.facet_wrap("variable", scales="free", ncol=2)
+ + p9.labs(x="Horizon (months)", y="")
+ + tm.fThemeTidyMacro())
+```
+
+:::
+
 ### Bounds on Absolute IRFs
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: irf-bounds
@@ -452,6 +885,36 @@ for (v in cumu) {
 }
 ```
 
+## Python
+
+```python
+alpha_u = np.std(z, ddof=1)
+
+# Lower bound: spectral maximum of psiL over frequency grid
+psi_mat   = psiL[:, 0, :]                                  # N x (r+1)
+freq_grid = np.linspace(0, np.pi - np.pi / 256, 256)
+alpha_l0  = np.array([
+    np.real(np.conj(psi_spec) @ Sigma_inv @ psi_spec)
+    for psi_spec in (psi_mat @ np.exp(1j * theta * np.arange(r + 1)) for theta in freq_grid)
+])
+alpha_l = np.var(z, ddof=1) * np.sqrt(alpha_l0).max()
+
+# IRF bounds: scale gammaL[:, 0, :] by the two scalars
+irf_upper      = gammaL[:, 0, :] * (np.var(z, ddof=1) / alpha_l)   # N x (hor+1)
+irf_lower      = gammaL[:, 0, :] * alpha_u                         # N x (hor+1)
+irf_upper_cumu = irf_upper.copy()
+irf_lower_cumu = irf_lower.copy()
+for v in cumu:
+    irf_upper_cumu[v - 1] = np.cumsum(irf_upper_cumu[v - 1])
+    irf_lower_cumu[v - 1] = np.cumsum(irf_lower_cumu[v - 1])
+```
+
+:::
+
+::: {.panel-tabset group="language"}
+
+## R
+
 ```{r}
 #| label: fig-irf-bounds
 #| fig-cap: "Bounds on absolute IRFs (non-recoverable case): upper (blue) and lower (orange)"
@@ -473,7 +936,32 @@ tibble(
   fThemeTidyMacro()
 ```
 
+## Python
+
+```python
+bounds = pd.DataFrame({
+    "variable": pd.Categorical(np.repeat(varnames, hor + 1), varnames),
+    "horizon":  np.tile(h_seq, N),
+    "upper":    irf_upper_cumu.ravel(),
+    "lower":    irf_lower_cumu.ravel(),
+}).melt(id_vars=["variable", "horizon"], var_name="bound", value_name="value")
+
+(p9.ggplot(bounds, p9.aes(x="horizon", y="value", colour="bound"))
+ + p9.geom_line(size=0.8)
+ + p9.geom_hline(yintercept=0, linetype="dashed", colour="#707372", size=0.5)
+ + p9.scale_colour_manual(values=[tm.tidyMacro_colors[i] for i in (0, 2)])
+ + p9.facet_wrap("variable", scales="free", ncol=2)
+ + p9.labs(x="Horizon (months)", y="", colour="Bound")
+ + tm.fThemeTidyMacro())
+```
+
+:::
+
 ### Bounds on Spectral FEVD (Business Cycle Band)
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: fevd-bounds
@@ -488,5 +976,23 @@ tibble(Variable = varnames,
        Lower    = round(fevd_nr_low, 4),
        Upper    = round(fevd_nr_up,  4)) |> print()
 ```
+
+## Python
+
+```python
+bd_bc      = [18, 96]
+gammaL_mat = gammaL[:, 0, :]   # N x (hor+1)
+var_z      = np.var(z, ddof=1)
+
+fevd_nr_low = var_z                   * np.ravel(tm.fSpectralFEVD(D, gammaL_mat, bd_bc, gridpoints, True))
+fevd_nr_up  = (var_z / alpha_l) ** 2  * np.ravel(tm.fSpectralFEVD(D, gammaL_mat, bd_bc, gridpoints, True))
+
+print("Spectral FEVD bounds — business cycle band (18–96 months):")
+pd.DataFrame({"Variable": varnames,
+              "Lower":    np.round(fevd_nr_low, 4),
+              "Upper":    np.round(fevd_nr_up, 4)})
+```
+
+:::
 
 ## References {.unnumbered}

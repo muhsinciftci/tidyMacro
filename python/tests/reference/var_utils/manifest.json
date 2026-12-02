@@ -1,0 +1,192 @@
+[
+  {
+    "path": "inputs/y",
+    "type": "float64",
+    "dim": [
+      300,
+      3
+    ],
+    "file": "inputs__y.bin"
+  },
+  {
+    "path": "inputs/p",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "inputs__p.bin"
+  },
+  {
+    "path": "inputs/c",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "inputs__c.bin"
+  },
+  {
+    "path": "inputs/s",
+    "type": "float64",
+    "dim": [
+      3
+    ],
+    "file": "inputs__s.bin"
+  },
+  {
+    "path": "inputs/ex",
+    "type": "float64",
+    "dim": [
+      300,
+      1
+    ],
+    "file": "inputs__ex.bin"
+  },
+  {
+    "path": "inputs/resid",
+    "type": "float64",
+    "dim": [
+      298,
+      3
+    ],
+    "file": "inputs__resid.bin"
+  },
+  {
+    "path": "output/shock_unit",
+    "type": "float64",
+    "dim": [
+      298,
+      1
+    ],
+    "file": "output__shock_unit.bin"
+  },
+  {
+    "path": "output/shock_sd",
+    "type": "float64",
+    "dim": [
+      298,
+      1
+    ],
+    "file": "output__shock_sd.bin"
+  },
+  {
+    "path": "output/poly",
+    "type": "float64",
+    "dim": [
+      3,
+      3,
+      7
+    ],
+    "file": "output__poly.bin"
+  },
+  {
+    "path": "output/spec_f",
+    "type": "float64",
+    "dim": [
+      3,
+      1
+    ],
+    "file": "output__spec_f.bin"
+  },
+  {
+    "path": "output/spec_l",
+    "type": "float64",
+    "dim": [
+      3,
+      1
+    ],
+    "file": "output__spec_l.bin"
+  },
+  {
+    "path": "output/gen",
+    "type": "float64",
+    "dim": [
+      300,
+      3
+    ],
+    "file": "output__gen.bin"
+  },
+  {
+    "path": "output/aic/aic",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "output__aic__aic.bin"
+  },
+  {
+    "path": "output/aic/bic",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "output__aic__bic.bin"
+  },
+  {
+    "path": "output/aic/hq",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "output__aic__hq.bin"
+  },
+  {
+    "path": "output/aic_exog/aic",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "output__aic_exog__aic.bin"
+  },
+  {
+    "path": "output/aic_exog/bic",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "output__aic_exog__bic.bin"
+  },
+  {
+    "path": "output/aic_exog/hq",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "output__aic_exog__hq.bin"
+  },
+  {
+    "path": "output/varx/beta",
+    "type": "float64",
+    "dim": [
+      10,
+      3
+    ],
+    "file": "output__varx__beta.bin"
+  },
+  {
+    "path": "output/varx/residuals",
+    "type": "float64",
+    "dim": [
+      298,
+      3
+    ],
+    "file": "output__varx__residuals.bin"
+  },
+  {
+    "path": "output/histdec/histdec",
+    "type": "float64",
+    "dim": [
+      298,
+      3
+    ],
+    "file": "output__histdec__histdec.bin"
+  },
+  {
+    "path": "output/histdec/ystar",
+    "type": "float64",
+    "dim": [
+      298,
+      1
+    ],
+    "file": "output__histdec__ystar.bin"
+  }
+]

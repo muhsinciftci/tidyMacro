@@ -13,40 +13,66 @@
 #include <RcppArmadillo.h>
 
 // =========================================================================
-// Internal helper: proxy-IV structural impact vector
-// Matches MATLAB: b1 = [uhat] \ yiIV  (treatment group only)
-//   XrIV = ZrIV = proxy(indsR1) - mean(proxy(indsR1))   [centred proxy]
-//   yiIV = U(indsR1) - mean(U(indsR1))                  [centred residuals]
-//   b1   = (XrIV' XrIV)^{-1} XrIV' yiIV                [OLS, no intercept]
-//   then normalise so b1[nvar-1] = scale
-// Returns an error message (nullptr on success) instead of throwing, so the
-// bootstrap can call it on OpenMP workers.
+// Internal helper: heteroskedasticity-based impact vector
+// Kaenzig (2021), s04_figure4a.m: Rigobon-Sack IV on treatment (OPEC
+// announcement) and control (placebo) months, following Nakamura and
+// Steinsson (2018). With n1 treatment and n0 control months,
+//   XrIV = [ z1 / sqrt(n1);  zc0 / sqrt(n0)]     (centred within each group)
+//   ZrIV = [ z1 / sqrt(n1); -zc0 / sqrt(n0)]
+//   yiIV = [ U1 / sqrt(n1);  U0 / sqrt(n0)]
+//   b1   = 2SLS of yiIV on XrIV with instrument ZrIV
+// Both stacked regressors have mean zero, so the first-stage constant is
+// zero and 2SLS reduces to b1 = ZrIV' yiIV / ZrIV' XrIV, i.e.
+//   b1 = [Cov_1(U, z) - Cov_0(U, zc)] / [Var_1(z) - Var_0(zc)].
+// Without a control group b1 = Cov_1(U, z) / Var_1(z).
+// Then b1 is normalised so b1[nvar-1] = scale. Returns an error message
+// (nullptr on success) instead of throwing, so the bootstrap can call it on
+// OpenMP workers.
 // =========================================================================
-static const char* hetero_iv_b1(const arma::mat& eta,    // T1 x N
-                                const arma::mat& Z,      // T1 x 1
-                                const arma::ivec& indsR1,
+static void hetero_group(const arma::mat& eta, const arma::vec& z,
+                         const arma::uvec& idx,
+                         arma::vec& cov_uz, double& var_z) {
+    arma::vec zg = z.elem(idx);
+    arma::mat Ug = eta.rows(idx);
+    zg -= arma::mean(zg);
+    Ug.each_row() -= arma::mean(Ug, 0);
+    const double n = static_cast<double>(idx.n_elem);
+    cov_uz = (Ug.t() * zg) / n;
+    var_z  = arma::dot(zg, zg) / n;
+}
+
+static const char* hetero_iv_b1(const arma::mat& eta,     // T1 x N
+                                const arma::vec& z,       // T1 treatment proxy
+                                const arma::uvec& idx1,   // treatment rows
+                                const arma::vec& zc,      // T1 control proxy
+                                const arma::uvec& idx0,   // control rows
+                                bool control,
                                 int nvar, double scale, arma::vec& b1) {
-    arma::uvec idx = arma::find(indsR1 == 1);   // OPEC months
-    if (idx.is_empty())
-        return "fHeteroIRF: indsR1 contains no treatment observations.";
+    if (idx1.n_elem < 2)
+        return "fHeteroIRF: fewer than two treatment observations (indsR1).";
+    arma::vec num;
+    double den;
+    hetero_group(eta, z, idx1, num, den);
+    const double var1 = den;
 
-    arma::mat U_opec = eta.rows(idx);           // T_opec x N
-    const arma::vec z_full = Z.col(0);
-    arma::vec z_opec = z_full.elem(idx);        // T_opec x 1
-
-    // Centre (MATLAB: proxy - mean(proxy), U - mean(U))
-    z_opec -= arma::mean(z_opec);
-    U_opec.each_row() -= arma::mean(U_opec, 0);
-
-    // b1 = (z'z)^{-1} z'U  ->  N-vector
-    const double zz = arma::dot(z_opec, z_opec);
-    if (zz < 1e-14)
+    if (control) {
+        if (idx0.n_elem < 2)
+            return "fHeteroIRF: fewer than two control observations (indsR2).";
+        arma::vec num0;
+        double den0;
+        hetero_group(eta, zc, idx0, num0, den0);
+        num -= num0;
+        den -= den0;
+        if (std::abs(den) <= 1e-12 * (var1 + den0))
+            return "fHeteroIRF: the proxy has the same variance in treatment "
+                   "and control months; the shock is not identified.";
+    } else if (den < 1e-14) {
         return "fHeteroIRF: proxy has zero variance in treatment months.";
-    b1 = (U_opec.t() * z_opec) / zz;
+    }
 
-    // Normalise: b1[nvar-1] = scale
+    b1 = num / den;
     const double nf = b1(nvar - 1);
-    if (std::abs(nf) < 1e-14)
+    if (!b1.is_finite() || std::abs(nf) < 1e-14)
         return "fHeteroIRF: normalization element is numerically zero.";
     b1 *= (scale / nf);
     return nullptr;
@@ -62,6 +88,33 @@ static arma::mat hetero_irf(const arma::mat& beta, int c, int p, int hor,
     return IRF;
 }
 
+static arma::uvec hetero_rows(const arma::ivec& ind) {
+    return arma::find(ind != 0);
+}
+
+// Shape checks shared by the R wrappers. Zc and indsR2 are both given
+// (control group) or both empty (treatment only).
+static void hetero_check_inputs(const arma::mat& Z, const arma::ivec& indsR1,
+                                const arma::mat& Zc, const arma::ivec& indsR2,
+                                int T1, const char* fun) {
+    if (static_cast<int>(Z.n_rows) != T1 || Z.n_cols != 1)
+        Rcpp::stop("%s: 'Z' must be a %d x 1 matrix aligned to 'adjustu'.", fun, T1);
+    if (static_cast<int>(indsR1.n_elem) != T1)
+        Rcpp::stop("%s: 'indsR1' must have length %d.", fun, T1);
+    const bool has_zc = Zc.n_elem > 0, has_r2 = indsR2.n_elem > 0;
+    if (has_zc != has_r2)
+        Rcpp::stop("%s: supply both 'Zc' and 'indsR2' (control group) or neither.", fun);
+    if (has_zc) {
+        if (static_cast<int>(Zc.n_rows) != T1 || Zc.n_cols != 1)
+            Rcpp::stop("%s: 'Zc' must be a %d x 1 matrix aligned to 'adjustu'.", fun, T1);
+        if (static_cast<int>(indsR2.n_elem) != T1)
+            Rcpp::stop("%s: 'indsR2' must have length %d.", fun, T1);
+    }
+    if (!Z.is_finite() || (has_zc && !Zc.is_finite()))
+        Rcpp::stop("%s: proxies must be finite; set months without a "
+                   "surprise to 0.", fun);
+}
+
 // =========================================================================
 // fHeteroIRF_cpp: point estimate
 // =========================================================================
@@ -69,23 +122,35 @@ HeteroIRFResult fHeteroIRF_cpp(const arma::mat& beta, int c,
                                 const arma::mat& eta,
                                 const arma::mat& Z,
                                 const arma::ivec& indsR1,
+                                const arma::mat& Zc,
+                                const arma::ivec& indsR2,
                                 int p, int hor, int nvar, double scale) {
+    const bool control = Zc.n_elem > 0;
+    const arma::vec zc = control ? arma::vec(Zc.col(0)) : arma::vec();
+    const arma::uvec idx0 = control ? hetero_rows(indsR2) : arma::uvec();
+
     HeteroIRFResult res;
-    const char* err = hetero_iv_b1(eta, Z, indsR1, nvar, scale, res.b1);
+    const char* err = hetero_iv_b1(eta, Z.col(0), hetero_rows(indsR1), zc, idx0,
+                                   control, nvar, scale, res.b1);
     if (err != nullptr) Rcpp::stop(err);
     res.IRF = hetero_irf(beta, c, p, hor, res.b1);
     return res;
 }
 
 // =========================================================================
-// fBootstrapHetero_cpp: MBB bootstrap
-// Resamples (residuals, Z) jointly in the proxy window — same as
-// fBootstrapIVMBB — but identification uses OPEC months only.
+// fBootstrapHetero_cpp: MBB bootstrap, as in Kaenzig (2021) s04_figure4a.m
+// Blocks run over all residuals. The proxies (zero outside the window) and
+// the treatment / control indicators are resampled with the same blocks;
+// proxies are centred on their non-zero values, indicators are not changed.
+// A resample with fewer than 15 non-zero treatment-proxy values in the
+// window is redrawn. Bands are recentred on the point estimate.
 // =========================================================================
 BootHeteroResult fBootstrapHetero_cpp(const arma::mat& y,
                                       const VARResult& var_result,
                                       const arma::mat& Z,
                                       const arma::ivec& indsR1,
+                                      const arma::mat& Zc,
+                                      const arma::ivec& indsR2,
                                       const arma::ivec& adjustu,
                                       int nboot, int blocksize,
                                       int hor, int nvar, double scale,
@@ -96,65 +161,69 @@ BootHeteroResult fBootstrapHetero_cpp(const arma::mat& y,
     const int c = var_result.c;
     const int N = (int)y.n_cols;
     const int H = hor + 1;
+    const bool control = Zc.n_elem > 0;
 
     const int u_start = adjustu(0) - 1;
     const int u_end   = adjustu(1) - 1;
 
-    // Proxy-window residuals and proxy (Z is already aligned to the window)
-    const arma::mat Epsstar = residuals.rows(u_start, u_end);   // T1 x N
-
-    // Point estimate (centre of the Hall bands)
+    // Point estimate (centre of the bands)
+    const arma::mat Epsstar = residuals.rows(u_start, u_end);
     const arma::mat irf_pt = fHeteroIRF_cpp(var_result.beta, c, Epsstar, Z,
-                                            indsR1, p, hor, nvar, scale).IRF;
+                                            indsR1, Zc, indsR2, p, hor, nvar,
+                                            scale).IRF;
 
-    // Blocks and centering are fixed; block indices are drawn on the main thread
-    const MBBSamplerState mbb = fmbb_precompute_cpp(Epsstar, p, blocksize, &Z);
-    const arma::imat index    = fmbb_draw_cpp(mbb, nboot);
+    // Window series padded with zeros to the full residual sample:
+    // [Z, indsR1] or [Z, indsR1, Zc, indsR2]
+    const int K = control ? 4 : 2;
+    arma::mat Mlong(residuals.n_rows, K, arma::fill::zeros);
+    Mlong.col(0).rows(u_start, u_end) = Z.col(0);
+    Mlong.col(1).rows(u_start, u_end) = arma::conv_to<arma::vec>::from(indsR1 != 0);
+    if (control) {
+        Mlong.col(2).rows(u_start, u_end) = Zc.col(0);
+        Mlong.col(3).rows(u_start, u_end) = arma::conv_to<arma::vec>::from(indsR2 != 0);
+    }
+    // Indicator columns are 0/1: their non-zero mean is 1 in every block
+    // window, so the MBB centering leaves them unchanged.
+    const MBBSamplerState mbb = fmbb_precompute_cpp(residuals, p, blocksize, &Mlong);
+    const arma::imat index    = fIVMBBDraw_cpp(mbb, nboot, u_start, u_end, 1,
+                                               "fBootstrapHetero");
 
     const int n_thr = fResolveThreads_cpp(n_threads);
     if (verbose)
         Rprintf("Using %d thread(s) for heteroskedasticity bootstrap...\n", n_thr);
 
     // Draw b's N x H responses are column b of the flat (N*H) x nboot matrix
-    arma::mat flat(N * H, nboot, arma::fill::zeros);
-    // A draw is kept if it has >= 15 treatment months and identifies
-    std::vector<int> valid(nboot, 0);
+    arma::mat flat(N * H, nboot, arma::fill::none);
+    std::vector<unsigned char> ok(nboot, 0);
 
 #ifdef _OPENMP
 #pragma omp parallel for schedule(static) num_threads(n_thr)
 #endif
     for (int b = 0; b < nboot; ++b) {
         MBBVARResult draw = fmbb_sample_cpp(mbb, index.col(b));
-        const arma::mat& Z_boot = draw.M_boot;
+        const arma::mat Mb = draw.M_boot.rows(u_start, u_end);
 
-        // Treatment months of the bootstrapped proxy (non-zero = OPEC month)
-        arma::ivec indsR1_b = arma::conv_to<arma::ivec>::from(arma::abs(Z_boot.col(0)) > 1e-14);
-        if (arma::accu(indsR1_b) < 15) continue;
-
-        // Regenerate VAR data and re-estimate
-        arma::mat res_boot = fMBBPadResiduals_cpp(residuals, draw.eps_boot, u_start);
-        arma::mat yb = fSimulateVAR_cpp(y, var_result, res_boot, nullptr);
+        arma::mat yb = fSimulateVAR_cpp(y, var_result, draw.eps_boot, nullptr);
         VARResult var_b = fVAR_cpp(yb, p, c);
+        if (!var_b.ok) continue;
 
-        // Identify using proxy IV in bootstrap OPEC months
+        const arma::uvec idx1 = arma::find(Mb.col(1) != 0.0);
+        const arma::uvec idx0 = control ? arma::uvec(arma::find(Mb.col(3) != 0.0))
+                                        : arma::uvec();
+        const arma::vec zc = control ? arma::vec(Mb.col(2)) : arma::vec();
+
         arma::vec b1;
-        if (hetero_iv_b1(var_b.residuals.rows(u_start, u_end), Z_boot, indsR1_b,
-                         nvar, scale, b1) != nullptr) continue;
+        if (hetero_iv_b1(var_b.residuals.rows(u_start, u_end), Mb.col(0), idx1,
+                         zc, idx0, control, nvar, scale, b1) != nullptr) continue;
         flat.col(b) = arma::vectorise(hetero_irf(var_b.beta, c, p, hor, b1));
-        valid[b] = 1;
+        ok[b] = 1;
     }
 
-    arma::uvec keep = arma::find(arma::conv_to<arma::ivec>::from(valid) == 1);
-    if (keep.n_elem < 10)
-        Rcpp::stop("fBootstrapHetero: fewer than 10 valid bootstrap iterations. "
-                   "Check proxy and adjustu settings.");
-    const arma::mat kept = flat.cols(keep);
-
+    const arma::mat kept = fKeepValidDraws_cpp(flat, ok, "fBootstrapHetero");
     arma::mat q = fRowPercentiles_cpp(kept, fBandLevels_cpp(conf, conf2), n_threads);
-    const arma::mat bmed  = arma::reshape(q.col(4), N, H);
-    const arma::mat shift = irf_pt - bmed;
+    const arma::mat shift = irf_pt - arma::reshape(q.col(4), N, H);
 
-    // Hall (1992) recentered percentile bands
+    // Percentiles recentred on the point estimate: q(pct) - median + point
     BootHeteroResult res;
     res.upper     = arma::reshape(q.col(0), N, H) + shift;
     res.lower     = arma::reshape(q.col(1), N, H) + shift;
@@ -168,13 +237,32 @@ BootHeteroResult fBootstrapHetero_cpp(const arma::mat& y,
 // R wrappers
 // =========================================================================
 
-//' Heteroskedasticity-Based VAR Identification (Proxy IV, Treatment Months)
+// Optional control group from R (NULL -> empty)
+static void hetero_control_from_R(const Rcpp::Nullable<arma::mat>& Zc,
+                                  const Rcpp::Nullable<Rcpp::IntegerVector>& indsR2,
+                                  arma::mat& Zc_mat, arma::ivec& r2) {
+    if (Zc.isNotNull()) Zc_mat = Rcpp::as<arma::mat>(Zc.get());
+    if (indsR2.isNotNull()) r2 = Rcpp::as<arma::ivec>(indsR2.get());
+}
+
+// Identification window (1-based adjustu) -> number of rows
+static int hetero_window(const arma::ivec& adjustu, int n_resid, const char* fun) {
+    if (adjustu.n_elem != 2 || adjustu(0) < 1 || adjustu(1) > n_resid ||
+        adjustu(0) > adjustu(1))
+        Rcpp::stop("%s: 'adjustu' must be c(start, end) within 1..%d.", fun, n_resid);
+    return adjustu(1) - adjustu(0) + 1;
+}
+
+//' Heteroskedasticity-Based VAR Identification (Treatment and Control Months)
 //'
-//' Identifies a structural shock using the external instrument restricted to
-//' high-variance (treatment) months, following the proxy-SVAR approach of
-//' Kaenzig (2021). The structural impact vector is estimated via OLS of the
-//' centred residuals on the centred proxy, restricted to OPEC announcement
-//' months (\code{indsR1 == 1}).
+//' Identifies a structural shock from the change in the variance of a
+//' high-frequency proxy between treatment months (e.g. OPEC announcements)
+//' and control months (placebo windows without announcements), following
+//' Rigobon and Sack (2004), Nakamura and Steinsson (2018) and Kaenzig (2021).
+//' The impact vector is
+//' \eqn{[Cov_1(u, z) - Cov_0(u, z_c)] / [Var_1(z) - Var_0(z_c)]}, the 2SLS
+//' estimator of Kaenzig's \code{s04_figure4a.m}. Without a control group
+//' (\code{Zc = NULL}) it is the proxy-IV estimate on the treatment months only.
 //'
 //' @param var_result List returned by \code{fVAR()}.
 //' @param Z          Proxy matrix (T1 x 1), aligned to the identification window
@@ -186,6 +274,11 @@ BootHeteroResult fBootstrapHetero_cpp(const arma::mat& y,
 //' @param hor        IRF horizon.
 //' @param nvar       1-based normalization variable index.
 //' @param scale      Shock size for normalization (default 10).
+//' @param Zc         Optional control proxy (T1 x 1), aligned like \code{Z}:
+//'   the same high-frequency series measured in control windows. Default
+//'   \code{NULL} (treatment months only).
+//' @param indsR2     Optional integer 0/1 vector of length T1; 1 = control
+//'   month. Supplied together with \code{Zc}.
 //'
 //' @return A list with \code{IRF} (N x hor+1) and \code{b1} (N-vector).
 //'
@@ -212,13 +305,24 @@ Rcpp::List fHeteroIRF(const Rcpp::List& var_result,
                       const arma::ivec& indsR1,
                       int hor,
                       int nvar,
-                      double scale = 10.0) {
+                      double scale = 10.0,
+                      Rcpp::Nullable<arma::mat> Zc = R_NilValue,
+                      Rcpp::Nullable<Rcpp::IntegerVector> indsR2 = R_NilValue) {
 
     VARResult vr  = fVARResultFromList_cpp(var_result);
+    fRequireNoExog_cpp(vr.n_exog, "fHeteroIRF");
+    if (nvar < 1 || nvar > static_cast<int>(vr.residuals.n_cols))
+        Rcpp::stop("'nvar' must be between 1 and %d.",
+                   static_cast<int>(vr.residuals.n_cols));
+    const int T1 = hetero_window(adjustu, vr.residuals.n_rows, "fHeteroIRF");
+    arma::mat Zc_mat;
+    arma::ivec r2;
+    hetero_control_from_R(Zc, indsR2, Zc_mat, r2);
+    hetero_check_inputs(Z, indsR1, Zc_mat, r2, T1, "fHeteroIRF");
     arma::mat eta = vr.residuals.rows(adjustu(0) - 1, adjustu(1) - 1);
 
-    HeteroIRFResult res = fHeteroIRF_cpp(vr.beta, vr.c, eta, Z, indsR1, vr.p,
-                                         hor, nvar, scale);
+    HeteroIRFResult res = fHeteroIRF_cpp(vr.beta, vr.c, eta, Z, indsR1, Zc_mat,
+                                         r2, vr.p, hor, nvar, scale);
 
     return Rcpp::List::create(
         Rcpp::Named("IRF") = res.IRF,
@@ -228,9 +332,12 @@ Rcpp::List fHeteroIRF(const Rcpp::List& var_result,
 
 //' MBB Bootstrap for Heteroskedasticity-Based VAR Identification
 //'
-//' Moving-block bootstrap confidence bands for structural IRFs identified via
-//' proxy IV restricted to OPEC announcement months (Kaenzig 2021, treatment
-//' group only). Residuals and proxy are resampled jointly.
+//' Moving-block bootstrap confidence bands for structural IRFs identified as
+//' in \code{\link{fHeteroIRF}}, following Kaenzig (2021,
+//' \code{s04_figure4a.m}). Blocks run over all residuals; the proxies (zero
+//' outside the window) and the treatment and control indicators are resampled
+//' with the same blocks. A resample with fewer than 15 non-zero treatment
+//' proxy values in the window is redrawn.
 //'
 //' @param y          T x N data matrix.
 //' @param var_result List returned by \code{fVAR()}.
@@ -247,6 +354,10 @@ Rcpp::List fHeteroIRF(const Rcpp::List& var_result,
 //' @param n_threads  OpenMP threads (0 = all cores minus one).
 //' @param verbose    Logical. If \code{TRUE}, report the number of threads
 //'   used. Default \code{FALSE}, so the function is silent.
+//' @param Zc         Optional control proxy (T1 x 1), aligned to
+//'   \code{adjustu}. Default \code{NULL} (treatment months only).
+//' @param indsR2     Optional integer 0/1 vector of length T1 (1 = control
+//'   month), supplied together with \code{Zc}.
 //'
 //' @return A list with \code{upper}, \code{lower}, \code{upper2},
 //'   \code{lower2}, \code{point} (each N x hor+1) and \code{conf}, the band
@@ -284,7 +395,9 @@ Rcpp::List fBootstrapHetero(const arma::mat& y,
                              double conf     = 90.0,
                              double conf2    = 68.0,
                              int n_threads  = 0,
-                             bool verbose   = false) {
+                             bool verbose   = false,
+                             Rcpp::Nullable<arma::mat> Zc = R_NilValue,
+                             Rcpp::Nullable<Rcpp::IntegerVector> indsR2 = R_NilValue) {
 
     VARResult vr = fVARResultFromList_cpp(var_result);
     fRequireNoExog_cpp(vr.n_exog, "fBootstrapHetero");
@@ -292,9 +405,14 @@ Rcpp::List fBootstrapHetero(const arma::mat& y,
     if (nvar < 1 || nvar > static_cast<int>(y.n_cols))
         Rcpp::stop("'nvar' must be between 1 and %d.",
                    static_cast<int>(y.n_cols));
+    const int T1 = hetero_window(adjustu, vr.residuals.n_rows, "fBootstrapHetero");
+    arma::mat Zc_mat;
+    arma::ivec r2;
+    hetero_control_from_R(Zc, indsR2, Zc_mat, r2);
+    hetero_check_inputs(Z, indsR1, Zc_mat, r2, T1, "fBootstrapHetero");
 
-    BootHeteroResult res = fBootstrapHetero_cpp(y, vr, Z, indsR1, adjustu,
-                                                 nboot, blocksize, hor,
+    BootHeteroResult res = fBootstrapHetero_cpp(y, vr, Z, indsR1, Zc_mat, r2,
+                                                 adjustu, nboot, blocksize, hor,
                                                  nvar, scale, conf, conf2,
                                                  n_threads, verbose);
 

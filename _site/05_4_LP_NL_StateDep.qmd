@@ -76,6 +76,10 @@ The equations above differ from the printed article in four places. Each follows
 
 ## Setup
 
+::: {.panel-tabset group="language"}
+
+## R
+
 ```{r}
 #| label: setup
 library(tidyverse)
@@ -84,6 +88,19 @@ library(zoo)
 
 set_theme(fThemeTidyMacro())
 ```
+
+## Python
+
+```python
+import numpy as np
+import pandas as pd
+import plotnine as p9
+import tidyMacro as tm
+
+tm.fSetTidyMacroTheme()
+```
+
+:::
 
 ------------------------------------------------------------------------
 
@@ -101,6 +118,10 @@ $$\Delta FFR_t=F(z_t)\,\boldsymbol{\beta}^{b\prime}\mathbf{X}_t+\left(1-F(z_t)\r
 
 Equation (3) carries the $\Delta$ that the printed article omits.
 
+::: {.panel-tabset group="language"}
+
+## R
+
 ```{r}
 #| label: data-raw
 data("TenreyroThwaites2016")
@@ -110,6 +131,16 @@ TenreyroThwaites2016 |>
   head()
 ```
 
+## Python
+
+```python
+TenreyroThwaites2016 = tm.load_data("TenreyroThwaites2016")
+
+TenreyroThwaites2016.dropna(subset=["RRShock"]).head()
+```
+
+:::
+
 The cleaning step builds every variable the projections use:
 
 - `GDP`: log real GDP × 100, so responses are in percent.
@@ -118,6 +149,10 @@ The cleaning step builds every variable the projections use:
 - `Growth7`: the state indicator $z_t$, a trailing seven-quarter mean of quarterly GDP growth. It is lagging rather than centred, so future values of the outcomes do not enter the state.
 - `trend`: the linear trend $t$.
 - `Expansion`: the transition weight $F(z_t)$. Within the shock sample, $z_t$ is centred at its 20th percentile ($c$), divided by its standard deviation ($\sigma_z$), and passed through the logistic function with $\theta=3$. `quantile(type = 5)` is the percentile rule of MATLAB's `prctile`.
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: data-clean
@@ -138,7 +173,32 @@ tt <- TenreyroThwaites2016 |>
   select(Date, GDP, Inflation, Prices, FFR, RRShock, Growth7, Expansion, trend)
 ```
 
+## Python
+
+```python
+tt = TenreyroThwaites2016.copy()
+tt["GDP"]       = 100 * tt["logGDP"]
+tt["Inflation"] = 100 * tt["Inflation"]
+tt["Prices"]    = tt["Inflation"].fillna(0).cumsum() / 4
+tt["Growth7"]   = tt["GDP"].diff().rolling(7).mean()          # right-aligned 7-quarter mean
+tt["trend"]     = np.arange(1, len(tt) + 1)
+
+z = tt["Growth7"].where(tt["RRShock"].notna())
+z = (z - np.nanquantile(z, 0.20, method="hazen")) / z.std()   # hazen = R's type 5
+tt["Expansion"] = 1 / (1 + np.exp(-3 * z))                     # plogis(3 z)
+
+tt = tt[(tt["Date"] >= "1968-10-01") & (tt["Date"] <= "2007-10-01")]
+tt = tt[["Date", "GDP", "Inflation", "Prices", "FFR", "RRShock", "Growth7",
+         "Expansion", "trend"]].reset_index(drop=True)
+```
+
+:::
+
 The sample starts one quarter before the first shock, for the lags, and ends 20 quarters after the last one, 2002Q4, for the outcomes at the longest horizon.
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: fig-shock-state
@@ -156,6 +216,26 @@ tt |>
   theme(legend.position = "bottom")
 ```
 
+## Python
+
+```python
+shock_state = tt.dropna(subset=["RRShock"]).melt(
+    id_vars="Date", value_vars=["RRShock", "Expansion"], var_name="series")
+shock_state["series"] = shock_state["series"].map(
+    {"RRShock": "Romer-Romer shock", "Expansion": "Expansion weight"})
+
+(p9.ggplot(shock_state, p9.aes(x="Date", y="value", colour="series", size="series"))
+ + p9.geom_hline(yintercept=0, size=0.4, colour="#707372")
+ + p9.geom_line()
+ + p9.scale_size_manual(values={"Romer-Romer shock": 0.6, "Expansion weight": 0.9}, guide=None)
+ + p9.scale_colour_manual(values={"Romer-Romer shock": "#407EC9",
+                                  "Expansion weight": "#910048"})
+ + p9.labs(x="", y="", colour="")
+ + p9.theme(legend_position="bottom"))
+```
+
+:::
+
 ------------------------------------------------------------------------
 
 ## 1 · State-dependent responses
@@ -163,6 +243,10 @@ tt |>
 Each outcome gets its own regression, as in the archive. The GDP and price equations control for one lag of their own variable and of the federal funds rate, and the federal funds rate equation for one lag of itself. The trend is written into every formula and declared `common`. The price level is projected with `cumulative = TRUE`, so its LHS is $p_{t+h}-p_{t-1}$. `nw_lags = 0` and `nw_offset = 0` set the Newey-West lag at horizon $h$ to $h$, the rule of @jorda2005 and of the local-projection routine in Cesa-Bianchi's VAR Toolbox: a horizon-$h$ projection has MA($h$) residuals. The last section compares the resulting bands with the paper's.
 
 Only the GDP call is written out in full. `update()` re-runs a fit with the arguments given changed and all others kept, so the price and federal funds rate fits only state their own formula and, for prices, `cumulative = TRUE`.
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: lp-state
@@ -193,9 +277,43 @@ ffr_state <- update(gdp_state, FFR ~ RRShock + l(FFR, 1) + trend)
 gdp_state
 ```
 
+## Python
+
+```python
+# The settings shared by the three equations (R refits them with update())
+state_args = dict(
+    data     = tt,
+    horizons = 20,
+    shock    = "RRShock",
+    type     = "state",
+    state    = "Expansion",
+    common   = "trend",
+    regimes  = ["Expansion", "Recession"],
+    balanced = True,
+    nw_lags  = 0,
+    nw_offset = 0,
+)
+
+gdp_state = tm.fNLLP("GDP ~ RRShock + l(GDP, 1) + l(FFR, 1) + trend", **state_args)
+
+prices_state = tm.fNLLP("Prices ~ RRShock + l(Inflation, 1) + l(FFR, 1) + trend",
+                        **state_args, cumulative=True)
+
+ffr_state = tm.fNLLP("FFR ~ RRShock + l(FFR, 1) + trend", **state_args)
+
+# Show
+gdp_state
+```
+
+:::
+
 The printout lists the design columns: each regime has its own intercept, shock, and control coefficients, and the trend enters once.
 
 `fPlotNLLP()` accepts several fits and draws one panel per outcome.
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: fig-state
@@ -204,7 +322,19 @@ The printout lists the design columns: each regime has its own intercept, shock,
 fPlotNLLP(gdp_state, prices_state, ffr_state)
 ```
 
+## Python
+
+```python
+tm.fPlotNLLP(gdp_state, prices_state, ffr_state)
+```
+
+:::
+
 The difference $\beta_h^b-\beta_h^r$ uses the joint HAC covariance of the two regime coefficients.
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: fig-state-diff
@@ -213,7 +343,19 @@ The difference $\beta_h^b-\beta_h^r$ uses the joint HAC covariance of the two re
 fPlotNLLP(gdp_state, prices_state, ffr_state, what = "difference")
 ```
 
+## Python
+
+```python
+tm.fPlotNLLP(gdp_state, prices_state, ffr_state, what="difference")
+```
+
+:::
+
 `tidy.fNLLP()` returns the same numbers in long form. The table below shows them at the horizons used in the paper's tables; `t_stat` in the `difference` rows tests $\beta_h^b=\beta_h^r$.
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: tab-state
@@ -228,6 +370,19 @@ bind_rows(
   mutate(across(c(estimate, t_stat), \(v) round(v, 3)))
 ```
 
+## Python
+
+```python
+tab = pd.concat([tm.tidy_fNLLP(gdp_state),
+                 tm.tidy_fNLLP(prices_state),
+                 tm.tidy_fNLLP(ffr_state)], ignore_index=True)
+tab = tab[tab["horizon"].isin([4, 8, 12, 16])]
+tab = tab.assign(t_stat=tab["estimate"] / tab["se"])
+tab[["lhs", "horizon", "component", "estimate", "t_stat"]].round(3).reset_index(drop=True)
+```
+
+:::
+
 The responses here are per unit of the shock. The paper instead rescales each regime's responses so that the federal funds rate rises by one percentage point on impact. That ratio is a nonlinear function of coefficients from two different equations, which needs their joint covariance; `fNLLP()` estimates each outcome separately and does not provide it.
 
 ------------------------------------------------------------------------
@@ -235,6 +390,10 @@ The responses here are per unit of the shock. The paper instead rescales each re
 ## 2 · Positive versus negative shocks
 
 `type = "sign"` replaces the shock by $\max[0,\varepsilon_t]$ and $\min[0,\varepsilon_t]$. The controls are unchanged, and the trend is again written explicitly. `state`, `common`, and `regimes` belong to the state design, so the GDP fit is written out again rather than updated from `gdp_state`.
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: lp-sign
@@ -259,12 +418,44 @@ prices_sign <- update(
 ffr_sign <- update(gdp_sign, FFR ~ RRShock + l(FFR, 1) + trend)
 ```
 
+## Python
+
+```python
+sign_args = dict(data=tt, horizons=20, shock="RRShock", type="sign",
+                 balanced=True, nw_lags=0, nw_offset=0)
+
+gdp_sign = tm.fNLLP("GDP ~ RRShock + l(GDP, 1) + l(FFR, 1) + trend", **sign_args)
+
+prices_sign = tm.fNLLP("Prices ~ RRShock + l(Inflation, 1) + l(FFR, 1) + trend",
+                       **sign_args, cumulative=True)
+
+ffr_sign = tm.fNLLP("FFR ~ RRShock + l(FFR, 1) + trend", **sign_args)
+```
+
+:::
+
+::: {.panel-tabset group="language"}
+
+## R
+
 ```{r}
 #| label: fig-sign
 #| fig-cap: "Coefficients on positive and negative shocks, per unit of the shock (90% bands)"
 #| fig-height: 4
 fPlotNLLP(gdp_sign, prices_sign, ffr_sign, colors = c("#910048", "#00843D"))
 ```
+
+## Python
+
+```python
+tm.fPlotNLLP(gdp_sign, prices_sign, ffr_sign, colors=["#910048", "#00843D"])
+```
+
+:::
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: fig-sign-diff
@@ -273,11 +464,23 @@ fPlotNLLP(gdp_sign, prices_sign, ffr_sign, colors = c("#910048", "#00843D"))
 fPlotNLLP(gdp_sign, prices_sign, ffr_sign, what = "difference")
 ```
 
+## Python
+
+```python
+tm.fPlotNLLP(gdp_sign, prices_sign, ffr_sign, what="difference")
+```
+
+:::
+
 ------------------------------------------------------------------------
 
 ## 3 · Large versus small shocks
 
 `type = "cubic"` adds $\varepsilon_t^3$ next to $\varepsilon_t$. Following the paper, the cubic coefficient $\beta_h^l$ is the object of interest: if it is significantly positive (negative), large shocks of either sign are proportionally more (less) powerful. The regressors are those of the sign design, so each fit is the corresponding sign fit with `type` changed.
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: lp-cubic
@@ -287,6 +490,23 @@ prices_cubic <- update(prices_sign, type = "cubic")
 ffr_cubic    <- update(ffr_sign,    type = "cubic")
 ```
 
+## Python
+
+```python
+cubic_args = {**sign_args, "type": "cubic"}
+
+gdp_cubic    = tm.fNLLP("GDP ~ RRShock + l(GDP, 1) + l(FFR, 1) + trend", **cubic_args)
+prices_cubic = tm.fNLLP("Prices ~ RRShock + l(Inflation, 1) + l(FFR, 1) + trend",
+                        **cubic_args, cumulative=True)
+ffr_cubic    = tm.fNLLP("FFR ~ RRShock + l(FFR, 1) + trend", **cubic_args)
+```
+
+:::
+
+::: {.panel-tabset group="language"}
+
+## R
+
 ```{r}
 #| label: fig-cubic
 #| fig-cap: "Linear and cubic shock coefficients (90% bands)"
@@ -294,7 +514,19 @@ ffr_cubic    <- update(ffr_sign,    type = "cubic")
 fPlotNLLP(gdp_cubic, prices_cubic, ffr_cubic)
 ```
 
+## Python
+
+```python
+tm.fPlotNLLP(gdp_cubic, prices_cubic, ffr_cubic)
+```
+
+:::
+
 `predict()` turns the two coefficients into the response to a shock of a given size. Dividing by the size gives the response per unit of the shock, which is constant across sizes in a linear model. The comparison below uses a small shock (0.25) and a large one (2, about three standard deviations of `RRShock`).
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: fig-cubic-size
@@ -324,6 +556,33 @@ bind_rows(
   labs(x = "Horizon", y = NULL, colour = NULL, fill = NULL) +
   theme(legend.position = "bottom")
 ```
+
+## Python
+
+```python
+sizes = [0.25, 2]
+
+pred = pd.concat([gdp_cubic.predict(size=sizes),
+                  prices_cubic.predict(size=sizes),
+                  ffr_cubic.predict(size=sizes)], ignore_index=True)
+for col in ("estimate", "lower", "upper"):
+    pred[col] = pred[col] / pred["size"]
+pred["size"] = pd.Categorical(pred["size"].map({0.25: "small (0.25)", 2: "large (2)"}),
+                              ["small (0.25)", "large (2)"])
+pred["lhs"] = pd.Categorical(pred["lhs"], ["GDP", "Prices", "FFR"])
+
+(p9.ggplot(pred, p9.aes(x="horizon", y="estimate", colour="size", fill="size"))
+ + p9.geom_ribbon(p9.aes(ymin="lower", ymax="upper"), alpha=0.15, colour="none")
+ + p9.geom_line(size=0.8)
+ + p9.geom_hline(yintercept=0, linetype="dashed", colour="#707372")
+ + p9.facet_wrap("lhs", scales="free_y", nrow=1)
+ + p9.scale_colour_manual(values=["#407EC9", "#910048"])
+ + p9.scale_fill_manual(values=["#407EC9", "#910048"])
+ + p9.labs(x="Horizon", y="", colour="", fill="")
+ + p9.theme(legend_position="bottom"))
+```
+
+:::
 
 ------------------------------------------------------------------------
 

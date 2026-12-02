@@ -40,9 +40,15 @@
 #' @param cumulate,conf Passed to \code{\link{fIRF}} when a result still has
 #'   to be converted. They change how the table is built, so they are refused
 #'   for a result that \code{fIRF()} already built.
+#' @param normalize Unit effect normalisation passed to \code{\link{fIRF}},
+#'   \code{list(variable, shock, size)}: responses are scaled so that the
+#'   impact response of \code{variable} equals \code{size}, draw by draw.
+#'   When \code{normalize} has no \code{shock}, the single \code{shock}
+#'   argument is used. Refused for a result that \code{fIRF()} already built.
 #' @param shock Shocks to plot, by position or name (within each result).
 #'   \code{NULL} plots every shock. With one shock per result the panels are
-#'   indexed by variable; with several, by shock and variable.
+#'   indexed by variable; with several, by shock and variable. With
+#'   \code{normalize}, only the normalised shock is returned.
 #' @param variables Variables to plot (names). \code{NULL} plots all.
 #' @param scale Scalar or vector named by variable, multiplying the point
 #'   estimate and bands.
@@ -91,6 +97,7 @@ fPlotIRF <- function(...,
                   shocknames      = NULL,
                   cumulate        = NULL,
                   conf            = NULL,
+                  normalize       = NULL,
                   shock           = NULL,
                   variables       = NULL,
                   scale           = 1,
@@ -114,6 +121,14 @@ fPlotIRF <- function(...,
     conv <- list(varnames = varnames, shocknames = shocknames,
                  cumulate = cumulate, conf = conf)
     conv <- conv[!vapply(conv, is.null, logical(1))]
+    if (!is.null(normalize)) {
+        # fIRF() returns only the normalised shock: `shock` names it here
+        # instead of selecting among several.
+        if (is.list(normalize) && is.null(normalize$shock) && length(shock) == 1L)
+            normalize$shock <- shock
+        conv$normalize <- normalize
+        shock <- NULL
+    }
     # varnames and shocknames are labels, so they can also rename a result
     # that fIRF() already built; the others change how it is built.
     rebuild_only <- setdiff(names(conv), c("varnames", "shocknames"))

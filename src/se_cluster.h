@@ -5,7 +5,7 @@
 // are unnormalised; finite-sample factors (CR1, reghdfe) stay with the
 // caller. Never calls the R API (OpenMP-safe).
 
-#include <RcppArmadillo.h>
+#include "tm_platform.h"
 #include <vector>
 
 // Score sums within clusters (G x k): row g = sum of the rows r of `scores`

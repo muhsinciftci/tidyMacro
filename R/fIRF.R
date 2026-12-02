@@ -40,6 +40,45 @@
 #'   \item \code{fSignRestr} fits (point = posterior median).
 #' }
 #'
+#' \strong{Unit effect normalisation.} Identified shocks are reported as one
+#' standard deviation by default. With \code{normalize}, every response to the
+#' shock is divided by the impact response of the normalisation variable and
+#' multiplied by \code{size}. Because the impulse response is linear in the
+#' impact vector, this is the unit effect normalisation of Stock and Watson
+#' (2018). The scaling is applied to every bootstrap or posterior draw with
+#' that draw's own impact response, and the bands are recomputed from the
+#' normalised draws, so the band of the normalisation variable collapses to
+#' \code{size} on impact. Rescaling the bands with the point estimate's impact
+#' response instead would ignore its sampling uncertainty.
+#' \itemize{
+#'   \item Cholesky, Blanchard-Quah, LR-max and Uhlig: pass the bootstrap
+#'     result as \code{bands}; its draws (\code{bootchol}, \code{bootbq},
+#'     \code{bootmax}, \code{bootuhlig}) are normalised. The point estimate
+#'     is scaled by its own impact response.
+#'   \item \code{fSignRestr}: needs \code{store_draws = TRUE}. The point is
+#'     the (weighted) median of the normalised draws, not a rescaled
+#'     \code{IRmed}, because the median of ratios differs from the ratio of
+#'     medians. Draws whose impact response changes sign trigger a warning:
+#'     an impact sign restriction on the normalisation variable avoids them.
+#'   \item \code{fBootstrapIVMBB}, \code{fBootstrapHetero} and \code{fMSW}
+#'     already normalise every draw on their own variable (\code{policyvar},
+#'     \code{nvar}); \code{normalize} rescales them to \code{size} and is an
+#'     error for any other variable.
+#'   \item \code{fLP}, \code{fLPIV}, \code{fLPPanel}: responses are per unit
+#'     of the shock (\code{shock_size = "unit"}) and are multiplied by
+#'     \code{size}. For a shock series that is not the policy rate itself
+#'     (e.g. a high-frequency surprise), use \code{fLPIV} with the rate as
+#'     the endogenous treatment to obtain a response to a \code{size} change
+#'     in the rate.
+#' }
+#' FEVDs and historical decompositions are not affected: normalisation only
+#' changes the reported responses.
+#'
+#' @references
+#' Stock, J. H., & Watson, M. W. (2018). Identification and estimation of
+#' dynamic causal effects in macroeconomics using external instruments.
+#' \emph{Economic Journal}, 128(610), 917--948.
+#'
 #' @param x Point estimate, result list or fitted object (see Details).
 #' @param bands Bootstrap result with \code{upper}, \code{lower} and
 #'   optionally \code{upper2}, \code{lower2}, in the same dimensions as
@@ -55,6 +94,14 @@
 #' @param conf Band levels in percent, outer band first. By default taken
 #'   from the result (\code{conf} element) or \code{c(90, 68)}. For
 #'   \code{fSignRestr}, selects which stored levels to use.
+#' @param normalize Optional unit effect normalisation,
+#'   \code{list(variable, shock, size)}: the responses to \code{shock} are
+#'   rescaled so that the impact (horizon 0) response of \code{variable}
+#'   equals \code{size}, e.g. \code{size = 0.25} for a 25 basis point rise
+#'   in a rate measured in percent. \code{variable} and \code{shock} are
+#'   names or indices; \code{shock} may be omitted when there is one shock.
+#'   Only the normalised shock is returned. Default \code{NULL} (responses as
+#'   estimated). See Details.
 #' @param variables For LP fits, the response variables to keep.
 #' @param model Label for the \code{model} column; \code{fPlotIRF()} fills it
 #'   from argument names when missing.
@@ -77,6 +124,11 @@
 #' irf <- fIRF(point, bands = boot, varnames = colnames(y))
 #' head(irf)
 #' fPlotIRF(irf, shock = 1)
+#'
+#' # Responses to a shock that raises y2 by 0.25 on impact
+#' irf_u <- fIRF(point, bands = boot, varnames = colnames(y),
+#'               normalize = list(variable = "y2", shock = 2, size = 0.25))
+#' subset(irf_u, variable == "y2" & horizon == 0)
 #' @export
 fIRF <- function(x, ...) UseMethod("fIRF")
 
@@ -84,13 +136,23 @@ fIRF <- function(x, ...) UseMethod("fIRF")
 #' @export
 fIRF.default <- function(x, bands = NULL, varnames = NULL, shocknames = NULL,
                          cumulate = NULL, scale = 1, conf = NULL,
-                         model = NA_character_, ...) {
+                         model = NA_character_, normalize = NULL, ...) {
     if (!is.numeric(x))
         stop(sprintf("fIRF: no method for an object of class '%s'.",
                      class(x)[1]), call. = FALSE)
     point <- .fIRF_cube(x, "x")
     N <- dim(point)[1]
     if (is.null(varnames)) varnames <- rownames(x)
+
+    if (!is.null(normalize)) {
+        nz <- .fIRF_norm_default(point, bands, normalize, varnames,
+                                 shocknames, conf)
+        point <- nz$point
+        bands <- nz$bands
+        shocknames <- nz$shockname
+    } else {
+        bands <- .fIRF_boot_bands(bands, conf)
+    }
 
     if (length(cumulate)) {
         idx <- .fIRF_index(cumulate, .fIRF_names(varnames, N, "varnames", "y"),
@@ -99,15 +161,15 @@ fIRF.default <- function(x, bands = NULL, varnames = NULL, shocknames = NULL,
             point[i, s, ] <- cumsum(point[i, s, ])
     }
 
-    d <- .fIRF_build(point, .fIRF_boot_bands(bands, conf), varnames,
-                     shocknames, model = model)
+    d <- .fIRF_build(point, bands, varnames, shocknames, model = model)
     .fIRF_scale(d, scale)
 }
 
 #' @rdname fIRF
 #' @export
 fIRF.list <- function(x, varnames = NULL, shocknames = NULL, scale = 1,
-                      conf = NULL, model = NA_character_, ...) {
+                      conf = NULL, model = NA_character_, normalize = NULL,
+                      ...) {
     nm <- names(x)
     if (all(c("IRF", "MSWlbound", "MSWubound", "Dmlbound", "Dmubound") %in% nm)) {
         # MSW: weak-IV robust (Anderson-Rubin) set outside the delta method
@@ -128,15 +190,21 @@ fIRF.list <- function(x, varnames = NULL, shocknames = NULL, scale = 1,
         stop("fIRF: unrecognised result list. Expected the output of ",
              "fBootstrapIVMBB(), fBootstrapHetero() or fMSW().", call. = FALSE)
     }
-    d <- .fIRF_build(.fIRF_cube(point, "point"), bands, varnames, shocknames,
-                     model = model)
+    point <- .fIRF_cube(point, "point")
+    if (!is.null(normalize)) {
+        nz <- .fIRF_norm_fixed(point, bands, normalize, varnames, shocknames)
+        point <- nz$point
+        bands <- nz$bands
+        shocknames <- nz$shockname
+    }
+    d <- .fIRF_build(point, bands, varnames, shocknames, model = model)
     .fIRF_scale(d, scale)
 }
 
 #' @rdname fIRF
 #' @export
 fIRF.fLP <- function(x, variables = NULL, scale = 1, model = NA_character_,
-                     ...) {
+                     normalize = NULL, ...) {
     irf  <- x$irfs                                   # H x K
     cols <- colnames(irf)
     if (is.null(cols)) cols <- x$lhs_vars
@@ -170,6 +238,7 @@ fIRF.fLP <- function(x, variables = NULL, scale = 1, model = NA_character_,
 
     d <- .fIRF_build(to_cube(irf), bands, varnames, shocknames,
                      horizons = horizons, model = model)
+    if (!is.null(normalize)) d <- .fIRF_norm_lp(d, x, normalize)
     if (!is.null(variables)) {
         miss <- setdiff(variables, unique(d$variable))
         if (length(miss))
@@ -183,9 +252,17 @@ fIRF.fLP <- function(x, variables = NULL, scale = 1, model = NA_character_,
 #' @rdname fIRF
 #' @export
 fIRF.fSignRestr <- function(x, conf = NULL, varnames = NULL, shocknames = NULL,
-                            scale = 1, model = NA_character_, ...) {
+                            scale = 1, model = NA_character_,
+                            normalize = NULL, ...) {
     levels <- sort(as.numeric(if (is.null(conf)) x$conf else conf),
                    decreasing = TRUE)
+    if (is.null(varnames)) varnames <- x$varnames
+    if (!is.null(normalize)) {
+        nz <- .fIRF_norm_sign(x, normalize, levels, varnames, shocknames)
+        d <- .fIRF_build(nz$point, nz$bands, varnames, nz$shockname,
+                         model = model)
+        return(.fIRF_scale(d, scale))
+    }
     # A level the model was not asked for fails loudly instead of being
     # drawn silently at the wrong coverage.
     bands <- lapply(levels, function(level) {
@@ -198,7 +275,6 @@ fIRF.fSignRestr <- function(x, conf = NULL, varnames = NULL, shocknames = NULL,
         list(lower = b$IRinf, upper = b$IRsup)
     })
     names(bands) <- .fIRF_label(levels)
-    if (is.null(varnames)) varnames <- x$varnames
 
     d <- .fIRF_build(.fIRF_cube(x$IRmed, "IRmed"), bands, varnames,
                      shocknames, model = model)
@@ -207,7 +283,11 @@ fIRF.fSignRestr <- function(x, conf = NULL, varnames = NULL, shocknames = NULL,
 
 #' @rdname fIRF
 #' @export
-fIRF.fIRF <- function(x, scale = 1, model = NULL, ...) {
+fIRF.fIRF <- function(x, scale = 1, model = NULL, normalize = NULL, ...) {
+    if (!is.null(normalize))
+        stop("fIRF: `normalize` needs the draws behind the bands. Pass it ",
+             "when converting the original result, not an fIRF table.",
+             call. = FALSE)
     if (!is.null(model)) x$model <- model
     .fIRF_scale(x, scale)
 }

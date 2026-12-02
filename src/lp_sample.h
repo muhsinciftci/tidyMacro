@@ -1,7 +1,7 @@
 #ifndef LP_SAMPLE_H
 #define LP_SAMPLE_H
 
-#include <RcppArmadillo.h>
+#include "tm_platform.h"
 #include <algorithm>
 #include <cmath>
 #include <vector>
@@ -37,7 +37,7 @@ struct LPSamples {
 };
 
 // T = number of regressor rows. `fn` prefixes the error messages. Called
-// before any parallel region, so Rcpp::stop is safe here.
+// before any parallel region, so tm_stop (Rcpp::stop in R) is safe here.
 inline LPSamples lp_horizon_samples_cpp(const arma::mat& Y,
                                         const arma::mat& Y_pre,
                                         int T, int H, bool cumulative,
@@ -67,7 +67,7 @@ inline LPSamples lp_horizon_samples_cpp(const arma::mat& Y,
     }
     for (int r = elo + 1; r < ehi; ++r) {
       if (!observed(r))
-        Rcpp::stop("%s: outcome column %d is missing at row %d, inside the "
+        tm_stop("%s: outcome column %d is missing at row %d, inside the "
                    "rows where it is observed. Each horizon sample must be "
                    "a block of consecutive dates; fill the gap or subset "
                    "the data to a contiguous span.", fn, j + 1, r + 1);

@@ -1,0 +1,224 @@
+[
+  {
+    "path": "inputs/y",
+    "type": "float64",
+    "dim": [
+      100,
+      1
+    ],
+    "file": "inputs__y.bin"
+  },
+  {
+    "path": "inputs/X",
+    "type": "float64",
+    "dim": [
+      100,
+      3
+    ],
+    "file": "inputs__X.bin"
+  },
+  {
+    "path": "output/white/beta",
+    "type": "float64",
+    "dim": [
+      4,
+      1
+    ],
+    "file": "output__white__beta.bin"
+  },
+  {
+    "path": "output/white/fitted",
+    "type": "float64",
+    "dim": [
+      100,
+      1
+    ],
+    "file": "output__white__fitted.bin"
+  },
+  {
+    "path": "output/white/err",
+    "type": "float64",
+    "dim": [
+      100,
+      1
+    ],
+    "file": "output__white__err.bin"
+  },
+  {
+    "path": "output/white/r2",
+    "type": "float64",
+    "dim": [
+      1
+    ],
+    "file": "output__white__r2.bin"
+  },
+  {
+    "path": "output/white/r2adj",
+    "type": "float64",
+    "dim": [
+      1
+    ],
+    "file": "output__white__r2adj.bin"
+  },
+  {
+    "path": "output/white/F",
+    "type": "float64",
+    "dim": [
+      1
+    ],
+    "file": "output__white__F.bin"
+  },
+  {
+    "path": "output/white/Frobust",
+    "type": "float64",
+    "dim": [
+      1
+    ],
+    "file": "output__white__Frobust.bin"
+  },
+  {
+    "path": "output/white/fitted_partial",
+    "type": "float64",
+    "dim": [
+      100,
+      1
+    ],
+    "file": "output__white__fitted_partial.bin"
+  },
+  {
+    "path": "output/hac/beta",
+    "type": "float64",
+    "dim": [
+      4,
+      1
+    ],
+    "file": "output__hac__beta.bin"
+  },
+  {
+    "path": "output/hac/fitted",
+    "type": "float64",
+    "dim": [
+      100,
+      1
+    ],
+    "file": "output__hac__fitted.bin"
+  },
+  {
+    "path": "output/hac/err",
+    "type": "float64",
+    "dim": [
+      100,
+      1
+    ],
+    "file": "output__hac__err.bin"
+  },
+  {
+    "path": "output/hac/r2",
+    "type": "float64",
+    "dim": [
+      1
+    ],
+    "file": "output__hac__r2.bin"
+  },
+  {
+    "path": "output/hac/r2adj",
+    "type": "float64",
+    "dim": [
+      1
+    ],
+    "file": "output__hac__r2adj.bin"
+  },
+  {
+    "path": "output/hac/F",
+    "type": "float64",
+    "dim": [
+      1
+    ],
+    "file": "output__hac__F.bin"
+  },
+  {
+    "path": "output/hac/Frobust",
+    "type": "float64",
+    "dim": [
+      1
+    ],
+    "file": "output__hac__Frobust.bin"
+  },
+  {
+    "path": "output/hac/fitted_partial",
+    "type": "float64",
+    "dim": [
+      100,
+      1
+    ],
+    "file": "output__hac__fitted_partial.bin"
+  },
+  {
+    "path": "output/noc/beta",
+    "type": "float64",
+    "dim": [
+      3,
+      1
+    ],
+    "file": "output__noc__beta.bin"
+  },
+  {
+    "path": "output/noc/fitted",
+    "type": "float64",
+    "dim": [
+      100,
+      1
+    ],
+    "file": "output__noc__fitted.bin"
+  },
+  {
+    "path": "output/noc/err",
+    "type": "float64",
+    "dim": [
+      100,
+      1
+    ],
+    "file": "output__noc__err.bin"
+  },
+  {
+    "path": "output/noc/r2",
+    "type": "float64",
+    "dim": [
+      1
+    ],
+    "file": "output__noc__r2.bin"
+  },
+  {
+    "path": "output/noc/r2adj",
+    "type": "float64",
+    "dim": [
+      1
+    ],
+    "file": "output__noc__r2adj.bin"
+  },
+  {
+    "path": "output/noc/F",
+    "type": "float64",
+    "dim": [
+      1
+    ],
+    "file": "output__noc__F.bin"
+  },
+  {
+    "path": "output/noc/Frobust",
+    "type": "float64",
+    "dim": [
+      1
+    ],
+    "file": "output__noc__Frobust.bin"
+  },
+  {
+    "path": "output/noc/fitted_partial",
+    "type": "float64",
+    "dim": [
+      100,
+      1
+    ],
+    "file": "output__noc__fitted_partial.bin"
+  }
+]

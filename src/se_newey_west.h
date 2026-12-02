@@ -5,7 +5,7 @@
 // fOLS and fMSW. All sums are unnormalised; callers divide by T where their
 // estimator does. Weights: w_l = (L + 1 - l) / (L + 1), l = 0..L.
 
-#include <RcppArmadillo.h>
+#include "tm_platform.h"
 
 double se_bartlett_weight_cpp(int l, int L);
 

@@ -1,0 +1,112 @@
+[
+  {
+    "path": "inputs/y",
+    "type": "float64",
+    "dim": [
+      300,
+      3
+    ],
+    "file": "inputs__y.bin"
+  },
+  {
+    "path": "inputs/ci",
+    "type": "float64",
+    "dim": [
+      3,
+      3,
+      9
+    ],
+    "file": "inputs__ci.bin"
+  },
+  {
+    "path": "inputs/bootchol",
+    "type": "float64",
+    "dim": [
+      3,
+      3,
+      9,
+      60
+    ],
+    "file": "inputs__bootchol.bin"
+  },
+  {
+    "path": "inputs/lp_data",
+    "type": "data.frame",
+    "file": "inputs__lp_data.csv"
+  },
+  {
+    "path": "inputs/ivm/point",
+    "type": "float64",
+    "dim": [
+      3,
+      9
+    ],
+    "file": "inputs__ivm__point.bin"
+  },
+  {
+    "path": "inputs/ivm/upper",
+    "type": "float64",
+    "dim": [
+      3,
+      9
+    ],
+    "file": "inputs__ivm__upper.bin"
+  },
+  {
+    "path": "inputs/ivm/lower",
+    "type": "float64",
+    "dim": [
+      3,
+      9
+    ],
+    "file": "inputs__ivm__lower.bin"
+  },
+  {
+    "path": "inputs/ivm/upper2",
+    "type": "float64",
+    "dim": [
+      3,
+      9
+    ],
+    "file": "inputs__ivm__upper2.bin"
+  },
+  {
+    "path": "inputs/ivm/lower2",
+    "type": "float64",
+    "dim": [
+      3,
+      9
+    ],
+    "file": "inputs__ivm__lower2.bin"
+  },
+  {
+    "path": "output/chol",
+    "type": "data.frame",
+    "file": "output__chol.csv"
+  },
+  {
+    "path": "output/point",
+    "type": "data.frame",
+    "file": "output__point.csv"
+  },
+  {
+    "path": "output/fixed",
+    "type": "data.frame",
+    "file": "output__fixed.csv"
+  },
+  {
+    "path": "output/sign",
+    "type": "data.frame",
+    "file": "output__sign.csv"
+  },
+  {
+    "path": "output/signw",
+    "type": "data.frame",
+    "file": "output__signw.csv"
+  },
+  {
+    "path": "output/lp",
+    "type": "data.frame",
+    "file": "output__lp.csv"
+  }
+]

@@ -86,8 +86,40 @@ test_that("fHeteroIRF normalizes impact and propagates it through the Wold MA", 
   expect_equal(r$IRF, expected, tolerance = 1e-10, ignore_attr = TRUE)
   expect_error(
     fHeteroIRF(x$fit, x$Z, x$adjust, integer(nrow(x$Z)), 2L, 1L),
-    "no treatment observations"
+    "treatment observations"
   )
+})
+
+test_that("fHeteroIRF with a control group is the Rigobon-Sack covariance difference", {
+  x <- proxy_fixture(T = 200L)
+  u <- x$fit$residuals
+  n <- nrow(u)
+  # alternate treatment and control months; the control proxy is noise only
+  r1 <- rep(c(1, 0), length.out = n)
+  r2 <- 1 - r1
+  set.seed(5)
+  z  <- matrix(ifelse(r1 == 1, x$Z[, 1], 0))
+  zc <- matrix(ifelse(r2 == 1, rnorm(n, sd = 0.1), 0))
+  r <- fHeteroIRF(x$fit, z, x$adjust, r1, hor = 3, nvar = 1, scale = 1,
+                  Zc = zc, indsR2 = r2)
+
+  grp <- function(U, v) {
+    U <- scale(U, scale = FALSE)
+    v <- v - mean(v)
+    list(c = crossprod(U, v) / length(v), v = sum(v^2) / length(v))
+  }
+  a <- grp(u[r1 == 1, ], z[r1 == 1])
+  b <- grp(u[r2 == 1, ], zc[r2 == 1])
+  s <- (a$c - b$c) / (a$v - b$v)
+  expect_equal(as.numeric(r$b1), as.numeric(s / s[1]), tolerance = 1e-12)
+
+  expect_error(fHeteroIRF(x$fit, z, x$adjust, r1, 3, 1, Zc = zc),
+               "both 'Zc' and 'indsR2'")
+  b <- fBootstrapHetero(x$y, x$fit, z, r1, x$adjust, nboot = 30, blocksize = 5,
+                        hor = 3, nvar = 1, scale = 1, n_threads = 1,
+                        Zc = zc, indsR2 = r2)
+  expect_equal(b$point, r$IRF, ignore_attr = TRUE)
+  expect_nested_bands(b, 2L, 4L)
 })
 
 test_that("fHDIV follows the companion-form historical-decomposition recursion", {
@@ -243,4 +275,20 @@ test_that("fBootstrapIVRecover returns coherent recoverable-IV bands", {
   expect_equal(dim(b$median), c(2L, 4L))
   expect_true(all(b$lower <= b$median + 1e-12))
   expect_true(all(b$median <= b$upper + 1e-12))
+})
+
+test_that("fBootstrapIVRecover rejects a delta of the wrong length", {
+  x <- proxy_fixture(T = 120L)
+  r <- 1L
+  eps <- x$fit$residuals
+  n_eff <- nrow(eps) - r
+  noise <- rep(0.1, n_eff)
+  instr <- numeric(nrow(x$y))
+  # N = 2, r = 1: delta needs 1 + 2 * 2 = 5 values
+  expect_error(fBootstrapIVRecover(x$y, instr, x$fit, noise, c(0, 1), nboot = 5L,
+                                   p = 1L, c = 1L, r = r, hor = 2L, cumu = integer()),
+               "'delta' must have 1 \\+ N\\*\\(r\\+1\\) = 5 values")
+  expect_error(fBootstrapIVRecover(x$y, instr, x$fit, noise, rep(0.1, 6), nboot = 5L,
+                                   p = 1L, c = 1L, r = r, hor = 2L, cumu = integer()),
+               "got 6")
 })

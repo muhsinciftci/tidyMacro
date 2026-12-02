@@ -2,8 +2,8 @@
 #define FSPECTRALFEVD_H
 
 #include <RcppArmadillo.h>
+#include "fSpectralFEVD_core.h"
 
-arma::vec fSpectralFEVD_cpp(const arma::cube& D, const arma::mat& irf_s,
-                              const arma::vec& band, int J, bool fourier);
+// fSpectralFEVD_cpp: see fSpectralFEVD_core.h (shared core)
 
 #endif

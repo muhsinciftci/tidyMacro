@@ -1,0 +1,45 @@
+[
+  {
+    "path": "inputs/y",
+    "type": "float64",
+    "dim": [
+      300,
+      3
+    ],
+    "file": "inputs__y.bin"
+  },
+  {
+    "path": "inputs/p",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "inputs__p.bin"
+  },
+  {
+    "path": "inputs/c",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "inputs__c.bin"
+  },
+  {
+    "path": "output/ynext",
+    "type": "float64",
+    "dim": [
+      300,
+      3
+    ],
+    "file": "output__ynext.bin"
+  },
+  {
+    "path": "output/rademacher",
+    "type": "float64",
+    "dim": [
+      298,
+      1
+    ],
+    "file": "output__rademacher.bin"
+  }
+]

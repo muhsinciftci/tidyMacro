@@ -1,0 +1,47 @@
+[
+  {
+    "path": "inputs/bootirf",
+    "type": "float64",
+    "dim": [
+      3,
+      13,
+      250
+    ],
+    "file": "inputs__bootirf.bin"
+  },
+  {
+    "path": "inputs/conf",
+    "type": "float64",
+    "dim": [
+      1
+    ],
+    "file": "inputs__conf.bin"
+  },
+  {
+    "path": "output/upper",
+    "type": "float64",
+    "dim": [
+      3,
+      13
+    ],
+    "file": "output__upper.bin"
+  },
+  {
+    "path": "output/lower",
+    "type": "float64",
+    "dim": [
+      3,
+      13
+    ],
+    "file": "output__lower.bin"
+  },
+  {
+    "path": "output/median",
+    "type": "float64",
+    "dim": [
+      3,
+      13
+    ],
+    "file": "output__median.bin"
+  }
+]

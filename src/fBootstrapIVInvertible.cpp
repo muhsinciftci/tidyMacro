@@ -1,101 +1,11 @@
 #include "fBootstrapIVInvertible.h"
-#include "fGetBands.h"
-#include "fOLS.h"
 #include "fVAR.h"
-#include "fGenerateVARData.h"
-#include "fLagMakerMatrix.h"
-#include "fWoldIRF.h"
-#include "fBootstrapVAR.h"
-#include "omp_threads.h"
 #include <RcppArmadillo.h>
-#include <cmath>
 // [[Rcpp::depends(RcppArmadillo)]]
 // [[Rcpp::plugins(openmp)]]
 
-arma::cube fBootstrapIVInvertible_cpp(
-    const arma::mat& y,
-    const arma::vec& instr,
-    const VARResult& var_result,
-    int nboot, int p, int c, int hor,
-    const arma::ivec& cumu, int n_threads,
-    std::vector<unsigned char>& ok)
-{
-    const arma::mat& beta = var_result.beta;
-    const arma::mat& eps  = var_result.residuals;
-
-    const int N = static_cast<int>(y.n_cols);
-    const int T = static_cast<int>(y.n_rows);
-    const int m = static_cast<int>(eps.n_rows);
-    const int H = hor + 1;
-
-    arma::cube bootirf(N, H, nboot, arma::fill::zeros);
-    ok.assign(nboot, 0);   // per-draw success, recorded without the R API
-
-    // Pre-generate all Rademacher signs sequentially (Armadillo RNG is not thread-safe)
-    arma::mat all_rad(m, nboot);
-    for (int b = 0; b < nboot; ++b) {
-        arma::vec u = arma::randu<arma::vec>(m);
-        for (int i = 0; i < m; ++i) all_rad(i, b) = (u(i) > 0.5) ? 1.0 : -1.0;
-    }
-
-    const int n_thr = fResolveThreads_cpp(n_threads);
-#ifdef _OPENMP
-#pragma omp parallel for schedule(static) num_threads(n_thr)
-#endif
-    for (int b = 0; b < nboot; ++b) {
-
-        // 1. Wild bootstrap: apply pre-generated Rademacher signs to VAR residuals
-        const arma::vec rad = all_rad.col(b);
-
-        arma::mat eps_wild(m, N, arma::fill::none);
-        for (int i = 0; i < m; ++i) eps_wild.row(i) = eps.row(i) * rad(i);
-        arma::mat y_new = fGenerateVARData(y, p, c, beta, eps_wild);
-
-        // 2. Apply same Rademacher signs to instrument (indices p..T-1)
-        arma::vec z_new = instr;
-        for (int i = p; i < T; ++i) z_new(i) = instr(i) * rad(i - p);
-
-        // 3. Clean instrument
-        arma::vec z_b = fCleanInstrument_cpp(z_new, p, y_new);
-
-        // 4. Estimate VAR and Wold IRF. A resample can be rank deficient or
-        //    produce a singular covariance; drop the draw instead of throwing,
-        //    which would abort the R session from inside the parallel region.
-        VARResult vr_b = fVAR_cpp(y_new, p, c);
-        if (!vr_b.ok) continue;
-        arma::mat Sigma_inv;
-        if (!arma::inv_sympd(Sigma_inv, vr_b.sigma)) continue;
-        WoldIRFResult wr_b = fWoldIRF_cpp(vr_b, hor);
-        const arma::mat& eps_b   = vr_b.residuals;
-        const arma::cube& wold_b = wr_b.irfwold;
-
-        // 5. Re-estimate structural impact vector via IV (lightweight OLS: beta only)
-        arma::mat z_b_mat(z_b.n_elem, 1);
-        z_b_mat.col(0) = z_b;
-        arma::mat s0 = fOLS_cpp(arma::mat(eps_b), z_b_mat, 0, 0, 0, 1).beta; // 1 x N
-        const double s0_1 = s0(0, 0);
-        if (!std::isfinite(s0_1) || std::fabs(s0_1) < 1e-12) continue;
-        arma::vec s_b = s0.t() / s0_1;
-        const double scaler_b = std::sqrt(arma::dot(s_b, Sigma_inv * s_b));
-        if (!std::isfinite(scaler_b) || scaler_b < 1e-12) continue;
-
-        // 6. Compute IRF, cumulate, sign-normalise
-        arma::mat irf_b(N, H, arma::fill::none);
-        for (int h = 0; h < H; ++h)
-            irf_b.col(h) = wold_b.slice(h) * s_b / scaler_b;
-
-        for (int i = 0; i < static_cast<int>(cumu.n_elem); ++i) {
-            int v = cumu(i) - 1;
-            for (int h = 1; h < H; ++h) irf_b(v, h) += irf_b(v, h - 1);
-        }
-
-        double sgn = (irf_b(0, 0) >= 0.0) ? 1.0 : -1.0;
-        bootirf.slice(b) = irf_b * sgn;
-        ok[b] = 1;
-    }
-
-    return bootirf;
-}
+// fBootstrapIVInvertible_cpp, its argument checks and the band step live in
+// fBootstrapIVInvertible_core.cpp (shared core).
 
 //' Bootstrap IRFs for the Invertible Case (Wild Bootstrap)
 //'
@@ -115,9 +25,20 @@ arma::cube fBootstrapIVInvertible_cpp(
 //' @param conf Primary confidence level (e.g. 90). Default 90.
 //' @param conf2 Secondary confidence level (e.g. 68). Default 68.
 //' @param n_threads OpenMP threads. 0 (default) uses all cores minus one.
+//' @param unit Logical. \code{FALSE} (default) reports responses to a
+//'   one-standard-deviation shock. \code{TRUE} applies a unit effect
+//'   normalisation in every draw: the impact response of variable
+//'   \code{unit_var} equals \code{size}, using that draw's own impact
+//'   response. Draws with a zero impact response are dropped.
+//' @param size Impact response of \code{unit_var} when \code{unit = TRUE}
+//'   (e.g. 0.25 for 25 basis points on a rate in percent). Default 1.
+//' @param unit_var Index (1-based) of the normalisation variable. Default 1.
+//' @param store_draws Logical. If \code{TRUE}, also return the bootstrap
+//'   draws as \code{draws}, an N x (hor+1) x B array. Default \code{FALSE}.
 //'
 //' @return List with N x (hor+1) matrices: upper, lower (at \code{conf}),
-//'   upper2, lower2 (at \code{conf2}), median.
+//'   upper2, lower2 (at \code{conf2}), median; and \code{draws} when
+//'   \code{store_draws = TRUE}.
 //'
 //' @examples
 //' set.seed(123)
@@ -145,28 +66,22 @@ Rcpp::List fBootstrapIVInvertible(
     int nboot, int p, int c, int hor,
     const arma::ivec& cumu,
     double conf = 90.0, double conf2 = 68.0,
-    int n_threads = 0)
+    int n_threads = 0,
+    bool unit = false, double size = 1.0, int unit_var = 1,
+    bool store_draws = false)
 {
     VARResult vr = fVARResultFromList_cpp(var_result);
-    fRequireNoExog_cpp(vr.n_exog, "fBootstrapIVInvertible");
-    fCheckDrawArgs_cpp(nboot, hor, conf, conf2);
-    if (static_cast<int>(instr.n_elem) != static_cast<int>(y.n_rows))
-        Rcpp::stop("'instr' must have one value per row of 'y' (%d vs %d).",
-                   static_cast<int>(instr.n_elem), static_cast<int>(y.n_rows));
+    IVBootBandsResult res = fBootstrapIVInvertibleBands_cpp(
+        y, instr, vr, nboot, p, c, hor, cumu, conf, conf2, n_threads,
+        unit, size, unit_var);
 
-    std::vector<unsigned char> ok;
-    arma::cube bootirf = fBootstrapIVInvertible_cpp(
-        y, instr, vr, nboot, p, c, hor, cumu, n_threads, ok);
-    bootirf = fKeepValidSlices_cpp(bootirf, ok, "fBootstrapIVInvertible");
-
-    // Sort once, extract both confidence bands in a single pass
-    FGetBands2Result bands = fGetBands2_cpp(bootirf, conf, conf2);
-
-    return Rcpp::List::create(
-        Rcpp::Named("upper")   = bands.upper,
-        Rcpp::Named("lower")   = bands.lower,
-        Rcpp::Named("upper2")  = bands.upper2,
-        Rcpp::Named("lower2")  = bands.lower2,
-        Rcpp::Named("median")  = bands.median
+    Rcpp::List out = Rcpp::List::create(
+        Rcpp::Named("upper")   = res.bands.upper,
+        Rcpp::Named("lower")   = res.bands.lower,
+        Rcpp::Named("upper2")  = res.bands.upper2,
+        Rcpp::Named("lower2")  = res.bands.lower2,
+        Rcpp::Named("median")  = res.bands.median
     );
+    if (store_draws) out["draws"] = res.draws;
+    return out;
 }

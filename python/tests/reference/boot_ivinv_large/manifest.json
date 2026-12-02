@@ -1,0 +1,125 @@
+[
+  {
+    "path": "inputs/y",
+    "type": "float64",
+    "dim": [
+      300,
+      3
+    ],
+    "file": "inputs__y.bin"
+  },
+  {
+    "path": "inputs/instr",
+    "type": "float64",
+    "dim": [
+      300
+    ],
+    "file": "inputs__instr.bin"
+  },
+  {
+    "path": "inputs/noise",
+    "type": "float64",
+    "dim": [
+      297
+    ],
+    "file": "inputs__noise.bin"
+  },
+  {
+    "path": "inputs/delta",
+    "type": "float64",
+    "dim": [
+      7
+    ],
+    "file": "inputs__delta.bin"
+  },
+  {
+    "path": "output/inv/upper",
+    "type": "float64",
+    "dim": [
+      3,
+      13
+    ],
+    "file": "output__inv__upper.bin"
+  },
+  {
+    "path": "output/inv/lower",
+    "type": "float64",
+    "dim": [
+      3,
+      13
+    ],
+    "file": "output__inv__lower.bin"
+  },
+  {
+    "path": "output/inv/upper2",
+    "type": "float64",
+    "dim": [
+      3,
+      13
+    ],
+    "file": "output__inv__upper2.bin"
+  },
+  {
+    "path": "output/inv/lower2",
+    "type": "float64",
+    "dim": [
+      3,
+      13
+    ],
+    "file": "output__inv__lower2.bin"
+  },
+  {
+    "path": "output/inv/median",
+    "type": "float64",
+    "dim": [
+      3,
+      13
+    ],
+    "file": "output__inv__median.bin"
+  },
+  {
+    "path": "output/rec/upper",
+    "type": "float64",
+    "dim": [
+      3,
+      13
+    ],
+    "file": "output__rec__upper.bin"
+  },
+  {
+    "path": "output/rec/lower",
+    "type": "float64",
+    "dim": [
+      3,
+      13
+    ],
+    "file": "output__rec__lower.bin"
+  },
+  {
+    "path": "output/rec/upper2",
+    "type": "float64",
+    "dim": [
+      3,
+      13
+    ],
+    "file": "output__rec__upper2.bin"
+  },
+  {
+    "path": "output/rec/lower2",
+    "type": "float64",
+    "dim": [
+      3,
+      13
+    ],
+    "file": "output__rec__lower2.bin"
+  },
+  {
+    "path": "output/rec/median",
+    "type": "float64",
+    "dim": [
+      3,
+      13
+    ],
+    "file": "output__rec__median.bin"
+  }
+]

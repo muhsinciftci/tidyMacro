@@ -1,0 +1,97 @@
+[
+  {
+    "path": "inputs/y",
+    "type": "float64",
+    "dim": [
+      300,
+      3
+    ],
+    "file": "inputs__y.bin"
+  },
+  {
+    "path": "inputs/p",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "inputs__p.bin"
+  },
+  {
+    "path": "inputs/c",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "inputs__c.bin"
+  },
+  {
+    "path": "inputs/Z",
+    "type": "float64",
+    "dim": [
+      298,
+      1
+    ],
+    "file": "inputs__Z.bin"
+  },
+  {
+    "path": "inputs/rows",
+    "type": "int32",
+    "dim": [
+      2
+    ],
+    "file": "inputs__rows.bin"
+  },
+  {
+    "path": "output/upper",
+    "type": "float64",
+    "dim": [
+      3,
+      13
+    ],
+    "file": "output__upper.bin"
+  },
+  {
+    "path": "output/lower",
+    "type": "float64",
+    "dim": [
+      3,
+      13
+    ],
+    "file": "output__lower.bin"
+  },
+  {
+    "path": "output/upper2",
+    "type": "float64",
+    "dim": [
+      3,
+      13
+    ],
+    "file": "output__upper2.bin"
+  },
+  {
+    "path": "output/lower2",
+    "type": "float64",
+    "dim": [
+      3,
+      13
+    ],
+    "file": "output__lower2.bin"
+  },
+  {
+    "path": "output/point",
+    "type": "float64",
+    "dim": [
+      3,
+      13
+    ],
+    "file": "output__point.bin"
+  },
+  {
+    "path": "output/conf",
+    "type": "float64",
+    "dim": [
+      2
+    ],
+    "file": "output__conf.bin"
+  }
+]

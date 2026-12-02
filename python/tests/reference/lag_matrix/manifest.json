@@ -1,0 +1,28 @@
+[
+  {
+    "path": "inputs/y",
+    "type": "float64",
+    "dim": [
+      300,
+      3
+    ],
+    "file": "inputs__y.bin"
+  },
+  {
+    "path": "inputs/p",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "inputs__p.bin"
+  },
+  {
+    "path": "output",
+    "type": "float64",
+    "dim": [
+      297,
+      9
+    ],
+    "file": "output.bin"
+  }
+]

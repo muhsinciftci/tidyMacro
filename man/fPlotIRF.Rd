@@ -11,6 +11,7 @@ fPlotIRF(
   shocknames = NULL,
   cumulate = NULL,
   conf = NULL,
+  normalize = NULL,
   shock = NULL,
   variables = NULL,
   scale = 1,
@@ -42,9 +43,16 @@ already built, so one set of labels can serve several results.}
 to be converted. They change how the table is built, so they are refused
 for a result that \code{fIRF()} already built.}
 
+\item{normalize}{Unit effect normalisation passed to \code{\link{fIRF}},
+\code{list(variable, shock, size)}: responses are scaled so that the
+impact response of \code{variable} equals \code{size}, draw by draw.
+When \code{normalize} has no \code{shock}, the single \code{shock}
+argument is used. Refused for a result that \code{fIRF()} already built.}
+
 \item{shock}{Shocks to plot, by position or name (within each result).
 \code{NULL} plots every shock. With one shock per result the panels are
-indexed by variable; with several, by shock and variable.}
+indexed by variable; with several, by shock and variable. With
+\code{normalize}, only the normalised shock is returned.}
 
 \item{variables}{Variables to plot (names). \code{NULL} plots all.}
 

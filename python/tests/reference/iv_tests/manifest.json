@@ -1,0 +1,139 @@
+[
+  {
+    "path": "inputs/z",
+    "type": "float64",
+    "dim": [
+      298
+    ],
+    "file": "inputs__z.bin"
+  },
+  {
+    "path": "inputs/eps",
+    "type": "float64",
+    "dim": [
+      298,
+      3
+    ],
+    "file": "inputs__eps.bin"
+  },
+  {
+    "path": "output/inv1/F_stat",
+    "type": "float64",
+    "dim": [
+      1
+    ],
+    "file": "output__inv1__F_stat.bin"
+  },
+  {
+    "path": "output/inv1/pval",
+    "type": "float64",
+    "dim": [
+      1
+    ],
+    "file": "output__inv1__pval.bin"
+  },
+  {
+    "path": "output/inv1/instr_relev",
+    "type": "float64",
+    "dim": [
+      1
+    ],
+    "file": "output__inv1__instr_relev.bin"
+  },
+  {
+    "path": "output/inv1/delta",
+    "type": "float64",
+    "dim": [
+      7
+    ],
+    "file": "output__inv1__delta.bin"
+  },
+  {
+    "path": "output/inv1/fit",
+    "type": "float64",
+    "dim": [
+      297
+    ],
+    "file": "output__inv1__fit.bin"
+  },
+  {
+    "path": "output/inv1/vt",
+    "type": "float64",
+    "dim": [
+      297
+    ],
+    "file": "output__inv1__vt.bin"
+  },
+  {
+    "path": "output/inv2/F_stat",
+    "type": "float64",
+    "dim": [
+      1
+    ],
+    "file": "output__inv2__F_stat.bin"
+  },
+  {
+    "path": "output/inv2/pval",
+    "type": "float64",
+    "dim": [
+      1
+    ],
+    "file": "output__inv2__pval.bin"
+  },
+  {
+    "path": "output/inv2/instr_relev",
+    "type": "float64",
+    "dim": [
+      1
+    ],
+    "file": "output__inv2__instr_relev.bin"
+  },
+  {
+    "path": "output/inv2/delta",
+    "type": "float64",
+    "dim": [
+      10
+    ],
+    "file": "output__inv2__delta.bin"
+  },
+  {
+    "path": "output/inv2/fit",
+    "type": "float64",
+    "dim": [
+      296
+    ],
+    "file": "output__inv2__fit.bin"
+  },
+  {
+    "path": "output/inv2/vt",
+    "type": "float64",
+    "dim": [
+      296
+    ],
+    "file": "output__inv2__vt.bin"
+  },
+  {
+    "path": "output/rec/statistic",
+    "type": "float64",
+    "dim": [
+      1
+    ],
+    "file": "output__rec__statistic.bin"
+  },
+  {
+    "path": "output/rec/pval",
+    "type": "float64",
+    "dim": [
+      1
+    ],
+    "file": "output__rec__pval.bin"
+  },
+  {
+    "path": "output/rec/lags",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "output__rec__lags.bin"
+  }
+]

@@ -1,7 +1,7 @@
 #ifndef FREMOVE_BIAS_H
 #define FREMOVE_BIAS_H
 
-#include <RcppArmadillo.h>
+#include "tm_platform.h"
 
 struct RemoveBiasResult {
   arma::mat Beta;       // N x n_coef bias-corrected coefficients (transposed)

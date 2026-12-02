@@ -19,6 +19,10 @@ Following @plagborg-møller2021, the same oil supply news shock as in @känzig20
 
 ## Setup
 
+::: {.panel-tabset group="language"}
+
+## R
+
 ```{r}
 #| label: setup
 library(tidyverse)
@@ -28,11 +32,29 @@ library(tictoc)
 set_theme(fThemeTidyMacro())
 ```
 
+## Python
+
+```python
+import time
+
+import numpy as np
+import plotnine as p9
+import tidyMacro as tm
+
+tm.fSetTidyMacroTheme()
+```
+
+:::
+
 ------------------------------------------------------------------------
 
 ## Data
 
 The instrument is missing outside the OPEC-announcement window; per the original paper we truncate the missing values to zero so that the augmented VAR can be estimated on the full sample.
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: data
@@ -52,7 +74,28 @@ varnames     <- c("Oil Price", "World Oil Prod.", "World Oil Inven.",
 varnames_aug <- c("Oil Instrument", varnames)
 ```
 
+## Python
+
+```python
+Kaenzig2021 = tm.load_data("Kaenzig2021")
+
+finaldata = Kaenzig2021[["Oil_Price", "World_Oil_Prod", "World_Oil_Inven",
+                         "World_IP", "US_IP", "US_CPI"]].to_numpy()
+
+iv_oil_trunc = Kaenzig2021[["iv_kanzig_final"]].fillna(0).to_numpy()
+
+varnames     = ["Oil Price", "World Oil Prod.", "World Oil Inven.",
+                "World IP", "US IP", "US CPI"]
+varnames_aug = ["Oil Instrument"] + varnames
+```
+
+:::
+
 ## Augmented VAR and Cholesky IRF
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: internal-var
@@ -69,7 +112,29 @@ wold_aug <- fWoldIRF(var_aug, horizon = hor)
 point_irf_aug <- fCholeskyIRF(wold_aug, S_aug)
 ```
 
+## Python
+
+```python
+p = 12
+c = 1
+hor = 48
+
+y_aug = np.column_stack([iv_oil_trunc, finaldata])
+
+var_aug  = tm.fVAR(y_aug, p, c)
+S_aug    = np.linalg.cholesky(var_aug["sigma"])
+wold_aug = tm.fWoldIRF(var_aug, horizon=hor)
+
+point_irf_aug = tm.fCholeskyIRF(wold_aug, S_aug)
+```
+
+:::
+
 ## Bootstrap
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: internal-bootstrap
@@ -87,9 +152,31 @@ boot_aug <- fBootstrapChol(
 toc()
 ```
 
+## Python
+
+```python
+t0 = time.perf_counter()
+boot_aug = tm.fBootstrapChol(
+    y          = y_aug,
+    var_result = var_aug,
+    nboot      = 1000,
+    horizon    = hor,
+    conf       = 90,
+    conf2      = 68,
+    n_threads  = 2,
+)
+print(f"{time.perf_counter() - t0:.2f} sec elapsed")
+```
+
+:::
+
 ## Impulse Response Functions
 
 Responses are rescaled so that the impact on the oil price matches a 10% jump, mirroring the proxy-SVAR scale.
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: fig-irf-internal
@@ -109,6 +196,26 @@ fPlotIRF(
 ) +
   labs(x = NULL, y = NULL)
 ```
+
+## Python
+
+```python
+# point_irf_aug[1, 0, 0]: oil price (row 2 in R), shock 1, h = 0
+scale_int = 10 / point_irf_aug[1, 0, 0]
+
+(tm.fPlotIRF(
+    point_irf_aug,
+    bands      = boot_aug,
+    varnames   = varnames_aug,
+    scale      = scale_int,
+    shock      = 1,
+    variables  = varnames,      # drop the instrument equation
+    facet_ncol = 3,
+)
+ + p9.labs(x="", y=""))
+```
+
+:::
 
 One should read these results with care: unlike proxy-SVAR, the augmented VAR is estimated on the shorter sample for which the instrument is observed, so tail-end coverage is thinner.
 

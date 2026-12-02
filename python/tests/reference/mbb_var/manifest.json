@@ -1,0 +1,56 @@
+[
+  {
+    "path": "inputs/eps",
+    "type": "float64",
+    "dim": [
+      298,
+      3
+    ],
+    "file": "inputs__eps.bin"
+  },
+  {
+    "path": "inputs/M",
+    "type": "float64",
+    "dim": [
+      298,
+      1
+    ],
+    "file": "inputs__M.bin"
+  },
+  {
+    "path": "output/r1/eps_boot",
+    "type": "float64",
+    "dim": [
+      298,
+      3
+    ],
+    "file": "output__r1__eps_boot.bin"
+  },
+  {
+    "path": "output/r1/M_boot",
+    "type": "float64",
+    "dim": [
+      0,
+      0
+    ],
+    "file": "output__r1__M_boot.bin"
+  },
+  {
+    "path": "output/r2/eps_boot",
+    "type": "float64",
+    "dim": [
+      298,
+      3
+    ],
+    "file": "output__r2__eps_boot.bin"
+  },
+  {
+    "path": "output/r2/M_boot",
+    "type": "float64",
+    "dim": [
+      298,
+      1
+    ],
+    "file": "output__r2__M_boot.bin"
+  }
+]

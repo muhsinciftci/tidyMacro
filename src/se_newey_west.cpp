@@ -1,6 +1,4 @@
-#include <RcppArmadillo.h>
 #include "se_newey_west.h"
-// [[Rcpp::depends(RcppArmadillo)]]
 
 double se_bartlett_weight_cpp(int l, int L) {
   return static_cast<double>(L + 1 - l) / static_cast<double>(L + 1);

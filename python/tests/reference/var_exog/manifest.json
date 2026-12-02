@@ -1,0 +1,87 @@
+[
+  {
+    "path": "inputs/y",
+    "type": "float64",
+    "dim": [
+      300,
+      3
+    ],
+    "file": "inputs__y.bin"
+  },
+  {
+    "path": "inputs/p",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "inputs__p.bin"
+  },
+  {
+    "path": "inputs/c",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "inputs__c.bin"
+  },
+  {
+    "path": "inputs/exog",
+    "type": "float64",
+    "dim": [
+      300,
+      2
+    ],
+    "file": "inputs__exog.bin"
+  },
+  {
+    "path": "output/beta",
+    "type": "float64",
+    "dim": [
+      9,
+      3
+    ],
+    "file": "output__beta.bin"
+  },
+  {
+    "path": "output/residuals",
+    "type": "float64",
+    "dim": [
+      298,
+      3
+    ],
+    "file": "output__residuals.bin"
+  },
+  {
+    "path": "output/sigma",
+    "type": "float64",
+    "dim": [
+      3,
+      3
+    ],
+    "file": "output__sigma.bin"
+  },
+  {
+    "path": "output/p",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "output__p.bin"
+  },
+  {
+    "path": "output/c",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "output__c.bin"
+  },
+  {
+    "path": "output/n_exog",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "output__n_exog.bin"
+  }
+]

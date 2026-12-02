@@ -37,7 +37,8 @@ contemporaneous impact matrix implied by the long-run restrictions.
 When \code{scaling} is supplied the entire cube is divided by
 \eqn{IRF_0(\text{scaling}[1],\, \text{scaling}[1]) \;/\; \text{scaling}[2]},
 normalising the impact response of the selected variable to
-\code{scaling[2]}.
+\code{scaling[2]}. A zero impact response cannot be normalised and is an
+error. To normalise only for display, use \code{fIRF(normalize = ...)}.
 }
 \examples{
 set.seed(123)

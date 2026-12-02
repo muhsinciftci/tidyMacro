@@ -5,7 +5,7 @@
 \alias{Kaenzig2021}
 \title{Kaenzig (2021) Data}
 \format{
-A data frame with rows and 8 columns:
+A data frame with 528 rows and 9 columns:
 \describe{
   \item{Date}{Month start date (\code{Date})}
   \item{Oil_Price}{Log real oil price, in percent}
@@ -17,6 +17,11 @@ A data frame with rows and 8 columns:
   \item{iv_kanzig_final}{High-frequency external instrument: oil futures
     price change in a narrow window around OPEC announcements. Contains
     \code{NA} outside announcement dates.}
+  \item{iv_kanzig_control}{The same futures surprise measured in control
+    windows without an OPEC announcement (Kaenzig's placebo series), used
+    by the heteroskedasticity-based identification in
+    \code{\link{fHeteroIRF}}. Non-zero in control months, \code{0} in
+    announcement months, \code{NA} before 1983m4.}
 }
 }
 \usage{

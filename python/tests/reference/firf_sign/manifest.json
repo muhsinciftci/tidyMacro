@@ -1,0 +1,21 @@
+[
+  {
+    "path": "inputs/y",
+    "type": "float64",
+    "dim": [
+      300,
+      3
+    ],
+    "file": "inputs__y.bin"
+  },
+  {
+    "path": "output/d",
+    "type": "data.frame",
+    "file": "output__d.csv"
+  },
+  {
+    "path": "output/d68",
+    "type": "data.frame",
+    "file": "output__d68.csv"
+  }
+]

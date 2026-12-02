@@ -1,0 +1,97 @@
+[
+  {
+    "path": "inputs/Y",
+    "type": "float64",
+    "dim": [
+      400,
+      2
+    ],
+    "file": "inputs__Y.bin"
+  },
+  {
+    "path": "inputs/X",
+    "type": "float64",
+    "dim": [
+      400,
+      2
+    ],
+    "file": "inputs__X.bin"
+  },
+  {
+    "path": "inputs/H",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "inputs__H.bin"
+  },
+  {
+    "path": "inputs/shock_col",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "inputs__shock_col.bin"
+  },
+  {
+    "path": "inputs/conf_level",
+    "type": "float64",
+    "dim": [
+      1
+    ],
+    "file": "inputs__conf_level.bin"
+  },
+  {
+    "path": "inputs/nw_lags_base",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "inputs__nw_lags_base.bin"
+  },
+  {
+    "path": "output/irfs",
+    "type": "float64",
+    "dim": [
+      9,
+      2
+    ],
+    "file": "output__irfs.bin"
+  },
+  {
+    "path": "output/irfs_upper",
+    "type": "float64",
+    "dim": [
+      9,
+      2
+    ],
+    "file": "output__irfs_upper.bin"
+  },
+  {
+    "path": "output/irfs_lower",
+    "type": "float64",
+    "dim": [
+      9,
+      2
+    ],
+    "file": "output__irfs_lower.bin"
+  },
+  {
+    "path": "output/irfs_se",
+    "type": "float64",
+    "dim": [
+      9,
+      2
+    ],
+    "file": "output__irfs_se.bin"
+  },
+  {
+    "path": "output/nobs",
+    "type": "int32",
+    "dim": [
+      9,
+      2
+    ],
+    "file": "output__nobs.bin"
+  }
+]

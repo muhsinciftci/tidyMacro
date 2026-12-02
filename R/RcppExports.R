@@ -69,7 +69,8 @@ fAICBIC <- function(y, pmax, c, exog = NULL) {
 #' When \code{scaling} is supplied the entire cube is divided by
 #' \eqn{IRF_0(\text{scaling}[1],\, \text{scaling}[1]) \;/\; \text{scaling}[2]},
 #' normalising the impact response of the selected variable to
-#' \code{scaling[2]}.
+#' \code{scaling[2]}. A zero impact response cannot be normalised and is an
+#' error. To normalise only for display, use \code{fIRF(normalize = ...)}.
 #'
 #' @references
 #' Blanchard, O. J., & Quah, D. (1989). The dynamic effects of aggregate
@@ -270,9 +271,20 @@ fBootstrapCholCorrected <- function(y, var_result, nboot1, nboot2, horizon, conf
 #' @param conf Primary confidence level (e.g. 90). Default 90.
 #' @param conf2 Secondary confidence level (e.g. 68). Default 68.
 #' @param n_threads OpenMP threads. 0 (default) uses all cores minus one.
+#' @param unit Logical. \code{FALSE} (default) reports responses to a
+#'   one-standard-deviation shock. \code{TRUE} applies a unit effect
+#'   normalisation in every draw: the impact response of variable
+#'   \code{unit_var} equals \code{size}, using that draw's own impact
+#'   response. Draws with a zero impact response are dropped.
+#' @param size Impact response of \code{unit_var} when \code{unit = TRUE}
+#'   (e.g. 0.25 for 25 basis points on a rate in percent). Default 1.
+#' @param unit_var Index (1-based) of the normalisation variable. Default 1.
+#' @param store_draws Logical. If \code{TRUE}, also return the bootstrap
+#'   draws as \code{draws}, an N x (hor+1) x B array. Default \code{FALSE}.
 #'
 #' @return List with N x (hor+1) matrices: upper, lower (at \code{conf}),
-#'   upper2, lower2 (at \code{conf2}), median.
+#'   upper2, lower2 (at \code{conf2}), median; and \code{draws} when
+#'   \code{store_draws = TRUE}.
 #'
 #' @examples
 #' set.seed(123)
@@ -292,8 +304,8 @@ fBootstrapCholCorrected <- function(y, var_result, nboot1, nboot2, horizon, conf
 #' @seealso \code{\link{fBootstrapIVRecover}}, \code{\link{fGetBands}}
 #'
 #' @export
-fBootstrapIVInvertible <- function(y, instr, var_result, nboot, p, c, hor, cumu, conf = 90.0, conf2 = 68.0, n_threads = 0L) {
-    .Call(`_tidyMacro_fBootstrapIVInvertible`, y, instr, var_result, nboot, p, c, hor, cumu, conf, conf2, n_threads)
+fBootstrapIVInvertible <- function(y, instr, var_result, nboot, p, c, hor, cumu, conf = 90.0, conf2 = 68.0, n_threads = 0L, unit = FALSE, size = 1.0, unit_var = 1L, store_draws = FALSE) {
+    .Call(`_tidyMacro_fBootstrapIVInvertible`, y, instr, var_result, nboot, p, c, hor, cumu, conf, conf2, n_threads, unit, size, unit_var, store_draws)
 }
 
 #' Bootstrap IV Impulse Response Functions using Moving Block Bootstrap
@@ -408,9 +420,20 @@ fBootstrapIVMBB <- function(y, var_result, Z, nboot, blocksize, adjustZ, adjustu
 #' @param conf Primary confidence level (e.g. 90). Default 90.
 #' @param conf2 Secondary confidence level (e.g. 68). Default 68.
 #' @param n_threads OpenMP threads. 0 (default) uses all cores minus one.
+#' @param unit Logical. \code{FALSE} (default) reports responses to a
+#'   one-standard-deviation shock. \code{TRUE} applies a unit effect
+#'   normalisation in every draw: the impact response of variable
+#'   \code{unit_var} equals \code{size}, using that draw's own impact
+#'   response. Draws with a zero impact response are dropped.
+#' @param size Impact response of \code{unit_var} when \code{unit = TRUE}
+#'   (e.g. 0.25 for 25 basis points on a rate in percent). Default 1.
+#' @param unit_var Index (1-based) of the normalisation variable. Default 1.
+#' @param store_draws Logical. If \code{TRUE}, also return the bootstrap
+#'   draws as \code{draws}, an N x (hor+1) x B array. Default \code{FALSE}.
 #'
 #' @return List with N x (hor+1) matrices: upper, lower (at \code{conf}),
-#'   upper2, lower2 (at \code{conf2}), median.
+#'   upper2, lower2 (at \code{conf2}), median; and \code{draws} when
+#'   \code{store_draws = TRUE}.
 #'
 #' @examples
 #' set.seed(123)
@@ -437,8 +460,8 @@ fBootstrapIVMBB <- function(y, var_result, Z, nboot, blocksize, adjustZ, adjustu
 #' @seealso \code{\link{fBootstrapIVInvertible}}, \code{\link{fGetBands}}
 #'
 #' @export
-fBootstrapIVRecover <- function(y, instr, var_result, noise, delta, nboot, p, c, r, hor, cumu, conf = 90.0, conf2 = 68.0, n_threads = 0L) {
-    .Call(`_tidyMacro_fBootstrapIVRecover`, y, instr, var_result, noise, delta, nboot, p, c, r, hor, cumu, conf, conf2, n_threads)
+fBootstrapIVRecover <- function(y, instr, var_result, noise, delta, nboot, p, c, r, hor, cumu, conf = 90.0, conf2 = 68.0, n_threads = 0L, unit = FALSE, size = 1.0, unit_var = 1L, store_draws = FALSE) {
+    .Call(`_tidyMacro_fBootstrapIVRecover`, y, instr, var_result, noise, delta, nboot, p, c, r, hor, cumu, conf, conf2, n_threads, unit, size, unit_var, store_draws)
 }
 
 #' Bootstrap Long-Run Maximum-Response Impulse Responses
@@ -458,9 +481,11 @@ fBootstrapIVRecover <- function(y, instr, var_result, noise, delta, nboot, p, c,
 #' @param conf2 Secondary confidence level in percent (default 68).
 #' @param cumulate Integer vector of variable indices (1-based) whose
 #'   responses should be cumulated. Defaults to no cumulation.
-#' @param scaling Optional length-two numeric vector. Responses are divided
-#'   by the impact response of variable \code{scaling[1]} multiplied by
-#'   \code{scaling[2]}, when that product is nonzero. Default \code{NULL}.
+#' @param scaling Optional length-two numeric vector. Every draw is scaled
+#'   so that the impact response of variable \code{scaling[1]} equals
+#'   \code{scaling[2]}, as in \code{\link{fBQIRF}}. Draws with a zero impact
+#'   response are dropped. Before version 1.2.0 the impact response was set
+#'   to \code{1 / scaling[2]}. Default \code{NULL}.
 #' @param exog T x M matrix of exogenous variables, required when the
 #'   original VAR included them; otherwise \code{NULL}.
 #' @param verbose Logical. If \code{TRUE}, report the number of threads
@@ -1132,13 +1157,16 @@ fHDShock_cpp <- function(y, beta, B, p, c, exog = NULL) {
     .Call(`_tidyMacro_fHDShock_cpp`, y, beta, B, p, c, exog)
 }
 
-#' Heteroskedasticity-Based VAR Identification (Proxy IV, Treatment Months)
+#' Heteroskedasticity-Based VAR Identification (Treatment and Control Months)
 #'
-#' Identifies a structural shock using the external instrument restricted to
-#' high-variance (treatment) months, following the proxy-SVAR approach of
-#' Kaenzig (2021). The structural impact vector is estimated via OLS of the
-#' centred residuals on the centred proxy, restricted to OPEC announcement
-#' months (\code{indsR1 == 1}).
+#' Identifies a structural shock from the change in the variance of a
+#' high-frequency proxy between treatment months (e.g. OPEC announcements)
+#' and control months (placebo windows without announcements), following
+#' Rigobon and Sack (2004), Nakamura and Steinsson (2018) and Kaenzig (2021).
+#' The impact vector is
+#' \eqn{[Cov_1(u, z) - Cov_0(u, z_c)] / [Var_1(z) - Var_0(z_c)]}, the 2SLS
+#' estimator of Kaenzig's \code{s04_figure4a.m}. Without a control group
+#' (\code{Zc = NULL}) it is the proxy-IV estimate on the treatment months only.
 #'
 #' @param var_result List returned by \code{fVAR()}.
 #' @param Z          Proxy matrix (T1 x 1), aligned to the identification window
@@ -1150,6 +1178,11 @@ fHDShock_cpp <- function(y, beta, B, p, c, exog = NULL) {
 #' @param hor        IRF horizon.
 #' @param nvar       1-based normalization variable index.
 #' @param scale      Shock size for normalization (default 10).
+#' @param Zc         Optional control proxy (T1 x 1), aligned like \code{Z}:
+#'   the same high-frequency series measured in control windows. Default
+#'   \code{NULL} (treatment months only).
+#' @param indsR2     Optional integer 0/1 vector of length T1; 1 = control
+#'   month. Supplied together with \code{Zc}.
 #'
 #' @return A list with \code{IRF} (N x hor+1) and \code{b1} (N-vector).
 #'
@@ -1169,15 +1202,18 @@ fHDShock_cpp <- function(y, beta, B, p, c, exog = NULL) {
 #' dim(irf$IRF)
 #'
 #' @export
-fHeteroIRF <- function(var_result, Z, adjustu, indsR1, hor, nvar, scale = 10.0) {
-    .Call(`_tidyMacro_fHeteroIRF`, var_result, Z, adjustu, indsR1, hor, nvar, scale)
+fHeteroIRF <- function(var_result, Z, adjustu, indsR1, hor, nvar, scale = 10.0, Zc = NULL, indsR2 = NULL) {
+    .Call(`_tidyMacro_fHeteroIRF`, var_result, Z, adjustu, indsR1, hor, nvar, scale, Zc, indsR2)
 }
 
 #' MBB Bootstrap for Heteroskedasticity-Based VAR Identification
 #'
-#' Moving-block bootstrap confidence bands for structural IRFs identified via
-#' proxy IV restricted to OPEC announcement months (Kaenzig 2021, treatment
-#' group only). Residuals and proxy are resampled jointly.
+#' Moving-block bootstrap confidence bands for structural IRFs identified as
+#' in \code{\link{fHeteroIRF}}, following Kaenzig (2021,
+#' \code{s04_figure4a.m}). Blocks run over all residuals; the proxies (zero
+#' outside the window) and the treatment and control indicators are resampled
+#' with the same blocks. A resample with fewer than 15 non-zero treatment
+#' proxy values in the window is redrawn.
 #'
 #' @param y          T x N data matrix.
 #' @param var_result List returned by \code{fVAR()}.
@@ -1194,6 +1230,10 @@ fHeteroIRF <- function(var_result, Z, adjustu, indsR1, hor, nvar, scale = 10.0) 
 #' @param n_threads  OpenMP threads (0 = all cores minus one).
 #' @param verbose    Logical. If \code{TRUE}, report the number of threads
 #'   used. Default \code{FALSE}, so the function is silent.
+#' @param Zc         Optional control proxy (T1 x 1), aligned to
+#'   \code{adjustu}. Default \code{NULL} (treatment months only).
+#' @param indsR2     Optional integer 0/1 vector of length T1 (1 = control
+#'   month), supplied together with \code{Zc}.
 #'
 #' @return A list with \code{upper}, \code{lower}, \code{upper2},
 #'   \code{lower2}, \code{point} (each N x hor+1) and \code{conf}, the band
@@ -1217,8 +1257,8 @@ fHeteroIRF <- function(var_result, Z, adjustu, indsR1, hor, nvar, scale = 10.0) 
 #' dim(boot$upper)
 #'
 #' @export
-fBootstrapHetero <- function(y, var_result, Z, indsR1, adjustu, nboot = 1000L, blocksize = 0L, hor = 48L, nvar = 1L, scale = 10.0, conf = 90.0, conf2 = 68.0, n_threads = 0L, verbose = FALSE) {
-    .Call(`_tidyMacro_fBootstrapHetero`, y, var_result, Z, indsR1, adjustu, nboot, blocksize, hor, nvar, scale, conf, conf2, n_threads, verbose)
+fBootstrapHetero <- function(y, var_result, Z, indsR1, adjustu, nboot = 1000L, blocksize = 0L, hor = 48L, nvar = 1L, scale = 10.0, conf = 90.0, conf2 = 68.0, n_threads = 0L, verbose = FALSE, Zc = NULL, indsR2 = NULL) {
+    .Call(`_tidyMacro_fBootstrapHetero`, y, var_result, Z, indsR1, adjustu, nboot, blocksize, hor, nvar, scale, conf, conf2, n_threads, verbose, Zc, indsR2)
 }
 
 #' Historical Decomposition of a VAR Variable

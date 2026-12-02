@@ -1,0 +1,238 @@
+[
+  {
+    "path": "inputs/u",
+    "type": "float64",
+    "dim": [
+      298,
+      3
+    ],
+    "file": "inputs__u.bin"
+  },
+  {
+    "path": "inputs/Z",
+    "type": "float64",
+    "dim": [
+      298,
+      1
+    ],
+    "file": "inputs__Z.bin"
+  },
+  {
+    "path": "inputs/Z2",
+    "type": "float64",
+    "dim": [
+      298,
+      2
+    ],
+    "file": "inputs__Z2.bin"
+  },
+  {
+    "path": "inputs/sigma",
+    "type": "float64",
+    "dim": [
+      3,
+      3
+    ],
+    "file": "inputs__sigma.bin"
+  },
+  {
+    "path": "inputs/ntot",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "inputs__ntot.bin"
+  },
+  {
+    "path": "output/single/b1",
+    "type": "float64",
+    "dim": [
+      3,
+      1
+    ],
+    "file": "output__single__b1.bin"
+  },
+  {
+    "path": "output/single/B",
+    "type": "float64",
+    "dim": [
+      3,
+      3
+    ],
+    "file": "output__single__B.bin"
+  },
+  {
+    "path": "output/single/sigma_b",
+    "type": "float64",
+    "dim": [
+      3,
+      3
+    ],
+    "file": "output__single__sigma_b.bin"
+  },
+  {
+    "path": "output/single/fs_beta",
+    "type": "float64",
+    "dim": [
+      2,
+      1
+    ],
+    "file": "output__single__fs_beta.bin"
+  },
+  {
+    "path": "output/single/fs_F",
+    "type": "float64",
+    "dim": [
+      1
+    ],
+    "file": "output__single__fs_F.bin"
+  },
+  {
+    "path": "output/single/fs_r2",
+    "type": "float64",
+    "dim": [
+      1
+    ],
+    "file": "output__single__fs_r2.bin"
+  },
+  {
+    "path": "output/single/shock_sd",
+    "type": "float64",
+    "dim": [
+      1
+    ],
+    "file": "output__single__shock_sd.bin"
+  },
+  {
+    "path": "output/single/n_iv",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "output__single__n_iv.bin"
+  },
+  {
+    "path": "output/multi1/B",
+    "type": "float64",
+    "dim": [
+      3,
+      1
+    ],
+    "file": "output__multi1__B.bin"
+  },
+  {
+    "path": "output/multi1/sigma_b",
+    "type": "float64",
+    "dim": [
+      3,
+      3
+    ],
+    "file": "output__multi1__sigma_b.bin"
+  },
+  {
+    "path": "output/multi1/fs_beta",
+    "type": "float64",
+    "dim": [
+      2,
+      1
+    ],
+    "file": "output__multi1__fs_beta.bin"
+  },
+  {
+    "path": "output/multi1/fs_F",
+    "type": "float64",
+    "dim": [
+      1,
+      1
+    ],
+    "file": "output__multi1__fs_F.bin"
+  },
+  {
+    "path": "output/multi1/fs_r2",
+    "type": "float64",
+    "dim": [
+      1,
+      1
+    ],
+    "file": "output__multi1__fs_r2.bin"
+  },
+  {
+    "path": "output/multi1/relEig",
+    "type": "float64",
+    "dim": [
+      1,
+      1
+    ],
+    "file": "output__multi1__relEig.bin"
+  },
+  {
+    "path": "output/multi1/n_iv",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "output__multi1__n_iv.bin"
+  },
+  {
+    "path": "output/multi2/B",
+    "type": "float64",
+    "dim": [
+      3,
+      2
+    ],
+    "file": "output__multi2__B.bin"
+  },
+  {
+    "path": "output/multi2/sigma_b",
+    "type": "float64",
+    "dim": [
+      3,
+      3
+    ],
+    "file": "output__multi2__sigma_b.bin"
+  },
+  {
+    "path": "output/multi2/fs_beta",
+    "type": "float64",
+    "dim": [
+      3,
+      2
+    ],
+    "file": "output__multi2__fs_beta.bin"
+  },
+  {
+    "path": "output/multi2/fs_F",
+    "type": "float64",
+    "dim": [
+      2,
+      1
+    ],
+    "file": "output__multi2__fs_F.bin"
+  },
+  {
+    "path": "output/multi2/fs_r2",
+    "type": "float64",
+    "dim": [
+      2,
+      1
+    ],
+    "file": "output__multi2__fs_r2.bin"
+  },
+  {
+    "path": "output/multi2/relEig",
+    "type": "float64",
+    "dim": [
+      2,
+      1
+    ],
+    "file": "output__multi2__relEig.bin"
+  },
+  {
+    "path": "output/multi2/n_iv",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "output__multi2__n_iv.bin"
+  }
+]

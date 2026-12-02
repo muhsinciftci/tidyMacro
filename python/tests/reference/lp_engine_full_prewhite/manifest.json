@@ -1,0 +1,233 @@
+[
+  {
+    "path": "inputs/Y",
+    "type": "float64",
+    "dim": [
+      400,
+      1
+    ],
+    "file": "inputs__Y.bin"
+  },
+  {
+    "path": "inputs/X",
+    "type": "float64",
+    "dim": [
+      400,
+      2
+    ],
+    "file": "inputs__X.bin"
+  },
+  {
+    "path": "inputs/H",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "inputs__H.bin"
+  },
+  {
+    "path": "inputs/shock_col",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "inputs__shock_col.bin"
+  },
+  {
+    "path": "inputs/conf_level",
+    "type": "float64",
+    "dim": [
+      1
+    ],
+    "file": "inputs__conf_level.bin"
+  },
+  {
+    "path": "inputs/nw_lags_base",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "inputs__nw_lags_base.bin"
+  },
+  {
+    "path": "inputs/store_full",
+    "type": "logical",
+    "value": true
+  },
+  {
+    "path": "inputs/nw_prewhite",
+    "type": "logical",
+    "value": true
+  },
+  {
+    "path": "output/irfs",
+    "type": "float64",
+    "dim": [
+      7,
+      1
+    ],
+    "file": "output__irfs.bin"
+  },
+  {
+    "path": "output/irfs_upper",
+    "type": "float64",
+    "dim": [
+      7,
+      1
+    ],
+    "file": "output__irfs_upper.bin"
+  },
+  {
+    "path": "output/irfs_lower",
+    "type": "float64",
+    "dim": [
+      7,
+      1
+    ],
+    "file": "output__irfs_lower.bin"
+  },
+  {
+    "path": "output/irfs_se",
+    "type": "float64",
+    "dim": [
+      7,
+      1
+    ],
+    "file": "output__irfs_se.bin"
+  },
+  {
+    "path": "output/nobs",
+    "type": "int32",
+    "dim": [
+      7,
+      1
+    ],
+    "file": "output__nobs.bin"
+  },
+  {
+    "path": "output/betas/1",
+    "type": "float64",
+    "dim": [
+      3,
+      1
+    ],
+    "file": "output__betas__1.bin"
+  },
+  {
+    "path": "output/betas/2",
+    "type": "float64",
+    "dim": [
+      3,
+      1
+    ],
+    "file": "output__betas__2.bin"
+  },
+  {
+    "path": "output/betas/3",
+    "type": "float64",
+    "dim": [
+      3,
+      1
+    ],
+    "file": "output__betas__3.bin"
+  },
+  {
+    "path": "output/betas/4",
+    "type": "float64",
+    "dim": [
+      3,
+      1
+    ],
+    "file": "output__betas__4.bin"
+  },
+  {
+    "path": "output/betas/5",
+    "type": "float64",
+    "dim": [
+      3,
+      1
+    ],
+    "file": "output__betas__5.bin"
+  },
+  {
+    "path": "output/betas/6",
+    "type": "float64",
+    "dim": [
+      3,
+      1
+    ],
+    "file": "output__betas__6.bin"
+  },
+  {
+    "path": "output/betas/7",
+    "type": "float64",
+    "dim": [
+      3,
+      1
+    ],
+    "file": "output__betas__7.bin"
+  },
+  {
+    "path": "output/ses/1",
+    "type": "float64",
+    "dim": [
+      3,
+      1
+    ],
+    "file": "output__ses__1.bin"
+  },
+  {
+    "path": "output/ses/2",
+    "type": "float64",
+    "dim": [
+      3,
+      1
+    ],
+    "file": "output__ses__2.bin"
+  },
+  {
+    "path": "output/ses/3",
+    "type": "float64",
+    "dim": [
+      3,
+      1
+    ],
+    "file": "output__ses__3.bin"
+  },
+  {
+    "path": "output/ses/4",
+    "type": "float64",
+    "dim": [
+      3,
+      1
+    ],
+    "file": "output__ses__4.bin"
+  },
+  {
+    "path": "output/ses/5",
+    "type": "float64",
+    "dim": [
+      3,
+      1
+    ],
+    "file": "output__ses__5.bin"
+  },
+  {
+    "path": "output/ses/6",
+    "type": "float64",
+    "dim": [
+      3,
+      1
+    ],
+    "file": "output__ses__6.bin"
+  },
+  {
+    "path": "output/ses/7",
+    "type": "float64",
+    "dim": [
+      3,
+      1
+    ],
+    "file": "output__ses__7.bin"
+  }
+]

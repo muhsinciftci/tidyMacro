@@ -1,0 +1,255 @@
+[
+  {
+    "path": "inputs/y",
+    "type": "float64",
+    "dim": [
+      300,
+      3
+    ],
+    "file": "inputs__y.bin"
+  },
+  {
+    "path": "inputs/p",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "inputs__p.bin"
+  },
+  {
+    "path": "inputs/c",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "inputs__c.bin"
+  },
+  {
+    "path": "inputs/Z",
+    "type": "float64",
+    "dim": [
+      298,
+      1
+    ],
+    "file": "inputs__Z.bin"
+  },
+  {
+    "path": "inputs/rows",
+    "type": "int32",
+    "dim": [
+      2
+    ],
+    "file": "inputs__rows.bin"
+  },
+  {
+    "path": "inputs/s",
+    "type": "float64",
+    "dim": [
+      3
+    ],
+    "file": "inputs__s.bin"
+  },
+  {
+    "path": "output/fevd/scaler",
+    "type": "float64",
+    "dim": [
+      3,
+      1
+    ],
+    "file": "output__fevd__scaler.bin"
+  },
+  {
+    "path": "output/fevd/ivirf_scaled",
+    "type": "float64",
+    "dim": [
+      3,
+      21
+    ],
+    "file": "output__fevd__ivirf_scaled.bin"
+  },
+  {
+    "path": "output/fevd/oil_news_unit_var",
+    "type": "float64",
+    "dim": [
+      1,
+      298
+    ],
+    "file": "output__fevd__oil_news_unit_var.bin"
+  },
+  {
+    "path": "output/fevd/check_uv",
+    "type": "float64",
+    "dim": [
+      1,
+      1
+    ],
+    "file": "output__fevd__check_uv.bin"
+  },
+  {
+    "path": "output/fevd/denom",
+    "type": "float64",
+    "dim": [
+      3,
+      21
+    ],
+    "file": "output__fevd__denom.bin"
+  },
+  {
+    "path": "output/fevd/fFEVDIV",
+    "type": "float64",
+    "dim": [
+      3,
+      21
+    ],
+    "file": "output__fevd__fFEVDIV.bin"
+  },
+  {
+    "path": "output/hd/HDshock",
+    "type": "float64",
+    "dim": [
+      298,
+      3
+    ],
+    "file": "output__hd__HDshock.bin"
+  },
+  {
+    "path": "output/msw/IRF",
+    "type": "float64",
+    "dim": [
+      3,
+      13
+    ],
+    "file": "output__msw__IRF.bin"
+  },
+  {
+    "path": "output/msw/IRFstderr",
+    "type": "float64",
+    "dim": [
+      3,
+      13
+    ],
+    "file": "output__msw__IRFstderr.bin"
+  },
+  {
+    "path": "output/msw/Dmlbound",
+    "type": "float64",
+    "dim": [
+      3,
+      13
+    ],
+    "file": "output__msw__Dmlbound.bin"
+  },
+  {
+    "path": "output/msw/Dmubound",
+    "type": "float64",
+    "dim": [
+      3,
+      13
+    ],
+    "file": "output__msw__Dmubound.bin"
+  },
+  {
+    "path": "output/msw/MSWlbound",
+    "type": "float64",
+    "dim": [
+      3,
+      13
+    ],
+    "file": "output__msw__MSWlbound.bin"
+  },
+  {
+    "path": "output/msw/MSWubound",
+    "type": "float64",
+    "dim": [
+      3,
+      13
+    ],
+    "file": "output__msw__MSWubound.bin"
+  },
+  {
+    "path": "output/msw/Waldstat",
+    "type": "float64",
+    "dim": [
+      1
+    ],
+    "file": "output__msw__Waldstat.bin"
+  },
+  {
+    "path": "output/msw/Fstat",
+    "type": "float64",
+    "dim": [
+      1
+    ],
+    "file": "output__msw__Fstat.bin"
+  },
+  {
+    "path": "output/msw2/IRF",
+    "type": "float64",
+    "dim": [
+      3,
+      9
+    ],
+    "file": "output__msw2__IRF.bin"
+  },
+  {
+    "path": "output/msw2/IRFstderr",
+    "type": "float64",
+    "dim": [
+      3,
+      9
+    ],
+    "file": "output__msw2__IRFstderr.bin"
+  },
+  {
+    "path": "output/msw2/Dmlbound",
+    "type": "float64",
+    "dim": [
+      3,
+      9
+    ],
+    "file": "output__msw2__Dmlbound.bin"
+  },
+  {
+    "path": "output/msw2/Dmubound",
+    "type": "float64",
+    "dim": [
+      3,
+      9
+    ],
+    "file": "output__msw2__Dmubound.bin"
+  },
+  {
+    "path": "output/msw2/MSWlbound",
+    "type": "float64",
+    "dim": [
+      3,
+      9
+    ],
+    "file": "output__msw2__MSWlbound.bin"
+  },
+  {
+    "path": "output/msw2/MSWubound",
+    "type": "float64",
+    "dim": [
+      3,
+      9
+    ],
+    "file": "output__msw2__MSWubound.bin"
+  },
+  {
+    "path": "output/msw2/Waldstat",
+    "type": "float64",
+    "dim": [
+      1
+    ],
+    "file": "output__msw2__Waldstat.bin"
+  },
+  {
+    "path": "output/msw2/Fstat",
+    "type": "float64",
+    "dim": [
+      1
+    ],
+    "file": "output__msw2__Fstat.bin"
+  }
+]

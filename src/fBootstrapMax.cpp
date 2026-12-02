@@ -6,96 +6,21 @@
 #include <RcppArmadillo.h>
 #include "fBootstrapMax.h"
 #include "fBootstrapVAR.h"
-#include <cmath>
+#include "fBQIRF.h"
 
-// Closed-form LR_max solution (replaces MATLAB fminsearch on LR_max.m).
-// Maximises wold.slice(H-1).row(var_idx) * S * h2  (last-horizon response only,
-// matching MATLAB irfs(var,:,end)) subject to h2(0) = 0, ||h2|| = 1.
-// Optimal: h2 = [0; M_sub / ||M_sub||] where
-// M_sub = (wold.slice(H-1).row(var_idx) * S).cols(1, N-1).
-static arma::vec lr_max_solve(const arma::cube& wold, const arma::mat& S,
-                               int var_idx) {
-    const int H = static_cast<int>(wold.n_slices);
-    const int N = static_cast<int>(wold.n_rows);
+// lr_max_solve, fBootstrapMax_cpp, fMaxArgs_cpp and fBootstrapMaxCorrected_cpp
+// live in fBootstrapMax_core.cpp (shared core).
 
-    arma::rowvec M_full = wold.slice(H - 1).row(var_idx) * S;
-    arma::rowvec M_sub = M_full.cols(1, N - 1);
-    double M_norm = arma::norm(M_sub);
-
-    arma::vec h2(N, arma::fill::zeros);
-    if (M_norm > 1e-14) {
-        h2.rows(1, N - 1) = M_sub.t() / M_norm;
-    }
-    return h2;
-}
-
-SVARBootResult fBootstrapMax_cpp(const arma::mat& y, const VARResult& var_result,
-                                 int nboot, int horizon, int var_idx,
-                                 double conf, double conf2,
-                                 const arma::uvec& cumulate,
-                                 bool has_scaling, int scale_idx, double scale_size,
-                                 const arma::mat* exog_ptr, int n_threads, bool verbose) {
-    fCheckBootArgs_cpp(y, var_result, nboot, horizon, conf, conf2);
-    const int N = static_cast<int>(y.n_cols);
-    const int H = horizon + 1;
-
-    SVARBootResult r = fBootstrapSVAR_cpp(
-        y, var_result, nboot, horizon, "residual", exog_ptr, n_threads,
-        N * H, "LR-Max",
-        [&](const VARResult& var_b, const arma::cube& wold_b, arma::vec& out) {
-            bool chol_ok = true;
-            const arma::mat S = fLowerChol_cpp(var_b.sigma, &chol_ok);
-            if (!chol_ok) return false;
-            arma::vec impact = S * lr_max_solve(wold_b, S, var_idx);
-
-            // Orient the shock so the selected variable's maximised response
-            // is non-negative.
-            if (arma::dot(wold_b.slice(H - 1).row(var_idx), impact) < 0.0)
-                impact = -impact;
-
-            arma::mat irf(N, H, arma::fill::none);
-            for (int h = 0; h < H; ++h) irf.col(h) = wold_b.slice(h) * impact;
-
-            if (has_scaling) {
-                double scale_val = irf(scale_idx, 0) * scale_size;
-                if (std::abs(scale_val) > 1e-14) irf /= scale_val;
-            }
-            for (arma::uword ci = 0; ci < cumulate.n_elem; ++ci)
-                irf.row(cumulate(ci)) = arma::cumsum(irf.row(cumulate(ci)));
-            out = arma::vectorise(irf);
-            return true;
-        }, verbose);
-    fSVARBootBands_cpp(r, conf, conf2, n_threads, "fBootstrapMax");
-    return r;
-}
-
-// R-side argument handling shared by fBootstrapMax and its corrected variant.
+// R-side argument conversion shared by fBootstrapMax and its corrected variant;
+// the checks themselves are fMaxArgs_cpp (shared core).
 static void max_args(int N, int var_idx, Rcpp::IntegerVector cumulate,
                      Rcpp::Nullable<arma::vec> scaling, arma::uvec& cumulate_cpp,
                      bool& has_scaling, int& scale_idx, double& scale_size) {
-    if (N < 2)
-        Rcpp::stop("LR-Max identification requires at least two variables.");
-    if (var_idx < 1 || var_idx > N)
-        Rcpp::stop("'var_idx' is out of range.");
-    cumulate_cpp = (cumulate.size() == 0) ? arma::uvec()
-                                          : Rcpp::as<arma::uvec>(cumulate) - 1;
-    if (!cumulate_cpp.is_empty() && cumulate_cpp.max() >= static_cast<arma::uword>(N))
-        Rcpp::stop("'cumulate' contains an out-of-range variable index.");
-
-    has_scaling = scaling.isNotNull();
-    scale_idx = 0;
-    scale_size = 0.0;
-    if (has_scaling) {
-        arma::vec s = Rcpp::as<arma::vec>(scaling);
-        if (s.n_elem != 2)
-            Rcpp::stop("'scaling' must contain a variable index and shock size.");
-        scale_idx = static_cast<int>(s(0)) - 1;
-        scale_size = s(1);
-        if (scale_idx < 0 || scale_idx >= N)
-            Rcpp::stop("The variable index in 'scaling' is out of range.");
-        if (!std::isfinite(scale_size) || scale_size == 0.0)
-            Rcpp::stop("The shock size in 'scaling' must be finite and nonzero.");
-    }
+    arma::vec s;
+    if (scaling.isNotNull()) s = Rcpp::as<arma::vec>(scaling);
+    fMaxArgs_cpp(N, var_idx, Rcpp::as<arma::ivec>(cumulate),
+                 scaling.isNotNull() ? &s : nullptr, cumulate_cpp,
+                 has_scaling, scale_idx, scale_size);
 }
 
 //' Bootstrap Long-Run Maximum-Response Impulse Responses
@@ -115,9 +40,11 @@ static void max_args(int N, int var_idx, Rcpp::IntegerVector cumulate,
 //' @param conf2 Secondary confidence level in percent (default 68).
 //' @param cumulate Integer vector of variable indices (1-based) whose
 //'   responses should be cumulated. Defaults to no cumulation.
-//' @param scaling Optional length-two numeric vector. Responses are divided
-//'   by the impact response of variable \code{scaling[1]} multiplied by
-//'   \code{scaling[2]}, when that product is nonzero. Default \code{NULL}.
+//' @param scaling Optional length-two numeric vector. Every draw is scaled
+//'   so that the impact response of variable \code{scaling[1]} equals
+//'   \code{scaling[2]}, as in \code{\link{fBQIRF}}. Draws with a zero impact
+//'   response are dropped. Before version 1.2.0 the impact response was set
+//'   to \code{1 / scaling[2]}. Default \code{NULL}.
 //' @param exog T x M matrix of exogenous variables, required when the
 //'   original VAR included them; otherwise \code{NULL}.
 //' @param verbose Logical. If \code{TRUE}, report the number of threads
@@ -187,12 +114,9 @@ Rcpp::List fBootstrapMaxCorrected(const arma::mat& y, const Rcpp::List& var_resu
   arma::uvec cumulate_cpp; bool has_scaling; int scale_idx; double scale_size;
   max_args(N, var_idx, cumulate, scaling, cumulate_cpp, has_scaling,
            scale_idx, scale_size);
-  fCheckBootArgs_cpp(y, vr, nboot2, horizon, conf, conf2);
-
-  VARResult corrected = fBiasCorrectedVAR_cpp(y, vr, nboot1, "residual",
-                                              exog_ptr, n_threads, verbose);
-  SVARBootResult r = fBootstrapMax_cpp(y, corrected, nboot2, horizon, var_idx - 1,
-                                       conf, conf2, cumulate_cpp, has_scaling,
-                                       scale_idx, scale_size, exog_ptr, n_threads, verbose);
+  SVARBootResult r = fBootstrapMaxCorrected_cpp(y, vr, nboot1, nboot2, horizon,
+                                                var_idx - 1, conf, conf2, cumulate_cpp,
+                                                has_scaling, scale_idx, scale_size,
+                                                exog_ptr, n_threads, verbose);
   return fSVARBootList_cpp(r, "bootmax", {N, horizon + 1});
 }

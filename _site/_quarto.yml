@@ -43,7 +43,7 @@ website:
 
   open-graph:
     title: "tidyMacro"
-    description: "High-Performance Structural Vector Autoregressions (SVARs) and Local Projections in R"
+    description: "High-Performance Structural Vector Autoregressions (SVARs) and Local Projections in R and Python"
 
   page-footer:
     right: "This page is built with [Quarto](https://quarto.org)."

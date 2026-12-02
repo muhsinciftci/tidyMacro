@@ -16,6 +16,10 @@ knitr::opts_chunk$set(
 
 ## Setup
 
+::: {.panel-tabset group="language"}
+
+## R
+
 ```{r}
 #| label: sign-iv-setup
 library(tidyverse)
@@ -26,6 +30,21 @@ theme_set(fThemeTidyMacro())
 # Shock 1 is instrumented; shock 2 is identified by sign restrictions.
 financial_shock <- 2
 ```
+
+## Python
+
+```python
+import numpy as np
+import pandas as pd
+import tidyMacro as tm
+
+tm.fSetTidyMacroTheme()
+
+# Shock 1 is instrumented; shock 2 is identified by sign restrictions.
+financial_shock = 2
+```
+
+:::
 
 ------------------------------------------------------------------------
 
@@ -72,6 +91,10 @@ The differences from the paper are substantive:
 
 The model is a five-variable monthly VAR(12) with a constant, using observations from 1979:M7 through 2016:M12. The variables are the one-year Treasury rate, corporate bond yield, real GDP, CPI and excess bond premium. `CBS2022` stores GDP and CPI in logs, the two interest rates in decimal units, and EBP in percentage points. No additional log transformation is needed. Missing instrument observations remain `NA`; genuine zeros are retained.
 
+::: {.panel-tabset group="language"}
+
+## R
+
 ```{r}
 #| label: cbs-single-iv-data
 
@@ -89,7 +112,27 @@ z <- us |>
   select(MPshockSign)
 ```
 
+## Python
+
+```python
+CBS2022 = tm.load_data("CBS2022")
+
+us = CBS2022[(CBS2022["Date"] >= "1979-07-01") & (CBS2022["Date"] <= "2016-12-01")]
+
+# The first-stage normalization equation is the one-year policy rate.
+y = us[["i_1YR", "BondYield", "lnRGDP", "CPI", "EBP"]]
+
+# Pseudo-application: use only the monetary-policy instrument.
+z = us[["MPshockSign"]]
+```
+
+:::
+
 Shock 1 is identified by the instrument. Shock 2 is an adverse financial shock: it lowers the policy rate, real GDP and CPI while raising the bond yield and excess bond premium. These signs are imposed on impact and for the following two months (`sr_hor = 3`). The other three shocks are unrestricted. A zero in the sign matrix means unrestricted, not an exact zero response.
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: cbs-single-iv-fit
@@ -121,9 +164,42 @@ bs_us <- fSignRestr(
 bs_us
 ```
 
+## Python
+
+```python
+# With one instrument, column 1 of this 5 x 4 matrix identifies shock 2.
+sign_financial = np.zeros((5, 4))
+sign_financial[:, 0] = [-1, 1, -1, -1, 1]
+
+bs_us = tm.fSignRestr(
+    y = y,
+    p = 12,
+    c = 1,
+    sign        = sign_financial,
+    instrument  = {"Z": z.to_numpy()},
+    nsteps      = 36,
+    ndraws      = 2000,
+    sr_hor      = 3,
+    sr_rot      = 1000,
+    conf        = [68, 90],
+    inference   = 1,
+    store_draws = False,
+    varnames    = ["1-year rate", "Bond yield", "Real GDP", "CPI", "EBP"],
+    seed        = 2022,
+)
+
+bs_us
+```
+
+:::
+
 ### Financial-shock responses
 
 The figure plots **shock 2**, the sign-identified financial shock. Its signs over months 0--2 are imposed by construction; responses at later horizons are unrestricted. The instrument-identified monetary shock occupies column 1 and is not the shock plotted here.
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: fig-cbs-single-iv
@@ -141,9 +217,30 @@ fPlotIRF(
 )
 ```
 
+## Python
+
+```python
+tm.fPlotIRF(
+    bs_us,
+    conf  = [68, 90],
+    # Convert decimal rates to percentage points and logs to percent.
+    # EBP is already in percentage points.
+    scale = [100, 100, 100, 100, 1],
+    shock        = financial_shock,
+    facet_scales = "free_y",
+    facet_ncol   = 2,
+)
+```
+
+:::
+
 ### Instrument relevance and interpretation
 
 The first stage uses the one-year-rate residual and the observed monetary-policy instrument. The diagnostic therefore pertains to the instrumented monetary shock, not directly to the sign-identified financial shock.
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: cbs-single-iv-firststage
@@ -159,6 +256,20 @@ tibble(
   gt::gt()
 ```
 
+## Python
+
+```python
+iv = bs_us["iv"]
+pd.DataFrame({
+    "instrument": ["MPshockSign (Jarocinski-Karadi)"],
+    "F":  [iv["fs_F"]],
+    "R2": [iv["fs_r2"]],
+    "n":  [iv["n_iv"]],
+}).round(3)
+```
+
+:::
+
 For this specification, the first-stage F-statistic is approximately 6.47, which raises a weak-instrument concern. The financial shock is identified conditional on the estimated monetary-shock direction, so uncertainty in that direction also matters for its interpretation. These conditional credible bands are not weak-instrument-robust confidence sets. The exercise demonstrates how to combine an instrument with sign restrictions; it should not be presented as reproducing the paper's financial-shock estimates.
 
 ------------------------------------------------------------------------
@@ -172,6 +283,10 @@ The financial shock lowers the policy rate, real GDP and CPI while raising the b
 For the supplied US data at the OLS estimate, the impact signs have no nonzero direction in the complement of the two IV columns. More rotations of that fixed model cannot help. The all-rotation C++ collector checks for a well-conditioned linear certificate of this incompatibility in small free subspaces, returning `infeasible = TRUE`, `n_tried = 0` and the excluded rotation budget in `n_ruled_out`. `fSignRestr()` applies the same certificate to every parameter draw: a certified draw is skipped without spending `sr_rot` rotations and counted in `n_ruled_out`, and with `inference = 0`, where every draw shares the OLS covariance, a certified specification stops at once. Every bootstrap VAR or posterior draw must be checked separately: this OLS finding is not a claim that every draw is inadmissible.
 
 ### Replication code
+
+::: {.panel-tabset group="language"}
+
+## R
 
 ```{r}
 #| label: bianchi-sokol-figure4
@@ -218,6 +333,49 @@ fPlotIRF(
   facet_ncol   = 3
 )
 ```
+
+## Python
+
+```python
+CBS2022 = tm.load_data("CBS2022")
+
+us = CBS2022[(CBS2022["Date"] >= "1979-07-01") & (CBS2022["Date"] <= "2016-12-01")]
+
+y = us[["i_1YR", "BondYield", "lnRGDP", "CPI", "EBP"]]
+z = us[["MPshockSign", "CBIshockSign"]]
+
+# Shocks 1 and 2 are identified by the instruments. Column 1 identifies
+# shock 3, the adverse financial shock; demand and supply remain unrestricted.
+sign_financial = np.zeros((5, 3))
+sign_financial[:, 0] = [-1, 1, -1, -1, 1]
+
+bs_us = tm.fSignRestr(
+    y = y,
+    p = 12,
+    c = 1,
+    sign        = sign_financial,
+    instrument  = {"Z": z.to_numpy()},
+    nsteps      = 36,
+    ndraws      = 2000,
+    sr_hor      = 3,
+    sr_rot      = 10000,
+    conf        = [68, 90],
+    store_draws = False,
+    varnames    = ["1-year rate", "Bond yield", "Real GDP", "CPI", "EBP"],
+    seed        = 2022,
+)
+
+tm.fPlotIRF(
+    bs_us,
+    conf         = [68, 90],
+    scale        = 100,
+    shock        = 3,
+    facet_scales = "free_y",
+    facet_ncol   = 3,
+)
+```
+
+:::
 
 ## References
 

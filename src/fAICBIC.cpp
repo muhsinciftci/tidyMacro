@@ -3,44 +3,7 @@
 #include "fAICBIC.h"
 // [[Rcpp::depends(RcppArmadillo)]]
 
-// Internal C++ function (called from other C++ code)
-// Calls fVAR_cpp directly - no list overhead in the loop!
-AICBICResult fAICBIC_cpp(const arma::mat& y, int pmax, int c,
-                         Rcpp::Nullable<arma::mat> exog) {
-
-    const int T = y.n_rows;
-    const int N = y.n_cols;
-
-    int M = 0;
-    if (exog.isNotNull()) {
-        arma::mat exog_mat = Rcpp::as<arma::mat>(exog);
-        M = exog_mat.n_cols;
-    }
-
-    arma::vec aic(pmax);
-    arma::vec bic(pmax);
-    arma::vec hq(pmax);
-
-    for (int p = 1; p <= pmax; ++p) {
-        // Call fVAR_cpp directly - much faster than calling the R wrapper!
-        VARResult var_result = fVAR_cpp(y, p, c, exog);
-        const arma::mat& e = var_result.residuals;
-
-        double a = std::log(arma::det((e.t() * e) / T));
-        double b = (p * N * N + N + M) / static_cast<double>(T);
-
-        aic(p - 1) = a + 2.0 * b;
-        bic(p - 1) = a + std::log(static_cast<double>(T)) * b;
-        hq(p - 1)  = a + 2.0 * b * std::log(std::log(static_cast<double>(T)));
-    }
-
-    // Return results as struct
-    AICBICResult result;
-    result.aic = aic.index_min() + 1;  // Implicit conversion from arma::uword to int
-    result.bic = bic.index_min() + 1;  // Implicit conversion from arma::uword to int
-    result.hq = hq.index_min() + 1;    // Implicit conversion from arma::uword to int
-    return result;
-}
+// fAICBIC_cpp lives in fAICBIC_core.cpp (shared core).
 
 //' Determine Optimal Lag Order for VAR Model Using Information Criteria
 //'
@@ -84,7 +47,10 @@ AICBICResult fAICBIC_cpp(const arma::mat& y, int pmax, int c,
 Rcpp::List fAICBIC(const arma::mat& y, int pmax, int c,
                    Rcpp::Nullable<arma::mat> exog = R_NilValue) {
     // Call the C++ function
-    AICBICResult result = fAICBIC_cpp(y, pmax, c, exog);
+    arma::mat exog_mat;
+    if (exog.isNotNull()) exog_mat = Rcpp::as<arma::mat>(exog);
+    AICBICResult result = fAICBIC_cpp(y, pmax, c,
+                                      exog.isNotNull() ? &exog_mat : nullptr);
     
     // Return results as a list for R
     return Rcpp::List::create(

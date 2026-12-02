@@ -1,0 +1,91 @@
+[
+  {
+    "path": "inputs/y",
+    "type": "float64",
+    "dim": [
+      300,
+      3
+    ],
+    "file": "inputs__y.bin"
+  },
+  {
+    "path": "inputs/p",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "inputs__p.bin"
+  },
+  {
+    "path": "inputs/c",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "inputs__c.bin"
+  },
+  {
+    "path": "output/bootuhlig",
+    "type": "float64",
+    "dim": [
+      3,
+      13,
+      100
+    ],
+    "file": "output__bootuhlig.bin"
+  },
+  {
+    "path": "output/upper",
+    "type": "float64",
+    "dim": [
+      3,
+      13
+    ],
+    "file": "output__upper.bin"
+  },
+  {
+    "path": "output/lower",
+    "type": "float64",
+    "dim": [
+      3,
+      13
+    ],
+    "file": "output__lower.bin"
+  },
+  {
+    "path": "output/upper2",
+    "type": "float64",
+    "dim": [
+      3,
+      13
+    ],
+    "file": "output__upper2.bin"
+  },
+  {
+    "path": "output/lower2",
+    "type": "float64",
+    "dim": [
+      3,
+      13
+    ],
+    "file": "output__lower2.bin"
+  },
+  {
+    "path": "output/boot_beta",
+    "type": "float64",
+    "dim": [
+      3,
+      7,
+      100
+    ],
+    "file": "output__boot_beta.bin"
+  },
+  {
+    "path": "output/conf",
+    "type": "float64",
+    "dim": [
+      2
+    ],
+    "file": "output__conf.bin"
+  }
+]

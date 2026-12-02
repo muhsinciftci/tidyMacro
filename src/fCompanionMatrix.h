@@ -3,15 +3,7 @@
 
 #include <RcppArmadillo.h>
 // [[Rcpp::depends(RcppArmadillo)]]
-
-// Struct to hold companion matrix results
-struct CompanionMatrixResult {
-  arma::mat comp;  // Companion matrix (Np x Np)
-  int N;           // Number of variables in the VAR system
-};
-
-// Internal C++ function (for use in other C++ code)
-CompanionMatrixResult fCompanionMatrix_cpp(arma::mat beta, int c, int p);
+#include "fCompanionMatrix_core.h"  // CompanionMatrixResult, fCompanionMatrix_cpp
 
 // R wrapper function (for calling from R)
 Rcpp::List fCompanionMatrix(arma::mat beta, int c, int p);

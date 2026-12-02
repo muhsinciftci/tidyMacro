@@ -1,0 +1,32 @@
+[
+  {
+    "path": "inputs/bd",
+    "type": "data.frame",
+    "file": "inputs__bd.csv"
+  },
+  {
+    "path": "inputs/dg",
+    "type": "data.frame",
+    "file": "inputs__dg.csv"
+  },
+  {
+    "path": "output/a",
+    "type": "data.frame",
+    "file": "output__a.csv"
+  },
+  {
+    "path": "output/b",
+    "type": "data.frame",
+    "file": "output__b.csv"
+  },
+  {
+    "path": "output/c",
+    "type": "data.frame",
+    "file": "output__c.csv"
+  },
+  {
+    "path": "output/d",
+    "type": "data.frame",
+    "file": "output__d.csv"
+  }
+]
