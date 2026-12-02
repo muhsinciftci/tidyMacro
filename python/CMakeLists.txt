@@ -23,6 +23,24 @@ find_package(nanobind CONFIG REQUIRED)
 find_path(ARMADILLO_INCLUDE_DIR armadillo
   HINTS ENV ARMADILLO_ROOT ENV HOMEBREW_PREFIX
   PATH_SUFFIXES include)
+# Fallback for machines with R but no system Armadillo: RcppArmadillo ships
+# the same headers (newer releases keep them under current/ or legacy/).
+if(NOT ARMADILLO_INCLUDE_DIR)
+  find_program(RSCRIPT_EXECUTABLE Rscript)
+  if(RSCRIPT_EXECUTABLE)
+    execute_process(
+      COMMAND "${RSCRIPT_EXECUTABLE}" -e "cat(system.file('include', package = 'RcppArmadillo'))"
+      OUTPUT_VARIABLE _rcpparma_inc OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+    if(_rcpparma_inc)
+      find_path(ARMADILLO_INCLUDE_DIR armadillo_bits/config.hpp
+        PATHS "${_rcpparma_inc}/current" "${_rcpparma_inc}"
+        NO_DEFAULT_PATH)
+      if(ARMADILLO_INCLUDE_DIR)
+        message(STATUS "Using Armadillo headers from RcppArmadillo: ${ARMADILLO_INCLUDE_DIR}")
+      endif()
+    endif()
+  endif()
+endif()
 if(NOT ARMADILLO_INCLUDE_DIR)
   message(FATAL_ERROR "Armadillo headers not found (brew install armadillo / "
                       "apt install libarmadillo-dev / dnf install armadillo-devel), "
@@ -30,6 +48,16 @@ if(NOT ARMADILLO_INCLUDE_DIR)
 endif()
 set(ARMADILLO_INCLUDE_DIRS ${ARMADILLO_INCLUDE_DIR})
 find_package(LAPACK REQUIRED)   # also finds BLAS
+# AppleClang has no bundled OpenMP runtime; point CMake at Homebrew's libomp
+# (or the one R's macOS toolchain installs) when it is there.
+if(APPLE AND NOT DEFINED OpenMP_ROOT)
+  foreach(_omp /opt/homebrew/opt/libomp /usr/local/opt/libomp)
+    if(EXISTS "${_omp}/include/omp.h")
+      set(OpenMP_ROOT "${_omp}")
+      break()
+    endif()
+  endforeach()
+endif()
 find_package(OpenMP)   # optional: without it the horizon loops run serially
 
 # ---------------------------------------------------------------------------
