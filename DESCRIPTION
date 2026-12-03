@@ -2,7 +2,7 @@ Package: tidyMacro
 Type: Package
 Title: Structural Vector Autoregressions and Local Projections via 'C++'
 Version: 1.2.0
-Date: 2026-10-22
+Date: 2026-12-03
 Encoding: UTF-8
 Authors@R: person("Muhsin", "Ciftci", email = "farmer.muhsin@gmail.com",
                   role = c("aut", "cre", "cph"))
