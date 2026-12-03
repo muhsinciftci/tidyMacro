@@ -22,7 +22,7 @@ trap 'rm -rf "$WORK"' EXIT
 cd "$WORK"
 
 fetch() {  # name sha256
-  curl -fsSL -o "$1.tar.xz" "${URL}/$1-${LLVM_VERSION}.src.tar.xz"
+  curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors -o "$1.tar.xz" "${URL}/$1-${LLVM_VERSION}.src.tar.xz"
   echo "$2  $1.tar.xz" | shasum -a 256 -c -
   mkdir "$1" && tar -xJf "$1.tar.xz" -C "$1" --strip-components=1
 }
