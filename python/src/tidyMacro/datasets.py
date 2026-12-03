@@ -19,6 +19,11 @@ from importlib import resources
 
 import pandas as pd
 
+# pandas < 3 parses floats inexactly by default; pandas 3 parses them exactly
+# and deprecates `float_precision`.
+_EXACT_FLOATS = ({"float_precision": "round_trip"}
+                 if int(pd.__version__.split(".")[0]) < 3 else {})
+
 __all__ = ["list_datasets", "load_data", "data_help"]
 
 
@@ -52,7 +57,7 @@ def load_data(name: str) -> pd.DataFrame:
     with resources.files("tidyMacro").joinpath(f"data/{name}.csv.gz").open("rb") as fh:
         with gzip.open(fh, "rt", encoding="utf-8") as txt:
             df = pd.read_csv(txt, dtype=str_cols, keep_default_na=False, na_values=[""],
-                             float_precision="round_trip")
+                             **_EXACT_FLOATS)
     for c in cols:
         nm, t = c["name"], c["type"]
         if t == "double":

@@ -23,6 +23,9 @@ import tidyMacro as tm
 
 REF = Path(__file__).parent / "reference"
 RTOL, ATOL = 1e-9, 1e-11
+# exact float parsing: needs `float_precision` before pandas 3 (deprecated there)
+EXACT_FLOATS = ({"float_precision": "round_trip"}
+                if int(pd.__version__.split(".")[0]) < 3 else {})
 
 
 # ---------------------------------------------------------------------------
@@ -33,7 +36,7 @@ def load_case(name: str) -> dict:
     out = {}
     for e in json.loads((d / "manifest.json").read_text()):
         if e["type"] == "data.frame":
-            v = pd.read_csv(d / e["file"], float_precision="round_trip")
+            v = pd.read_csv(d / e["file"], **EXACT_FLOATS)
         elif e["type"] in ("character", "logical"):
             v = e["value"]
         else:
