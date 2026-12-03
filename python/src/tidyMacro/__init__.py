@@ -60,7 +60,12 @@ from .fSetTidyMacroTheme import (fSetTidyMacroTheme, scale_color_tidyMacro,
                                  scale_colour_tidyMacro, scale_fill_tidyMacro,
                                  tidyMacro_colors, tidyMacro_pal)
 
-__version__ = "0.1.0.dev0"
+# Single source of truth: the version in python/pyproject.toml.
+try:
+    from importlib.metadata import PackageNotFoundError as _PNF, version as _version
+    __version__ = _version("tidyMacro")
+except _PNF:                      # running from a source tree without install
+    __version__ = "0+unknown"
 
 __all__ = [
     "fLagMakerMatrix", "fVAR", "fWoldIRF", "fCholeskyIRF", "fFEVDChol",
