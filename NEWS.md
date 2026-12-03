@@ -1,4 +1,4 @@
-# tidyMacro (development version)
+# tidyMacro 1.2.0
 
 ## Internal
 
