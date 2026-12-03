@@ -3,6 +3,8 @@ and the R API (it may use only arma::, std:: and the tm_* helpers of
 src/tm_platform.h). This guards the shared core against R-only code."""
 
 import re
+
+import pytest
 from pathlib import Path
 
 SRC = Path(__file__).resolve().parents[2] / "src"
@@ -22,6 +24,8 @@ def core_files():
 
 
 def test_core_files_are_rcpp_free():
+    if not (CMAKE.exists() and SRC.is_dir()):
+        pytest.skip("C++ sources not available (installed-wheel test run)")
     bad = []
     for f in core_files():
         for i, line in enumerate(f.read_text().splitlines(), 1):
