@@ -58,8 +58,10 @@ before-all = "dnf install -y epel-release && dnf install -y armadillo-devel open
 environment = { CMAKE_ARGS = "-DBLA_VENDOR=OpenBLAS" }
 
 [tool.cibuildwheel.macos]
-# Armadillo headers and libomp from Homebrew; BLAS/LAPACK from Apple's
-# Accelerate. The deployment target follows the runner's macOS version,
-# as Homebrew's libomp is built for it (delocate bundles libomp).
-before-all = "brew install armadillo libomp"
-environment = { MACOSX_DEPLOYMENT_TARGET = "$(sw_vers -productVersion | cut -d. -f1).0", ARMADILLO_ROOT = "$(brew --prefix armadillo)", OpenMP_ROOT = "$(brew --prefix libomp)" }
+# Armadillo headers from Homebrew; BLAS/LAPACK from Apple's Accelerate.
+# libomp is built from source for macOS 11 (ci/build_libomp.sh): Homebrew's
+# libomp requires the runner's macOS (15), which delocate would then impose
+# on the wheels. delocate bundles libomp into the wheel.
+before-all = "brew install armadillo ninja && bash {package}/ci/build_libomp.sh /tmp/tidymacro-libomp"
+environment = { MACOSX_DEPLOYMENT_TARGET = "11.0", ARMADILLO_ROOT = "$(brew --prefix armadillo)", OpenMP_ROOT = "/tmp/tidymacro-libomp" }
+repair-wheel-command = "delocate-wheel --require-archs {delocate_archs} --require-target-macos-version 11.0 -w {dest_dir} -v {wheel}"

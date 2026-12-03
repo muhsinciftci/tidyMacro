@@ -49,8 +49,10 @@ endif()
 set(ARMADILLO_INCLUDE_DIRS ${ARMADILLO_INCLUDE_DIR})
 find_package(LAPACK REQUIRED)   # also finds BLAS
 # AppleClang has no bundled OpenMP runtime; point CMake at Homebrew's libomp
-# (or the one R's macOS toolchain installs) when it is there.
-if(APPLE AND NOT DEFINED OpenMP_ROOT)
+# (or the one R's macOS toolchain installs) when it is there. An OpenMP_ROOT
+# given as a CMake or environment variable wins (the wheels use their own
+# libomp, see ci/build_libomp.sh).
+if(APPLE AND NOT DEFINED OpenMP_ROOT AND NOT DEFINED ENV{OpenMP_ROOT})
   foreach(_omp /opt/homebrew/opt/libomp /usr/local/opt/libomp)
     if(EXISTS "${_omp}/include/omp.h")
       set(OpenMP_ROOT "${_omp}")

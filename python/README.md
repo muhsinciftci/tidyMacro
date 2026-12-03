@@ -101,7 +101,7 @@ R stay 1-based (`fFEVDChol(irf, shock=2)`, `cumulate=[1]`, `var_idx=2`,
 pip install tidyMacro            # add [plot] for the plotnine plots
 ```
 
-Wheels for Linux (x86_64, aarch64) and macOS (Apple Silicon, Intel), Python
+Wheels for Linux (x86_64, aarch64) and macOS 11 or later (Apple Silicon, Intel), Python
 >= 3.10. On other platforms, build from source.
 
 ## Build from source
