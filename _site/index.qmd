@@ -24,10 +24,10 @@ tidyMacro is an R and Python package for fast estimation and identification of S
 
 ## One C++ core, two languages
 
-The estimators are written once, in C++ with the Armadillo linear algebra library. The R package and the Python package are both thin interfaces to this one core:
+The estimators are written once, in C++ with the [Armadillo](https://arma.sourceforge.net/) linear algebra library. The R package and the Python package are both thin interfaces to this one core:
 
-- **R:** the core is bound with Rcpp/RcppArmadillo.
-- **Python:** the same C++ files are compiled with nanobind.
+- **R:** the core is bound with [Rcpp](https://www.rcpp.org/) and [RcppArmadillo](https://github.com/RcppCore/RcppArmadillo).
+- **Python:** the same C++ files are compiled with [nanobind](https://github.com/wjakob/nanobind).
 
 No estimator is written twice, so a model gives the same numbers in R and in Python: point estimates, standard errors, local projections, decompositions and the sign-restriction draws (for the same `seed`). Bootstrap bands agree up to Monte Carlo error, because each language draws from its own random number generator. Every function has the same name and arguments in both languages, and the Python package is tested against reference outputs of the R package.
 
@@ -148,24 +148,38 @@ or in LaTeX:
 
 ## Installation
 
+The stable releases are on [CRAN](https://cran.r-project.org/package=tidyMacro) (R) and [PyPI](https://pypi.org/project/tidyMacro/) (Python). The most recent development version, with the latest features and fixes, is on [GitHub](https://github.com/muhsinciftci/tidyMacro).
+
 ::: {.panel-tabset group="language"}
 
 ## R
 
 ```{r, eval=FALSE}
-# install.packages("devtools")
-devtools::install_github("muhsinciftci/tidyMacro")
+# Stable release from CRAN
+install.packages("tidyMacro")
+
+# Most recent development version from GitHub
+# install.packages("remotes")
+remotes::install_github("muhsinciftci/tidyMacro")
 ```
+
+The GitHub version compiles C++ code: on Windows it needs [Rtools](https://cran.r-project.org/bin/windows/Rtools/), on macOS the Xcode command line tools (`xcode-select --install`).
 
 ## Python
 
-```python
-# From PyPI
-pip install "tidyMacro[plot]"     # [plot] adds plotnine for the plots
+```bash
+# Stable release from PyPI (prebuilt wheels: Linux and macOS 11+, Python >= 3.10)
+pip install tidyMacro
+pip install "tidyMacro[plot]"     # with plotnine for the plots
 
-# Development version from GitHub (compiles the C++ core: needs a C++17
-# compiler, CMake and the Armadillo headers, e.g. brew install armadillo)
+# Most recent development version from GitHub
 pip install "git+https://github.com/muhsinciftci/tidyMacro.git#subdirectory=python"
+```
+
+The GitHub version compiles the C++ core. It needs a C++17 compiler, CMake (3.18 or later), the Armadillo headers and BLAS/LAPACK, for example `brew install armadillo libomp` (macOS) or `apt install libarmadillo-dev liblapack-dev` (Debian/Ubuntu). OpenMP is optional; without it the code runs on one thread. There are no Windows wheels yet.
+
+```python
+import tidyMacro as tm
 ```
 
 :::

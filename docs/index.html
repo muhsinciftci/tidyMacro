@@ -377,10 +377,10 @@ div.csl-indent {
 <p>tidyMacro is an R and Python package for fast estimation and identification of Structural Vector Autoregressions (SVAR) and Local Projections (LP).</p>
 <section id="one-c-core-two-languages" class="level2">
 <h2 class="anchored" data-anchor-id="one-c-core-two-languages">One C++ core, two languages</h2>
-<p>The estimators are written once, in C++ with the Armadillo linear algebra library. The R package and the Python package are both thin interfaces to this one core:</p>
+<p>The estimators are written once, in C++ with the <a href="https://arma.sourceforge.net/">Armadillo</a> linear algebra library. The R package and the Python package are both thin interfaces to this one core:</p>
 <ul>
-<li><strong>R:</strong> the core is bound with Rcpp/RcppArmadillo.</li>
-<li><strong>Python:</strong> the same C++ files are compiled with nanobind.</li>
+<li><strong>R:</strong> the core is bound with <a href="https://www.rcpp.org/">Rcpp</a> and <a href="https://github.com/RcppCore/RcppArmadillo">RcppArmadillo</a>.</li>
+<li><strong>Python:</strong> the same C++ files are compiled with <a href="https://github.com/wjakob/nanobind">nanobind</a>.</li>
 </ul>
 <p>No estimator is written twice, so a model gives the same numbers in R and in Python: point estimates, standard errors, local projections, decompositions and the sign-restriction draws (for the same <code>seed</code>). Bootstrap bands agree up to Monte Carlo error, because each language draws from its own random number generator. Every function has the same name and arguments in both languages, and the Python package is tested against reference outputs of the R package.</p>
 <p>On the replication pages each code chunk has an <strong>R</strong> and a <strong>Python</strong> tab; the results shown are computed with R.</p>
@@ -534,22 +534,30 @@ div.csl-indent {
 </section>
 <section id="installation" class="level2">
 <h2 class="anchored" data-anchor-id="installation">Installation</h2>
+<p>The stable releases are on <a href="https://cran.r-project.org/package=tidyMacro">CRAN</a> (R) and <a href="https://pypi.org/project/tidyMacro/">PyPI</a> (Python). The most recent development version, with the latest features and fixes, is on <a href="https://github.com/muhsinciftci/tidyMacro">GitHub</a>.</p>
 <div class="tabset-margin-container"></div><div class="panel-tabset" data-group="language">
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">Python</a></li></ul>
 <div class="tab-content" data-group="language">
 <div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># install.packages("devtools")</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>devtools<span class="sc">::</span><span class="fu">install_github</span>(<span class="st">"muhsinciftci/tidyMacro"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Stable release from CRAN</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"tidyMacro"</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Most recent development version from GitHub</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># install.packages("remotes")</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>remotes<span class="sc">::</span><span class="fu">install_github</span>(<span class="st">"muhsinciftci/tidyMacro"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
+<p>The GitHub version compiles C++ code: on Windows it needs <a href="https://cran.r-project.org/bin/windows/Rtools/">Rtools</a>, on macOS the Xcode command line tools (<code>xcode-select --install</code>).</p>
 </div>
 <div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># From PyPI</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>pip install <span class="st">"tidyMacro[plot]"</span>     <span class="co"># [plot] adds plotnine for the plots</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Development version from GitHub (compiles the C++ core: needs a C++17</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co"># compiler, CMake and the Armadillo headers, e.g. brew install armadillo)</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>pip install <span class="st">"git+https://github.com/muhsinciftci/tidyMacro.git#subdirectory=python"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Stable release from PyPI (prebuilt wheels: Linux and macOS 11+, Python &gt;= 3.10)</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install tidyMacro</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="st">"tidyMacro[plot]"</span>     <span class="co"># with plotnine for the plots</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Most recent development version from GitHub</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="st">"git+https://github.com/muhsinciftci/tidyMacro.git#subdirectory=python"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The GitHub version compiles the C++ core. It needs a C++17 compiler, CMake (3.18 or later), the Armadillo headers and BLAS/LAPACK, for example <code>brew install armadillo libomp</code> (macOS) or <code>apt install libarmadillo-dev liblapack-dev</code> (Debian/Ubuntu). OpenMP is optional; without it the code runs on one thread. There are no Windows wheels yet.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> tidyMacro <span class="im">as</span> tm</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </div>
