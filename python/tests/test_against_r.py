@@ -200,7 +200,10 @@ def test_qnorm_is_r_qnorm():
     r = [0.99445788320975348, 1.6448536269514715, 1.9599639845400536,
          2.5758293035488999, -6.3613409024040557]
     p = [0.5 * (1 + c / 100) for c in (68, 90, 95, 99)] + [1e-10]
-    assert [tm._core.qnorm(x) for x in p] == r
+    # Bit-identical on x86_64; on ARM (aarch64, Apple Silicon) the compiler's
+    # fused multiply-add can move the tail branch (p = 1e-10) by one ulp.
+    np.testing.assert_array_max_ulp(np.array([tm._core.qnorm(x) for x in p]),
+                                    np.array(r), maxulp=2)
 
 
 # ---------------------------------------------------------------------------
@@ -964,13 +967,13 @@ def test_lpdid():
 # ---------------------------------------------------------------------------
 # plot data: fPlotHistDec / fPlotVarDec / fPlotNLLP (return_data) and drawing
 # ---------------------------------------------------------------------------
-def _same_frame(py: pd.DataFrame, r: pd.DataFrame, what: str):
+def _same_frame(py: pd.DataFrame, r: pd.DataFrame, what: str, **tol):
     assert list(py.columns) == list(r.columns), (what, list(py.columns), list(r.columns))
     assert len(py) == len(r), what
     for col in py.columns:
         if pd.api.types.is_numeric_dtype(r[col]) and not isinstance(py[col].dtype,
                                                                     pd.CategoricalDtype):
-            close(py[col], r[col], f"{what}:{col}")
+            close(py[col], r[col], f"{what}:{col}", **tol)
         else:
             assert _strs(py[col]) == _strs(r[col]), f"{what}:{col}"
 
@@ -1010,7 +1013,9 @@ def test_plot_data():
         "nllp_two": tm.fPlotNLLP(st, s2, variables=["FFR", "GDP"], return_data=True),
     }
     for nm, d in out.items():
-        _same_frame(d, c[f"output/{nm}"], nm)
+        # nonlinear-LP bands carry HAC SEs: NLLP tolerance, as in test_nllp
+        tol = dict(rtol=NLLP_RTOL, atol=NLLP_ATOL) if nm.startswith("nllp") else {}
+        _same_frame(d, c[f"output/{nm}"], nm, **tol)
     with pytest.raises(ValueError, match="same type, components and conf"):
         tm.fPlotNLLP(st, sg)
     with pytest.raises(ValueError, match="shock must be between 1 and 3"):
