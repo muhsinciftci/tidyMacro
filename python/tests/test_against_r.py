@@ -613,12 +613,14 @@ def test_boot_ivinv_and_ivrec():
                                   unit=True, size=0.25, unit_var=2, seed=4)
     np.testing.assert_allclose(b["median"][1, 0], 0.25)
     close(b["median"][1, 0], c["output/b2/median"][1, 0])
-    # same seed => same draws, whatever the number of threads
+    # same seed => same draws, whatever the number of threads. Not bit-for-bit:
+    # with macOS Accelerate, BLAS results can differ by 1 ulp from run to run
+    # even at a fixed thread count; a different draw would differ far more.
     d1 = tm.fBootstrapIVInvertible(y, instr, v, 40, 2, 1, 4, store_draws=True,
                                    n_threads=1, seed=11)
     d2 = tm.fBootstrapIVInvertible(y, instr, v, 40, 2, 1, 4, store_draws=True,
                                    n_threads=2, seed=11)
-    np.testing.assert_array_equal(d1["draws"], d2["draws"])
+    np.testing.assert_allclose(d1["draws"], d2["draws"], rtol=1e-14, atol=1e-15)
 
     r = load_case("boot_ivrec")
     noise, delta = r["inputs/noise"], r["inputs/delta"]
