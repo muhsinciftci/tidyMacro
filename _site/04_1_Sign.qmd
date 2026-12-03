@@ -1,0 +1,509 @@
+---
+title: "Identification via sign restrictions"
+editor: visual
+bibliography: references.bib
+editor_options:
+  chunk_output_type: console
+---
+
+```{r, include=FALSE}
+knitr::opts_chunk$set(
+  collapse  = TRUE,
+  comment   = "#>",
+  out.width = "100%"
+)
+```
+
+## The identification problem
+
+The reduced-form residuals of VAR: $u_t$ are a linear combination of orthogonal structural shocks $\varepsilon_t$ with unit variance, so their covariance matrix is
+
+$$\Sigma_u = \mathbb{E}\left[u_t u_t'\right] = B\,\mathbb{E}\left[\varepsilon_t \varepsilon_t'\right] B' = BB'.$$
+
+Identification amounts to finding a $B$ that satisfies $\Sigma_u = BB'$. Because $\Sigma_u$ is symmetric it delivers only $k(k+1)/2$ independent equations for the $k^2$ unknowns in $B$, so the system is underdetermined. The shortfall has a clean geometric structure: fix any $B_0$ with $\Sigma_u = B_0B_0'$, and for any orthogonal $Q$ with $QQ' = I_k$,
+
+$$(B_0Q)(B_0Q)' = B_0\,\underbrace{QQ'}_{=\,I_k}\,B_0' = B_0B_0' = \Sigma_u .$$
+
+The solution set is therefore the whole orbit $\{B_0Q : QQ' = I_k\}$, with $k(k-1)/2$ free parameters. **Every identification scheme is a rule for picking one** $Q$. The data pin down the shape of the residual covariance ellipse but not the directions of the structural axes inside it; identification anchors those directions.
+
+------------------------------------------------------------------------
+
+## Sign restrictions[^1]
+
+[^1]: Sign restrictions mostly follow from the MATLAB Toolbox of Cesa-Bianchi: <https://ambrogiocesabianchi.com/var-toolbox.html>
+
+Zero restrictions can be motivated by theory, but theory rarely implies them directly, and the implied zeros are often hard to defend. Sign restrictions exploit a weaker prior: beliefs about the *sign* that certain shocks should have on certain variables [@faust1998; @canova2002; @uhlig2005]. The restrictions narrow the parameter space without selecting a unique structural model, so sign-restricted VARs are **set-identified**.
+
+The algorithm has three steps.
+
+1.  **Draw an orthogonal matrix** $Q_j$. Generated as the QR factorization of a $k \times k$ matrix of i.i.d. standard normals, with the sign of each column of $Q$ flipped so that the corresponding diagonal element of $R$ is positive. That normalization makes the factorization unique and spreads draws uniformly over the rotation group (Haar measure).
+
+2.  **Form a candidate impact matrix.** Let $\Sigma_u = PP'$ be the Cholesky factorization. Then $$\Sigma_u = PP' = PQ_jQ_j'P' = \underbrace{(PQ_j)}_{B_j}\underbrace{(PQ_j)'}_{B_j'},$$ so $B_j = PQ_j$ solves the identification problem for any orthogonal $Q_j$. The implied shocks $\varepsilon_{jt} = B_j^{-1}u_t$ are orthogonal with unit variance, since $B_j^{-1}\Sigma_u(B_j^{-1})' = I_k$. Note $B_j$ is no longer triangular.
+
+3.  **Check the restrictions.** Retain $B_j$ if the implied impulse responses satisfy the imposed signs over the constrained horizons; otherwise discard and draw again.
+
+After collecting many accepted draws you have a distribution of $B_j$, and of the implied impulse responses, variance decompositions and historical decompositions, that summarizes the *identified set*.
+
+::: callout-note
+## Set identification versus point identification
+
+Cholesky and long-run schemes are point-identified: a unique $B$ satisfies the restrictions, and the only source of uncertainty is sampling variability. Sign restrictions are set-identified: many $B_j$ are simultaneously consistent with the restrictions and the data, and they represent genuinely different structural models. Two consequences follow.
+
+First, the median response across accepted draws need not converge to a unique value as $T \to \infty$, because the identified set remains non-singleton even in the population. It describes the *location of the identified set*, not a point estimate of a structural parameter.
+
+Second, the width of a credible band reflects both sampling uncertainty **and** the width of the identified set. The two cannot be disentangled without further restrictions [@arias2018; @giacomini2021].
+:::
+
+### Inference
+
+Parameter uncertainty for sign-restricted models is handled the Bayesian way, following @uhlig2005. The prior over $(\Phi, \Sigma_u)$ is conjugate Normal-inverse-Wishart, which yields a closed-form posterior in the same family. For each accepted draw $d$:
+
+1.  Draw $\Sigma_u^{(d)}$ from the marginal inverse-Wishart posterior.
+2.  Conditional on $\Sigma_u^{(d)}$, draw $\Phi^{(d)}$ from the normal conditional posterior.
+3.  Compute the Cholesky factor $P^{(d)}$ and draw a Haar-uniform $Q_j$.
+4.  Form $B_j^{(d)} = P^{(d)}Q_j$ and check the sign restrictions.
+5.  Retain if satisfied; otherwise return to step 3.
+
+Steps 1–2 run only when `inference = 1`. With `inference = 0` the reduced form stays at its OLS values and only steps 3–5 execute, so the spread of accepted draws reflects identification uncertainty alone. Frequentist alternatives exist [@granziera2018; @giacomini2021] but are not implemented here, and in set-identified models Bayesian and frequentist inference do not coincide even asymptotically, because the prior on $Q$ is never updated by the data [@moon2012].
+
+------------------------------------------------------------------------
+
+## Setup
+
+::: {.panel-tabset group="language"}
+
+## R
+
+```{r}
+#| label: setup
+library(tidyverse)
+library(tidyMacro)
+
+theme_set(fThemeTidyMacro())
+```
+
+## Python
+
+```python
+import numpy as np
+import pandas as pd
+import plotnine as p9
+import tidyMacro as tm
+
+tm.fSetTidyMacroTheme()
+```
+
+:::
+
+This helper turns a data tibble into the numeric matrix the estimator expects.
+
+::: {.panel-tabset group="language"}
+
+## R
+
+```{r}
+#| label: helpers
+
+# Drop the date column and hand the estimator a plain T x k matrix.
+as_var_matrix <- function(data) {data |> select(-Date) |> as.matrix()}
+```
+
+## Python
+
+```python
+# Drop the date column and hand the estimator a plain T x k matrix.
+def as_var_matrix(data):
+    return data.drop(columns="Date").to_numpy()
+```
+
+:::
+
+------------------------------------------------------------------------
+
+## Uhlig (2005): sign restrictions
+
+What are the effects of monetary policy on output? @uhlig2005 revisits the question with a deliberately agnostic approach: rather than timing assumptions or long-run restrictions, he imposes only sign restrictions that capture conventional wisdom about monetary transmission, and lets the data speak about output.
+
+The model is a VAR(12) with a constant on monthly US data, 1965m1–2003m12, in six variables: real GDP (log, interpolated to monthly), the GDP deflator (log), a commodity price index (log), total reserves (log), non-borrowed reserves (log) and the federal funds rate (percent). Log-level variables are scaled by 100 so every response reads in percent.
+
+::: {.panel-tabset group="language"}
+
+## R
+
+```{r}
+#| label: uhlig-data
+
+data(Uhlig2005)
+
+uhlig <- Uhlig2005 |>
+  mutate(across(-c(Date, `Fed. Funds Rate`), \(x) 100 * x))
+
+uhlig |> head(3)
+```
+
+## Python
+
+```python
+Uhlig2005 = tm.load_data("Uhlig2005")
+
+uhlig = Uhlig2005.copy()
+scale_cols = uhlig.columns.drop(["Date", "Fed. Funds Rate"])
+uhlig[scale_cols] = 100 * uhlig[scale_cols]
+
+uhlig.head(3)
+```
+
+:::
+
+A contractionary shock raises the funds rate and lowers the price level, commodity prices and non-borrowed reserves for six months. Real GDP, the variable of interest, and total reserves are left free. That is the whole point of the exercise: no restriction is placed on the response the paper is asking about. Package design: **Rows are variables, columns are shocks. +1 the response must be non-negative, -1 non-positive, 0 unrestricted (not zero restriction).**
+
+::: {.panel-tabset group="language"}
+
+## R
+
+```{r}
+#| label: uhlig-sign
+
+# `ff_rate` is the matching address on the row side: rows follow the data
+ff_rate <- 6
+
+# The address of the shock: which column of `sign` carries the monetary policy restrictions, and therefore which structural shock is the monetary policy shock. Nothing makes column 1 special; the sign pattern written into it is what does the identifying.
+
+mp_shock <- 1
+
+sign_uhlig <- matrix(0, nrow = 6, ncol = 6, dimnames = list(names(uhlig)[-1], NULL))
+
+sign_uhlig[, mp_shock] <- c(
+    `Real GDP`               =  0,
+    `GDP Deflator`           = -1,
+    `Commodity Price Idx.`   = -1,
+    `Total Reserves`         =  0,
+    `Non-Borrowed Reserves`  = -1,
+    `Fed. Funds Rate`        =  1
+)
+
+sign_uhlig[, , drop = FALSE]
+```
+
+## Python
+
+```python
+# `ff_rate` is the matching address on the row side: rows follow the data
+ff_rate = 6
+
+# The address of the shock: which column of `sign` carries the monetary policy restrictions, and therefore which structural shock is the monetary policy shock. Nothing makes column 1 special; the sign pattern written into it is what does the identifying.
+
+mp_shock = 1
+
+varnames = list(uhlig.columns.drop("Date"))
+sign_uhlig = np.zeros((6, 6))
+
+sign_uhlig[:, mp_shock - 1] = [
+     0,   # Real GDP
+    -1,   # GDP Deflator
+    -1,   # Commodity Price Idx.
+     0,   # Total Reserves
+    -1,   # Non-Borrowed Reserves
+     1,   # Fed. Funds Rate
+]
+
+pd.DataFrame(sign_uhlig, index=varnames, columns=range(1, 7))
+```
+
+:::
+
+Only the first column carries non-zero entries; the other five shocks are left unrestricted. `sr_hor = 6` enforces the restrictions at horizons $h = 0,\dots,5$.
+
+*The monetary policy shock sits in the first column purely as a labeling convention.* Rows are ordered, because they follow the variables in the data, which is why the funds rate appears in row 6; columns are not, because sign restrictions impose no recursive ordering on the shocks, so shock 1 is "monetary policy" only in the sense that the sign pattern we wrote into that column is the one we are willing to defend for a monetary policy shock.
+
+::: {.panel-tabset group="language"}
+
+## R
+
+```{r}
+#| label: uhlig-fit
+
+sr_uhlig <- fSignRestr(
+  as_var_matrix(uhlig), 
+  p = 12, 
+  c = 1, 
+  sign      = sign_uhlig,
+  store_draws = TRUE, # keep the draws: the 25 bp normalisation below needs them
+  nsteps    = 60,   # 5-year horizon, impact included
+  ndraws    = 500,  # accepted draws
+  sr_hor    = 6,    # restrictions bind at horizons 0-5
+  conf      = c(68, 90),  # 68% is the paper's convention; 90% also reported
+  inference = 1,    # draw the reduced form from the posterior
+  seed      = 42
+)
+```
+
+## Python
+
+```python
+sr_uhlig = tm.fSignRestr(
+    as_var_matrix(uhlig),
+    p = 12,
+    c = 1,
+    sign        = sign_uhlig,
+    store_draws = True,      # keep the draws: the 25 bp normalisation below needs them
+    nsteps      = 60,        # 5-year horizon, impact included
+    ndraws      = 500,       # accepted draws
+    sr_hor      = 6,         # restrictions bind at horizons 0-5
+    conf        = [68, 90],  # 68% is the paper's convention; 90% also reported
+    inference   = 1,         # draw the reduced form from the posterior
+    varnames    = varnames,
+    seed        = 42,
+)
+```
+
+:::
+
+::: {.panel-tabset group="language"}
+
+## R
+
+```{r}
+#| label: fig-uhlig
+#| fig-cap: "Responses to a contractionary monetary policy shock identified by sign restrictions. Element-wise median with 68% and 90% credible bands across 500 accepted draws. Six-variable VAR(12) with constant, monthly US data 1965m1-2003m12. Replicates Figure 6 of Uhlig (2005)."
+
+fPlotIRF(sr_uhlig, conf = c(68, 90), shock = mp_shock, facet_ncol = 2)
+```
+
+## Python
+
+```python
+tm.fPlotIRF(sr_uhlig, conf=[68, 90], shock=mp_shock, facet_ncol=2)
+```
+
+:::
+
+The key finding is that the output response is ambiguous. The restricted variables behave as assumed (the funds rate rises, prices and non-borrowed reserves fall), but the real GDP band spans both positive and negative values throughout. Under minimal identifying restrictions the data do not deliver a clear verdict on the output effects of monetary policy.
+
+`conf` accepts several coverage levels at once. The package default is 90%; both @uhlig2005 and @antolindiaz2018 use 68%, which is requested explicitly here; asking for `c(68, 90)` adds the wider band and leaves `IRinf`/`IRsup` at the first level, so existing code is unaffected. All requested bands are computed together in C++, including when `store_draws = FALSE`. Every requested level is stored in `sr_uhlig$bands`, and `fIRF()` / `fPlotIRF()` refuse to draw a level that was not requested rather than silently showing the wrong coverage.
+
+Two things are worth keeping straight when reading the figure. The restricted responses carry their imposed sign over $h = 0,\dots,5$ *by construction*; their behaviour at longer horizons, and the whole path of real GDP, is governed by the estimated reduced-form dynamics. And the bands are not confidence intervals around a point estimate: they summarize identification uncertainty and, because `inference = 1`, sampling uncertainty as well.
+
+### A 25 basis point monetary policy shock (optional)
+
+The responses above are to a one-standard-deviation shock, whose size in basis points differs from draw to draw. Policy questions are usually asked per 25 basis points. The funds rate is in percent, so `size = 0.25` rescales every accepted draw until the funds rate rises by exactly 25 basis points on impact [unit effect normalisation, @stockwatson2018]:
+
+::: {.panel-tabset group="language"}
+
+## R
+
+```{r}
+#| label: fig-uhlig-25bp
+#| fig-cap: "Responses to a 25 basis point contractionary monetary policy shock (funds rate +0.25 on impact). Every accepted draw is scaled by its own impact response of the funds rate; median and 68%/90% credible bands of the normalised draws."
+
+fPlotIRF(
+  sr_uhlig,
+  conf       = c(68, 90),
+  shock      = mp_shock,
+  normalize  = list(variable = "Fed. Funds Rate", size = 0.25),
+  facet_ncol = 2
+)
+```
+
+## Python
+
+```python
+tm.fPlotIRF(
+    sr_uhlig,
+    conf       = [68, 90],
+    shock      = mp_shock,
+    normalize  = {"variable": "Fed. Funds Rate", "size": 0.25},
+    facet_ncol = 2,
+)
+```
+
+:::
+
+Three points distinguish this from simply rescaling the figure above:
+
+- **Median of ratios.** The median and bands are recomputed from the normalised draws stored in `IRall`, so the fit needs `store_draws = TRUE`. Multiplying `IRmed` by a constant would be wrong: the median of the ratios is not the ratio of the medians.
+- **The denominator stays away from zero.** The funds rate is restricted to rise on impact, so its impact response is positive in every accepted draw. Normalising on an unrestricted variable can divide by impact responses close to zero or of either sign; `fIRF()` then stops (zero) or warns (sign changes) and reports how many draws are affected.
+- **The prior changes.** A uniform (Haar) prior over rotations is not uniform over normalised impulse responses, so the bands differ in shape, not only in scale, from the one-standard-deviation bands [@baumeister2015].
+
+The tails show the second point at work. The restriction only requires the funds rate not to fall, so some accepted draws barely move it: in about 5% of them it rises by less than 5 basis points on impact, and scaling those draws to 25 basis points multiplies all their responses by more than five. That is why the 90% bands widen much more than the 68% bands. The real GDP band still straddles zero: the normalisation changes the units of the answer, not its conclusion.
+
+::: {.panel-tabset group="language"}
+
+## R
+
+```{r}
+#| label: uhlig-ffr-impact
+
+# Impact response of the funds rate (percentage points) across accepted draws
+quantile(sr_uhlig$IRall[ff_rate, mp_shock, 1, ], c(0.01, 0.05, 0.25, 0.5, 0.75, 0.95))
+```
+
+## Python
+
+```python
+# Impact response of the funds rate (percentage points) across accepted draws
+np.quantile(sr_uhlig["IRall"][ff_rate - 1, mp_shock - 1, 0, :],
+            [0.01, 0.05, 0.25, 0.5, 0.75, 0.95])
+```
+
+:::
+
+### Two ways to summarize the set
+
+::: callout-note
+## The Fry-Pagan median-target rotation
+
+`IRmed` is the **element-wise median**: each entry, the response of variable $i$ to shock $j$ at horizon $h$, is the median of that entry across accepted draws. It is a convenient summary of central tendency, but the associated impact matrix `Bmed` is a *Frankenstein* object. It corresponds to no accepted draw and will in general not satisfy $\Sigma_u = B_{\text{med}}B_{\text{med}}'$, so it is not a valid structural model: FEVD shares need not sum to one, and historical decompositions need not reproduce the data.
+
+@fry2011 proposed instead selecting the single accepted draw closest to the element-wise median. That **median-target** rotation, stored in `Bfp` / `IRfp` / `VDfp`, is a genuine structural representation: it satisfies all the sign restrictions and $\Sigma_u = B_{j^*}B_{j^*}'$ by construction. The cost is a different arbitrariness: it picks one draw out of the set.
+
+The two differ for a geometric reason. Admissible impact matrices lie on a curved set (the orthonormal rotations of a fixed Cholesky factor); a coordinate-wise median is generally not a point of that set. The gap grows with the dimension of the VAR and the width of the identified set, and it is not an artefact of parameter uncertainty: it persists with `inference = 0`.
+
+`tidyMacro` minimizes $\lVert B_j - B_{\text{med}} \rVert_F$ over the impact matrices, which is what the toolbox code does.
+:::
+
+::: {.panel-tabset group="language"}
+
+## R
+
+```{r}
+#| label: fry-pagan
+
+tibble(
+  variable = sr_uhlig$varnames,
+  Bmed     = sr_uhlig$Bmed[, mp_shock],
+  Bfp      = sr_uhlig$Bfp[, mp_shock]
+) |>
+  mutate(difference = Bfp - Bmed)
+```
+
+## Python
+
+```python
+fp = pd.DataFrame({
+    "variable": sr_uhlig["varnames"],
+    "Bmed":     sr_uhlig["Bmed"][:, mp_shock - 1],
+    "Bfp":      sr_uhlig["Bfp"][:, mp_shock - 1],
+})
+fp.assign(difference=fp["Bfp"] - fp["Bmed"])
+```
+
+:::
+
+The claim that `Bmed` is not a valid structural model is easiest to see with parameter uncertainty switched off, where every draw shares the same OLS $\hat\Sigma_u$ and the only thing varying across draws is the rotation:
+
+::: {.panel-tabset group="language"}
+
+## R
+
+```{r}
+#| label: fry-pagan-identity
+
+sr_fixed <- fSignRestr(
+  as_var_matrix(uhlig), 
+  p = 12, 
+  c = 1, 
+  sign = sign_uhlig,
+  store_draws = FALSE,
+  nsteps = 60, 
+  ndraws = 500, 
+  sr_hor = 6, 
+  conf = 68,
+  inference = 0, # rotations only, reduced form held at OLS
+  seed = 42
+)
+
+tibble(
+  matrix      = c("Bmed", "Bfp"),
+  max_abs_dev = c(max(abs(sr_fixed$Bmed %*% t(sr_fixed$Bmed) - sr_fixed$var$sigma)),
+                  max(abs(sr_fixed$Bfp  %*% t(sr_fixed$Bfp)  - sr_fixed$var$sigma)))
+)
+```
+
+## Python
+
+```python
+sr_fixed = tm.fSignRestr(
+    as_var_matrix(uhlig),
+    p = 12,
+    c = 1,
+    sign        = sign_uhlig,
+    store_draws = False,
+    nsteps      = 60,
+    ndraws      = 500,
+    sr_hor      = 6,
+    conf        = 68,
+    inference   = 0,     # rotations only, reduced form held at OLS
+    seed        = 42,
+)
+
+sigma = sr_fixed["var"]["sigma"]
+pd.DataFrame({
+    "matrix": ["Bmed", "Bfp"],
+    "max_abs_dev": [np.abs(sr_fixed["Bmed"] @ sr_fixed["Bmed"].T - sigma).max(),
+                    np.abs(sr_fixed["Bfp"] @ sr_fixed["Bfp"].T - sigma).max()],
+})
+```
+
+:::
+
+`Bfp` reproduces $\Sigma_u$ to machine precision; `Bmed` misses it by an amount of the same order as $\Sigma_u$ itself. The gap is not an artefact of parameter uncertainty: it is there even when the reduced form is fixed, because a coordinate-wise median of points on a curved set need not lie on that set.
+
+------------------------------------------------------------------------
+
+## Historical decomposition
+
+Once a single impact matrix is selected, the usual structural objects follow. `fHDShock()` defaults to the Fry-Pagan draw for exactly this reason: because it is a genuine structural representation, its contributions reproduce the observed series exactly, which the element-wise median would not.
+
+::: {.panel-tabset group="language"}
+
+## R
+
+```{r}
+#| label: hd
+hd <- fHDShock(sr_uhlig, y = as_var_matrix(uhlig))
+```
+
+## Python
+
+```python
+hd = tm.fHDShock(sr_uhlig, y=as_var_matrix(uhlig))
+```
+
+:::
+
+::: {.panel-tabset group="language"}
+
+## R
+
+```{r}
+#| label: fig-hd
+#| fig-cap: "Contribution of the sign-identified monetary policy shock to the federal funds rate, Fry-Pagan draw."
+
+tibble(Date = uhlig$Date, contribution = hd$shock[, ff_rate, mp_shock]) |>
+  drop_na() |>
+  ggplot(aes(Date, contribution)) +
+  geom_col(fill = "#407EC9", width = 40) +
+  geom_hline(yintercept = 0, colour = "#707372") +
+  labs(x = NULL, y = "Percentage points")
+```
+
+## Python
+
+```python
+contrib = pd.DataFrame({"Date": uhlig["Date"],
+                        "contribution": hd["shock"][:, ff_rate - 1, mp_shock - 1]}).dropna()
+
+(p9.ggplot(contrib, p9.aes("Date", "contribution"))
+ + p9.geom_col(fill="#407EC9", width=40)
+ + p9.geom_hline(yintercept=0, colour="#707372")
+ + p9.labs(x="", y="Percentage points"))
+```
+
+:::
+
+## References
+
+::: {#refs}
+:::
+

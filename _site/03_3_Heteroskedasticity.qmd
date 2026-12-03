@@ -1,0 +1,230 @@
+---
+title: "Identification via Heteroskedasticity"
+subtitle: "Oil Supply News via Regime-Based Variance Shifts (Kaenzig 2021)"
+editor: visual
+bibliography: references.bib
+---
+
+```{r, include=FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment  = "#>",
+  out.width = "100%"
+)
+```
+
+## Overview
+
+This chapter identifies the same oil supply news shock as in @känzig2021 (his Figure 4a), but relaxes the assumption that the high-frequency surprise is free of other news. Following @rigobon2003, @rigobon2004 and @nakamura2018, it only assumes that the variance of the oil supply news shock rises in OPEC announcement windows, while the noise in the futures surprise has the same variance in announcement windows and in control windows of the same length without an announcement.
+
+## Model and Identification
+
+Let $z_t$ be the oil futures surprise in announcement months (treatment, $R_1$) and $z^c_t$ the same surprise measured in control windows (control, $R_0$). If only the variance of the oil news shock differs between the two groups, the impact vector satisfies
+
+$$s \propto \operatorname{Cov}_{R_1}(u_t, z_t) - \operatorname{Cov}_{R_0}(u_t, z^c_t),$$
+
+so the noise in the surprise drops out of the covariance difference. @känzig2021 estimates this by 2SLS on the stacked treatment and control samples, with regressor $(z_t, z^c_t)$ and instrument $(z_t, -z^c_t)$, which gives
+
+$$s = \frac{\operatorname{Cov}_{R_1}(u_t, z_t) - \operatorname{Cov}_{R_0}(u_t, z^c_t)}{\operatorname{Var}_{R_1}(z_t) - \operatorname{Var}_{R_0}(z^c_t)}.$$
+
+The high-frequency surprise is still needed: the heteroskedasticity is in the surprise, not in the monthly VAR residuals. Without control windows (`Zc = NULL`) the estimator reduces to the proxy-SVAR estimate on announcement months.
+
+------------------------------------------------------------------------
+
+## Setup
+
+::: {.panel-tabset group="language"}
+
+## R
+
+```{r}
+#| label: setup
+library(tidyverse)
+library(tidyMacro)
+library(tictoc)
+
+set_theme(fThemeTidyMacro())
+```
+
+## Python
+
+```python
+# Python version under construction:
+# identification via heteroskedasticity (fHeteroIRF, fBootstrapHetero)
+# is not yet in the Python package.
+```
+
+:::
+
+------------------------------------------------------------------------
+
+## Data
+
+::: {.panel-tabset group="language"}
+
+## R
+
+```{r}
+#| label: data
+data("Kaenzig2021")
+
+finaldata <- Kaenzig2021 |>
+    select(Oil_Price, World_Oil_Prod, World_Oil_Inven, World_IP, US_IP, US_CPI) |>
+    as.matrix()
+
+varnames <- c("Oil Price", "World Oil Prod.", "World Oil Inven.",
+              "World IP", "US IP", "US CPI")
+```
+
+## Python
+
+```python
+# Python version under construction:
+# identification via heteroskedasticity (fHeteroIRF, fBootstrapHetero)
+# is not yet in the Python package.
+```
+
+:::
+
+## VAR Estimation
+
+::: {.panel-tabset group="language"}
+
+## R
+
+```{r}
+#| label: var-estimation
+p <- 12
+c <- 1
+
+var_result <- fVAR(finaldata, p, c)
+residuals  <- var_result$residuals
+
+hor     <- 48
+
+# Surprises in announcement (treatment) and control windows, zero-filled over
+# the residual sample 1975m1-2017m12 as in Kaenzig (2021)
+iv_oil     <- Kaenzig2021 |> slice(-(1:p)) |> transmute(coalesce(iv_kanzig_final, 0)) |> as.matrix()
+iv_control <- Kaenzig2021 |> slice(-(1:p)) |> transmute(coalesce(iv_kanzig_control, 0)) |> as.matrix()
+adjustu    <- c(1, nrow(residuals))
+```
+
+## Python
+
+```python
+# Python version under construction:
+# identification via heteroskedasticity (fHeteroIRF, fBootstrapHetero)
+# is not yet in the Python package.
+```
+
+:::
+
+## Point Estimate
+
+The treatment indicator is 1 in OPEC announcement months, the control indicator is 1 in control months.
+
+::: {.panel-tabset group="language"}
+
+## R
+
+```{r}
+#| label: hetero-point
+indsR1 <- as.integer(iv_oil[, 1] != 0)
+indsR2 <- as.integer(iv_control[, 1] != 0)
+cat("OPEC announcement months:", sum(indsR1), " control months:", sum(indsR2), "\n")
+cat("Variance ratio of the surprise, treatment / control:",
+    round(var(iv_oil[indsR1 == 1, 1]) / var(iv_control[indsR2 == 1, 1]), 2), "\n")
+
+hetero_pt <- fHeteroIRF(
+    var_result = var_result,
+    Z          = iv_oil,
+    adjustu    = adjustu,
+    indsR1     = indsR1,
+    hor        = hor,
+    nvar       = 1,
+    scale      = 1,
+    Zc         = iv_control,
+    indsR2     = indsR2
+)
+```
+
+## Python
+
+```python
+# Python version under construction:
+# identification via heteroskedasticity (fHeteroIRF, fBootstrapHetero)
+# is not yet in the Python package.
+```
+
+:::
+
+## Bootstrap
+
+::: {.panel-tabset group="language"}
+
+## R
+
+```{r}
+#| label: hetero-boot
+#| cache: false
+
+tic()
+boot_hetero <- fBootstrapHetero(
+    y          = finaldata,
+    var_result = var_result,
+    Z          = iv_oil,
+    indsR1     = indsR1,
+    adjustu    = adjustu,
+    nboot      = 10000,
+    blocksize  = 0,
+    hor        = hor,
+    nvar       = 1,
+    scale      = 1,
+    n_threads  = 2,
+    Zc         = iv_control,
+    indsR2     = indsR2
+)
+toc()
+```
+
+## Python
+
+```python
+# Python version under construction:
+# identification via heteroskedasticity (fHeteroIRF, fBootstrapHetero)
+# is not yet in the Python package.
+```
+
+:::
+
+## Impulse Response Functions
+
+::: {.panel-tabset group="language"}
+
+## R
+
+```{r}
+#| label: fig-irf-hetero
+#| fig-cap: "IRFs identified via heteroskedasticity: OPEC announcement windows against control windows (68% and 90% confidence bands)"
+
+fPlotIRF(
+    boot_hetero,
+    varnames   = varnames,
+    shocknames = "Oil Shock (Hetero)",
+    scale      = 10,
+    facet_ncol = 3
+) +
+  labs(x = NULL, y = NULL)
+```
+
+## Python
+
+```python
+# Python version under construction:
+# identification via heteroskedasticity (fHeteroIRF, fBootstrapHetero)
+# is not yet in the Python package.
+```
+
+:::
+
+## References {.unnumbered}
