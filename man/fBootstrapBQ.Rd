@@ -38,9 +38,14 @@ fBootstrapBQ(
 should be cumulated along the horizon. Typically used when the VAR is
 estimated in first differences and level responses are required.}
 
-\item{scaling}{Optional numeric vector of length 2. First element is the
-variable index (1-based) for normalisation; second is the shock size.
-Default NULL (no normalisation).}
+\item{scaling}{Optional numeric vector \code{c(k, size)}: unit effect
+normalisation of every shock as in \code{\link{fBQIRF}} (Stock and
+Watson 2016, 2018), with shock \code{k} set to \code{size}. It is
+applied to every bootstrap draw with that draw's own impact responses,
+so the bands include the sampling uncertainty of the normalisation;
+draws with a zero impact response are dropped. Before version 1.2.0
+only shock \code{k} was normalised on its own impact response. Default
+\code{NULL} (shocks with unit standard deviation).}
 
 \item{exog}{Optional T x M matrix of exogenous variables. Must be provided
 if the original VAR was estimated with exogenous variables; must be
@@ -96,4 +101,13 @@ demand and supply disturbances. \emph{American Economic Review}, 79(4),
 Gali, J. (1999). Technology, employment, and the business cycle: Do
 technology shocks explain aggregate fluctuations?
 \emph{American Economic Review}, 89(1), 249--271.
+
+Stock, J. H., & Watson, M. W. (2016). Dynamic factor models,
+factor-augmented vector autoregressions, and structural vector
+autoregressions in macroeconomics. In J. B. Taylor & H. Uhlig (Eds.),
+\emph{Handbook of Macroeconomics} (Vol. 2A, pp. 415--525). Elsevier.
+
+Stock, J. H., & Watson, M. W. (2018). Identification and estimation of
+dynamic causal effects in macroeconomics using external instruments.
+\emph{Economic Journal}, 128(610), 917--948.
 }

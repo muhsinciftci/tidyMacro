@@ -30,6 +30,10 @@ def fBootstrapMax(y, var_result: dict, nboot: int, horizon: int, var_idx: int,
     Same arguments and result as ``fBootstrapMax()`` in R: ``bootmax``
     (N x (horizon+1) x nboot), ``upper``/``lower``, ``upper2``/``lower2``,
     ``boot_beta``, ``conf``. ``var_idx`` and ``cumulate`` are 1-based.
+    ``scaling = (k, size)``: unit effect normalisation (Stock and Watson
+    2016, 2018); every draw is divided by its own impact response of
+    variable k and multiplied by ``size`` (draws with a zero impact response
+    are dropped). Without it the shock has unit standard deviation.
     """
     return _fBootstrapMax(y, var_result, 0, nboot, horizon, var_idx, conf, conf2,
                           cumulate, scaling, exog, n_threads, verbose, seed)

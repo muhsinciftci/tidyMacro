@@ -13,19 +13,35 @@ arma::cube fBQIRF_cpp(const arma::cube& wold, const arma::mat& K,
   }
 
   if (has_scaling) {
-    // Impact response of the normalisation variable to its own shock. A zero
-    // (or numerically zero) impact cannot be scaled: the cube is filled with
-    // NaN so that bootstrap callers drop the draw and fBQIRF() can stop.
-    const double b0  = bqirf(idx_0based, idx_0based, 0);
-    const double ref = arma::abs(bqirf.slice(0)).max();
-    if (!std::isfinite(b0) || !(std::abs(b0) > 1e-12 * ref)) {
+    // Unit effect normalisation (Stock and Watson 2016, eq. 32): column j is
+    // divided by its own impact response H_jj, so shock j raises variable j
+    // by one unit on impact; shock `idx_0based` is then set to `shock_size`.
+    // A zero (or numerically zero) H_jj cannot be normalised: the cube is
+    // filled with NaN so that bootstrap callers drop the draw and fBQIRF()
+    // can stop (fBQIRFZeroImpact_cpp names the shock).
+    if (fBQIRFZeroImpact_cpp(bqirf) >= 0) {
       bqirf.fill(arma::datum::nan);
       return bqirf;
     }
-    bqirf /= b0 / shock_size;
+    arma::vec f(N);
+    for (int j = 0; j < N; ++j)
+      f(j) = (j == idx_0based ? shock_size : 1.0) / bqirf(j, j, 0);
+    for (int h = 0; h < horizon; ++h)
+      bqirf.slice(h).each_row() %= f.t();
   }
 
   return bqirf;
+}
+
+int fBQIRFZeroImpact_cpp(const arma::cube& bqirf) {
+  const arma::uword N = bqirf.n_cols;
+  for (arma::uword j = 0; j < N; ++j) {
+    const double b0  = bqirf(j, j, 0);
+    const double ref = arma::abs(bqirf.slice(0).col(j)).max();
+    if (!std::isfinite(b0) || !(std::abs(b0) > 1e-12 * ref))
+      return static_cast<int>(j);
+  }
+  return -1;
 }
 
 void fCheckScaling_cpp(const arma::vec* scaling, int N,
@@ -52,9 +68,11 @@ arma::cube fBQIRFChecked_cpp(const arma::cube& wold, const arma::mat& K,
     tm_stop("'wold' must be N x N x H and 'K' N x N.");
   bool has_scaling; int idx; double size;
   fCheckScaling_cpp(scaling, static_cast<int>(wold.n_rows), has_scaling, idx, size);
-  arma::cube out = fBQIRF_cpp(wold, K, has_scaling, idx, size);
-  if (has_scaling && !out.is_finite())
-    tm_stop("fBQIRF: the impact response of variable %d is zero, so it "
-            "cannot be normalised by 'scaling'.", idx + 1);
-  return out;
+  if (has_scaling) {
+    const int j = fBQIRFZeroImpact_cpp(fBQIRF_cpp(wold, K, false, 0, 0.0));
+    if (j >= 0)
+      tm_stop("fBQIRF: the impact response of variable %d to shock %d is "
+              "zero, so the shock cannot be normalised by 'scaling'.", j + 1, j + 1);
+  }
+  return fBQIRF_cpp(wold, K, has_scaling, idx, size);
 }

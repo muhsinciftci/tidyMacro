@@ -159,11 +159,19 @@ window.Quarto = {
 </script>
 
 <meta property="og:title" content="tidyMacro">
-<meta property="og:description" content="High-Performance Structural Vector Autoregressions (SVARs) and Local Projections in R">
-<meta property="og:image" content="https://tidymacro.netlify.app/06_LP_Panel_files/figure-html/fig-msv-qje-1.png">
+<meta property="og:description" content="High-Performance Structural Vector Autoregressions (SVARs) and Local Projections in R and Python">
+<meta property="og:image" content="https://tidymacro.netlify.app/social-card.png">
 <meta property="og:site_name" content="tidyMacro">
-<meta property="og:image:height" content="2304">
-<meta property="og:image:width" content="3072">
+<meta property="og:image:alt" content="tidyMacro hex logo">
+<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="1200">
+<meta name="twitter:title" content="Panel Local Projections – tidyMacro">
+<meta name="twitter:description" content="Replicating Mian, Sufi &amp; Verner (2017)">
+<meta name="twitter:image" content="https://tidymacro.netlify.app/social-card.png">
+<meta name="twitter:image:alt" content="tidyMacro hex logo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image-height" content="630">
+<meta name="twitter:image-width" content="1200">
 </head>
 
 <body class="nav-sidebar docked nav-fixed quarto-light">
@@ -425,22 +433,59 @@ window.Quarto = {
 </section>
 <section id="setup-and-data" class="level2" data-number="2">
 <h2 data-number="2" class="anchored" data-anchor-id="setup-and-data"><span class="header-section-number">2</span> Setup and data</h2>
+<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="language">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">Python</a></li></ul>
+<div class="tab-content" data-group="language">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyMacro)</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">set_theme</span>(<span class="fu">fThemeTidyMacro</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p><code>MianSufiVerner2017</code> is the QJE panel and <code>MianSufiVerner2018</code> the IMF Global Debt Database (GDD) extract the authors merged in for the 2018 tests; both are built from the authors’ replication files.</p>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(<span class="st">"MianSufiVerner2017"</span>)</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(<span class="st">"MianSufiVerner2018"</span>)</span>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> itertools</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> textwrap</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Stata's L.x / F.x on an xtset panel: the value of x in (country, year - k).</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Missing years stay missing, so a gap in the panel is never bridged.</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>tlag <span class="ot">&lt;-</span> <span class="cf">function</span>(x, id, year, <span class="at">k =</span> <span class="dv">1</span>) {</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  x[<span class="fu">match</span>(<span class="fu">paste</span>(id, year <span class="sc">-</span> k), <span class="fu">paste</span>(id, year))]</span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> plotnine <span class="im">as</span> p9</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> tidyMacro <span class="im">as</span> tm</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>tm.fSetTidyMacroTheme()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<p><code>MianSufiVerner2017</code> is the QJE panel and <code>MianSufiVerner2018</code> the IMF Global Debt Database (GDD) extract the authors merged in for the 2018 tests; both are built from the authors’ replication files.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="language">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-2-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-1" role="tab" aria-controls="tabset-2-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-2" role="tab" aria-controls="tabset-2-2" aria-selected="false" href="">Python</a></li></ul>
+<div class="tab-content" data-group="language">
+<div id="tabset-2-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-2-1-tab">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(<span class="st">"MianSufiVerner2017"</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(<span class="st">"MianSufiVerner2018"</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Stata's L.x / F.x on an xtset panel: the value of x in (country, year - k).</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Missing years stay missing, so a gap in the panel is never bridged.</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>tlag <span class="ot">&lt;-</span> <span class="cf">function</span>(x, id, year, <span class="at">k =</span> <span class="dv">1</span>) {</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  x[<span class="fu">match</span>(<span class="fu">paste</span>(id, year <span class="sc">-</span> k), <span class="fu">paste</span>(id, year))]</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<div id="tabset-2-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>MianSufiVerner2017 <span class="op">=</span> tm.load_data(<span class="st">"MianSufiVerner2017"</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>MianSufiVerner2018 <span class="op">=</span> tm.load_data(<span class="st">"MianSufiVerner2018"</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Stata's L.x / F.x on an xtset panel: the value of x in (country, year - k).</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Missing years stay missing, so a gap in the panel is never bridged.</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> tlag(x, <span class="bu">id</span>, year, k<span class="op">=</span><span class="dv">1</span>):</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> pd.Series(np.asarray(x, dtype<span class="op">=</span><span class="bu">float</span>),</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>                  index<span class="op">=</span>pd.MultiIndex.from_arrays([np.asarray(<span class="bu">id</span>), np.asarray(year)]))</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    look <span class="op">=</span> pd.MultiIndex.from_arrays([np.asarray(<span class="bu">id</span>), np.asarray(year) <span class="op">-</span> k])</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> s.reindex(look).to_numpy()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
 </div>
 </section>
 <section id="table-ii-debt-expansion-and-future-growth" class="level2" data-number="3">
@@ -448,70 +493,145 @@ window.Quarto = {
 <p>The paper estimates, for each <span class="math inline">\(k=-1,0,\dots,5\)</span>,</p>
 <p><span class="math display">\[\Delta_3 y_{i,t+k} = \alpha_i + \beta_{HH}\,\Delta_3 d^{HH}_{i,t-1} + \beta_F\,\Delta_3 d^{F}_{i,t-1} + u_{i,t+k}.\]</span></p>
 <p>The regressors are dated <span class="math inline">\(t\)</span> and the outcome is led <span class="math inline">\(k\)</span> years. Take the regressand to be <span class="math inline">\(\Delta_3 y_{i,t-1}\)</span> (three-year growth ending last year). At horizon <span class="math inline">\(h\)</span> <code>fLPPanel()</code> then projects <span class="math inline">\(\Delta_3 y_{i,t+h-1}\)</span>, so the seven columns of Table II are horizons <span class="math inline">\(h = 0,\dots,6\)</span> of a single fit, with <span class="math inline">\(k = h - 1\)</span>. Both debt terms are shocks, so the fit returns one response per sector.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="language">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-3-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-1" role="tab" aria-controls="tabset-3-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-3-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-2" role="tab" aria-controls="tabset-3-2" aria-selected="false" href="">Python</a></li></ul>
+<div class="tab-content" data-group="language">
+<div id="tabset-3-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-3-1-tab">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>qje <span class="ot">&lt;-</span> MianSufiVerner2017 <span class="sc">|&gt;</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(country, year, lnGDP_d3, L1D3HHD_GDP, L1D3NFD_GDP) <span class="sc">|&gt;</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">L1yd3 =</span> <span class="fu">tlag</span>(lnGDP_d3, country, year, <span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>qje <span class="ot">&lt;-</span> MianSufiVerner2017 <span class="sc">|&gt;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(country, year, lnGDP_d3, L1D3HHD_GDP, L1D3NFD_GDP) <span class="sc">|&gt;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">L1yd3 =</span> <span class="fu">tlag</span>(lnGDP_d3, country, year, <span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<div id="tabset-3-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-3-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>qje <span class="op">=</span> MianSufiVerner2017[[<span class="st">"country"</span>, <span class="st">"year"</span>, <span class="st">"lnGDP_d3"</span>, <span class="st">"L1D3HHD_GDP"</span>, <span class="st">"L1D3NFD_GDP"</span>]].copy()</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>qje[<span class="st">"L1yd3"</span>] <span class="op">=</span> tlag(qje[<span class="st">"lnGDP_d3"</span>], qje[<span class="st">"country"</span>], qje[<span class="st">"year"</span>], <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
 </div>
 <p><code>ssc = "none"</code> is the convention of Stata’s <code>xtivreg2, fe cluster(cgroup year)</code> without the <code>small</code> option: Cameron–Gelbach–Miller two-way clustering <span class="citation" data-cites="Cameron2011">(<a href="#ref-Cameron2011" role="doc-biblioref">Cameron et al. 2011</a>)</span> with no finite-sample multiplier.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="language">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-4-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-4-1" role="tab" aria-controls="tabset-4-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-4-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-4-2" role="tab" aria-controls="tabset-4-2" aria-selected="false" href="">Python</a></li></ul>
+<div class="tab-content" data-group="language">
+<div id="tabset-4-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-4-1-tab">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>fit_qje <span class="ot">&lt;-</span> <span class="fu">fLPPanel</span>(</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  L1yd3 <span class="sc">~</span> L1D3HHD_GDP <span class="sc">+</span> L1D3NFD_GDP <span class="sc">|</span> country,</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data     =</span> qje,</span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">panel_id =</span> <span class="fu">c</span>(<span class="st">"country"</span>, <span class="st">"year"</span>),</span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">shock    =</span> <span class="fu">c</span>(<span class="st">"L1D3HHD_GDP"</span>, <span class="st">"L1D3NFD_GDP"</span>),</span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">horizons =</span> <span class="dv">6</span>,</span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">conf     =</span> <span class="dv">95</span>,</span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">cluster  =</span> <span class="sc">~</span>country <span class="sc">+</span> year,</span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">ssc      =</span> <span class="st">"none"</span></span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>fit_qje <span class="ot">&lt;-</span> <span class="fu">fLPPanel</span>(</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  L1yd3 <span class="sc">~</span> L1D3HHD_GDP <span class="sc">+</span> L1D3NFD_GDP <span class="sc">|</span> country,</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data     =</span> qje,</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">panel_id =</span> <span class="fu">c</span>(<span class="st">"country"</span>, <span class="st">"year"</span>),</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">shock    =</span> <span class="fu">c</span>(<span class="st">"L1D3HHD_GDP"</span>, <span class="st">"L1D3NFD_GDP"</span>),</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">horizons =</span> <span class="dv">6</span>,</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">conf     =</span> <span class="dv">95</span>,</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">cluster  =</span> <span class="sc">~</span>country <span class="sc">+</span> year,</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">ssc      =</span> <span class="st">"none"</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<div id="tabset-4-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-4-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>fit_qje <span class="op">=</span> tm.fLPPanel(</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"L1yd3 ~ L1D3HHD_GDP + L1D3NFD_GDP | country"</span>,</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    data     <span class="op">=</span> qje,</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    panel_id <span class="op">=</span> [<span class="st">"country"</span>, <span class="st">"year"</span>],</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    shock    <span class="op">=</span> [<span class="st">"L1D3HHD_GDP"</span>, <span class="st">"L1D3NFD_GDP"</span>],</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    horizons <span class="op">=</span> <span class="dv">6</span>,</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    conf     <span class="op">=</span> <span class="dv">95</span>,</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    cluster  <span class="op">=</span> <span class="st">"~ country + year"</span>,</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    ssc      <span class="op">=</span> <span class="st">"none"</span>,</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
 </div>
 <p>The published coefficients and standard errors, copied from Table II of <span class="citation" data-cites="mianverner2017">Mian et al. (<a href="#ref-mianverner2017" role="doc-biblioref">2017</a>)</span>:</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="language">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-5-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-5-1" role="tab" aria-controls="tabset-5-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-5-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-5-2" role="tab" aria-controls="tabset-5-2" aria-selected="false" href="">Python</a></li></ul>
+<div class="tab-content" data-group="language">
+<div id="tabset-5-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-5-1-tab">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>published <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">k     =</span> <span class="sc">-</span><span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>,</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">hh    =</span> <span class="fu">c</span>(<span class="fl">0.176</span>, <span class="fl">0.121</span>, <span class="sc">-</span><span class="fl">0.0136</span>, <span class="sc">-</span><span class="fl">0.178</span>, <span class="sc">-</span><span class="fl">0.337</span>, <span class="sc">-</span><span class="fl">0.410</span>, <span class="sc">-</span><span class="fl">0.405</span>),</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">hh_se =</span> <span class="fu">c</span>(<span class="fl">0.0793</span>, <span class="fl">0.0810</span>, <span class="fl">0.0680</span>, <span class="fl">0.0629</span>, <span class="fl">0.0779</span>, <span class="fl">0.0905</span>, <span class="fl">0.102</span>),</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">f     =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.0430</span>, <span class="sc">-</span><span class="fl">0.140</span>, <span class="sc">-</span><span class="fl">0.159</span>, <span class="sc">-</span><span class="fl">0.108</span>, <span class="sc">-</span><span class="fl">0.0411</span>, <span class="fl">0.0327</span>, <span class="fl">0.0876</span>),</span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">f_se  =</span> <span class="fu">c</span>(<span class="fl">0.0556</span>, <span class="fl">0.0550</span>, <span class="fl">0.0437</span>, <span class="fl">0.0362</span>, <span class="fl">0.0349</span>, <span class="fl">0.0395</span>, <span class="fl">0.0373</span>)</span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>ours <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">k     =</span> fit_qje<span class="sc">$</span>horizons <span class="sc">-</span> <span class="dv">1</span>,</span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">hh    =</span> fit_qje<span class="sc">$</span>irfs[, <span class="st">"L1D3HHD_GDP"</span>],</span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">hh_se =</span> fit_qje<span class="sc">$</span>irfs_se[, <span class="st">"L1D3HHD_GDP"</span>],</span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">f     =</span> fit_qje<span class="sc">$</span>irfs[, <span class="st">"L1D3NFD_GDP"</span>],</span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">f_se  =</span> fit_qje<span class="sc">$</span>irfs_se[, <span class="st">"L1D3NFD_GDP"</span>]</span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="fu">left_join</span>(ours, published, <span class="at">by =</span> <span class="st">"k"</span>, <span class="at">suffix =</span> <span class="fu">c</span>(<span class="st">""</span>, <span class="st">"_paper"</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(k, hh, hh_paper, hh_se, hh_se_paper, f, f_paper, f_se, f_se_paper) <span class="sc">|&gt;</span></span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="sc">-</span>k, \(x) <span class="fu">round</span>(x, <span class="dv">4</span>)))</span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; # A tibble: 7 × 9</span></span>
-<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;       k      hh hh_paper  hh_se hh_se_paper       f f_paper   f_se f_se_paper</span></span>
-<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   &lt;dbl&gt;   &lt;dbl&gt;    &lt;dbl&gt;  &lt;dbl&gt;       &lt;dbl&gt;   &lt;dbl&gt;   &lt;dbl&gt;  &lt;dbl&gt;      &lt;dbl&gt;</span></span>
-<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1    -1  0.176    0.176  0.0793      0.0793 -0.043  -0.043  0.0556     0.0556</span></span>
-<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2     0  0.121    0.121  0.081       0.081  -0.14   -0.14   0.055      0.055 </span></span>
-<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3     1 -0.0136  -0.0136 0.068       0.068  -0.159  -0.159  0.0437     0.0437</span></span>
-<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 4     2 -0.178   -0.178  0.0629      0.0629 -0.108  -0.108  0.0362     0.0362</span></span>
-<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 5     3 -0.337   -0.337  0.0779      0.0779 -0.0411 -0.0411 0.0349     0.0349</span></span>
-<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 6     4 -0.410   -0.41   0.0905      0.0905  0.0327  0.0327 0.0395     0.0395</span></span>
-<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 7     5 -0.405   -0.405  0.102       0.102   0.0876  0.0876 0.0373     0.0373</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>published <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">k     =</span> <span class="sc">-</span><span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>,</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">hh    =</span> <span class="fu">c</span>(<span class="fl">0.176</span>, <span class="fl">0.121</span>, <span class="sc">-</span><span class="fl">0.0136</span>, <span class="sc">-</span><span class="fl">0.178</span>, <span class="sc">-</span><span class="fl">0.337</span>, <span class="sc">-</span><span class="fl">0.410</span>, <span class="sc">-</span><span class="fl">0.405</span>),</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">hh_se =</span> <span class="fu">c</span>(<span class="fl">0.0793</span>, <span class="fl">0.0810</span>, <span class="fl">0.0680</span>, <span class="fl">0.0629</span>, <span class="fl">0.0779</span>, <span class="fl">0.0905</span>, <span class="fl">0.102</span>),</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">f     =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.0430</span>, <span class="sc">-</span><span class="fl">0.140</span>, <span class="sc">-</span><span class="fl">0.159</span>, <span class="sc">-</span><span class="fl">0.108</span>, <span class="sc">-</span><span class="fl">0.0411</span>, <span class="fl">0.0327</span>, <span class="fl">0.0876</span>),</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">f_se  =</span> <span class="fu">c</span>(<span class="fl">0.0556</span>, <span class="fl">0.0550</span>, <span class="fl">0.0437</span>, <span class="fl">0.0362</span>, <span class="fl">0.0349</span>, <span class="fl">0.0395</span>, <span class="fl">0.0373</span>)</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>ours <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">k     =</span> fit_qje<span class="sc">$</span>horizons <span class="sc">-</span> <span class="dv">1</span>,</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">hh    =</span> fit_qje<span class="sc">$</span>irfs[, <span class="st">"L1D3HHD_GDP"</span>],</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">hh_se =</span> fit_qje<span class="sc">$</span>irfs_se[, <span class="st">"L1D3HHD_GDP"</span>],</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">f     =</span> fit_qje<span class="sc">$</span>irfs[, <span class="st">"L1D3NFD_GDP"</span>],</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">f_se  =</span> fit_qje<span class="sc">$</span>irfs_se[, <span class="st">"L1D3NFD_GDP"</span>]</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a><span class="fu">left_join</span>(ours, published, <span class="at">by =</span> <span class="st">"k"</span>, <span class="at">suffix =</span> <span class="fu">c</span>(<span class="st">""</span>, <span class="st">"_paper"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(k, hh, hh_paper, hh_se, hh_se_paper, f, f_paper, f_se, f_se_paper) <span class="sc">|&gt;</span></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="sc">-</span>k, \(x) <span class="fu">round</span>(x, <span class="dv">4</span>)))</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; # A tibble: 7 × 9</span></span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;       k      hh hh_paper  hh_se hh_se_paper       f f_paper   f_se f_se_paper</span></span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   &lt;dbl&gt;   &lt;dbl&gt;    &lt;dbl&gt;  &lt;dbl&gt;       &lt;dbl&gt;   &lt;dbl&gt;   &lt;dbl&gt;  &lt;dbl&gt;      &lt;dbl&gt;</span></span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1    -1  0.176    0.176  0.0793      0.0793 -0.043  -0.043  0.0556     0.0556</span></span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2     0  0.121    0.121  0.081       0.081  -0.14   -0.14   0.055      0.055 </span></span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3     1 -0.0136  -0.0136 0.068       0.068  -0.159  -0.159  0.0437     0.0437</span></span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 4     2 -0.178   -0.178  0.0629      0.0629 -0.108  -0.108  0.0362     0.0362</span></span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 5     3 -0.337   -0.337  0.0779      0.0779 -0.0411 -0.0411 0.0349     0.0349</span></span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 6     4 -0.410   -0.41   0.0905      0.0905  0.0327  0.0327 0.0395     0.0395</span></span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 7     5 -0.405   -0.405  0.102       0.102   0.0876  0.0876 0.0373     0.0373</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<div id="tabset-5-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-5-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>published <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"k"</span>:     <span class="bu">range</span>(<span class="op">-</span><span class="dv">1</span>, <span class="dv">6</span>),</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"hh"</span>:    [<span class="fl">0.176</span>, <span class="fl">0.121</span>, <span class="op">-</span><span class="fl">0.0136</span>, <span class="op">-</span><span class="fl">0.178</span>, <span class="op">-</span><span class="fl">0.337</span>, <span class="op">-</span><span class="fl">0.410</span>, <span class="op">-</span><span class="fl">0.405</span>],</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"hh_se"</span>: [<span class="fl">0.0793</span>, <span class="fl">0.0810</span>, <span class="fl">0.0680</span>, <span class="fl">0.0629</span>, <span class="fl">0.0779</span>, <span class="fl">0.0905</span>, <span class="fl">0.102</span>],</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"f"</span>:     [<span class="op">-</span><span class="fl">0.0430</span>, <span class="op">-</span><span class="fl">0.140</span>, <span class="op">-</span><span class="fl">0.159</span>, <span class="op">-</span><span class="fl">0.108</span>, <span class="op">-</span><span class="fl">0.0411</span>, <span class="fl">0.0327</span>, <span class="fl">0.0876</span>],</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"f_se"</span>:  [<span class="fl">0.0556</span>, <span class="fl">0.0550</span>, <span class="fl">0.0437</span>, <span class="fl">0.0362</span>, <span class="fl">0.0349</span>, <span class="fl">0.0395</span>, <span class="fl">0.0373</span>],</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>ours <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">"k"</span>:     fit_qje.horizons <span class="op">-</span> <span class="dv">1</span>,</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">"hh"</span>:    fit_qje.irfs[<span class="st">"L1D3HHD_GDP"</span>].to_numpy(),</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">"hh_se"</span>: fit_qje.irfs_se[<span class="st">"L1D3HHD_GDP"</span>].to_numpy(),</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">"f"</span>:     fit_qje.irfs[<span class="st">"L1D3NFD_GDP"</span>].to_numpy(),</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">"f_se"</span>:  fit_qje.irfs_se[<span class="st">"L1D3NFD_GDP"</span>].to_numpy(),</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>(ours.merge(published, on<span class="op">=</span><span class="st">"k"</span>, how<span class="op">=</span><span class="st">"left"</span>, suffixes<span class="op">=</span>(<span class="st">""</span>, <span class="st">"_paper"</span>))</span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>     [[<span class="st">"k"</span>, <span class="st">"hh"</span>, <span class="st">"hh_paper"</span>, <span class="st">"hh_se"</span>, <span class="st">"hh_se_paper"</span>, <span class="st">"f"</span>, <span class="st">"f_paper"</span>, <span class="st">"f_se"</span>, <span class="st">"f_se_paper"</span>]]</span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>     .<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
 </div>
 <p>Rounded to the three significant digits the paper prints, all 28 numbers agree:</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="language">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-6-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-6-1" role="tab" aria-controls="tabset-6-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-6-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-6-2" role="tab" aria-controls="tabset-6-2" aria-selected="false" href="">Python</a></li></ul>
+<div class="tab-content" data-group="language">
+<div id="tabset-6-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-6-1-tab">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>ours_cols  <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(<span class="fu">select</span>(ours, <span class="sc">-</span>k))</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>paper_cols <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(<span class="fu">select</span>(published, <span class="sc">-</span>k))</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="fu">all</span>(<span class="fu">abs</span>(<span class="fu">signif</span>(ours_cols, <span class="dv">3</span>) <span class="sc">-</span> paper_cols) <span class="sc">&lt;</span> <span class="fl">1e-12</span>)</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>ours_cols  <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(<span class="fu">select</span>(ours, <span class="sc">-</span>k))</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>paper_cols <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(<span class="fu">select</span>(published, <span class="sc">-</span>k))</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="fu">all</span>(<span class="fu">abs</span>(<span class="fu">signif</span>(ours_cols, <span class="dv">3</span>) <span class="sc">-</span> paper_cols) <span class="sc">&lt;</span> <span class="fl">1e-12</span>)</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<div id="tabset-6-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-6-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>signif <span class="op">=</span> np.vectorize(<span class="kw">lambda</span> v: <span class="bu">float</span>(<span class="ss">f"</span><span class="sc">{</span>v<span class="sc">:.3g}</span><span class="ss">"</span>))   <span class="co"># R's signif(x, 3)</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>ours_cols  <span class="op">=</span> ours.drop(columns<span class="op">=</span><span class="st">"k"</span>).to_numpy()</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>paper_cols <span class="op">=</span> published.drop(columns<span class="op">=</span><span class="st">"k"</span>).to_numpy()</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="bu">bool</span>(np.<span class="bu">all</span>(np.<span class="bu">abs</span>(signif(ours_cols) <span class="op">-</span> paper_cols) <span class="op">&lt;</span> <span class="fl">1e-12</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
 </div>
 <p>This includes column (1), <span class="math inline">\(k=-1\)</span>, which uses 815 observations rather than the 785 of column (2). The 30 extra rows are the 2013 debt changes: their growth ending in 2012 is observed, while every later lead runs past the end of the data. A per-horizon sample therefore uses them in column (1) only. <code>fLPPanel()</code> handles this without any special treatment.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="language">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-7-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-7-1" role="tab" aria-controls="tabset-7-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-7-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-7-2" role="tab" aria-controls="tabset-7-2" aria-selected="false" href="">Python</a></li></ul>
+<div class="tab-content" data-group="language">
+<div id="tabset-7-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-7-1-tab">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">fPlotIRF</span>(<span class="fu">fIRF</span>(fit_qje),</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>         <span class="at">shocknames =</span> <span class="fu">c</span>(<span class="st">"Household debt"</span>, <span class="st">"Firm debt"</span>),</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>         <span class="at">varnames   =</span> <span class="st">"Three-year GDP growth"</span>) <span class="sc">+</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">6</span>, <span class="at">labels =</span> \(h) h <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">+</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"k (growth from t+k-3 to t+k)"</span>, <span class="at">y =</span> <span class="st">"Coefficient"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">fPlotIRF</span>(<span class="fu">fIRF</span>(fit_qje),</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>         <span class="at">shocknames =</span> <span class="fu">c</span>(<span class="st">"Household debt"</span>, <span class="st">"Firm debt"</span>),</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>         <span class="at">varnames   =</span> <span class="st">"Three-year GDP growth"</span>) <span class="sc">+</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">6</span>, <span class="at">labels =</span> \(h) h <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"k (growth from t+k-3 to t+k)"</span>, <span class="at">y =</span> <span class="st">"Coefficient"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div id="fig-msv-qje" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
@@ -525,72 +645,145 @@ Figure&nbsp;1: Table II as an impulse response: the effect of the change in debt
 </div>
 </div>
 </div>
+</div>
+<div id="tabset-7-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-7-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>(tm.fPlotIRF(tm.fIRF(fit_qje),</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>             shocknames <span class="op">=</span> [<span class="st">"Household debt"</span>, <span class="st">"Firm debt"</span>],</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>             varnames   <span class="op">=</span> <span class="st">"Three-year GDP growth"</span>)</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a> <span class="op">+</span> p9.scale_x_continuous(breaks<span class="op">=</span><span class="bu">range</span>(<span class="dv">7</span>), labels<span class="op">=</span><span class="kw">lambda</span> hs: [<span class="ss">f"</span><span class="sc">{</span><span class="bu">int</span>(h) <span class="op">-</span> <span class="dv">1</span><span class="sc">}</span><span class="ss">"</span> <span class="cf">for</span> h <span class="kw">in</span> hs])</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a> <span class="op">+</span> p9.labs(x<span class="op">=</span><span class="st">"k (growth from t+k-3 to t+k)"</span>, y<span class="op">=</span><span class="st">"Coefficient"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
 <p>The household debt coefficient changes sign: positive for growth ending in <span class="math inline">\(t-1\)</span> and <span class="math inline">\(t\)</span>, about <span class="math inline">\(-0.4\)</span> for growth three to five years ahead. The firm debt coefficient is negative early and fades.</p>
 <hr>
 </section>
 <section id="the-2018-update-out-of-sample-countries" class="level2" data-number="4">
 <h2 data-number="4" class="anchored" data-anchor-id="the-2018-update-out-of-sample-countries"><span class="header-section-number">4</span> The 2018 update: out-of-sample countries</h2>
 <p>In 2018 the authors re-ran Table II on the IMF Global Debt Database, which covers far more countries. Following the authors’ Stata code, the data are merged, the debt and growth variables are rebuilt from the GDD series, and the panel keeps only years in which both one-year debt changes are observed (<code>keep if D1HHD_GDP &lt; . &amp; D1NFD_GDP &lt; .</code>). The lagged regressand is formed after that step, as in their code.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="language">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-8-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-8-1" role="tab" aria-controls="tabset-8-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-8-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-8-2" role="tab" aria-controls="tabset-8-2" aria-selected="false" href="">Python</a></li></ul>
+<div class="tab-content" data-group="language">
+<div id="tabset-8-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-8-1-tab">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>master_keys <span class="ot">&lt;-</span> MianSufiVerner2017 <span class="sc">|&gt;</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">country =</span> <span class="fu">recode</span>(country,</span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>                          <span class="st">"Hong Kong"</span>   <span class="ot">=</span> <span class="st">"Hong Kong SAR"</span>,</span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>                          <span class="st">"Korea, Rep."</span> <span class="ot">=</span> <span class="st">"Korea, Republic of"</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(country, year, mainsmp1, c_mainsmp)</span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>update <span class="ot">&lt;-</span> <span class="fu">full_join</span>(master_keys,</span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>                    MianSufiVerner2018,</span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>                    <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"country"</span>, <span class="st">"year"</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(country, year) <span class="sc">|&gt;</span></span>
-<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">lnGDP_d3    =</span> <span class="dv">100</span> <span class="sc">*</span> (<span class="fu">log</span>(rgdp) <span class="sc">-</span> <span class="fu">log</span>(<span class="fu">tlag</span>(rgdp, country, year, <span class="dv">3</span>))),</span>
-<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">L1D3HHD_GDP =</span> <span class="fu">tlag</span>(hh_ls,  country, year, <span class="dv">1</span>) <span class="sc">-</span> <span class="fu">tlag</span>(hh_ls,  country, year, <span class="dv">4</span>),</span>
-<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">L1D3NFD_GDP =</span> <span class="fu">tlag</span>(nfc_ls, country, year, <span class="dv">1</span>) <span class="sc">-</span> <span class="fu">tlag</span>(nfc_ls, country, year, <span class="dv">4</span>),</span>
-<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">D1HHD_GDP   =</span> hh_ls  <span class="sc">-</span> <span class="fu">tlag</span>(hh_ls,  country, year, <span class="dv">1</span>),</span>
-<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">D1NFD_GDP   =</span> nfc_ls <span class="sc">-</span> <span class="fu">tlag</span>(nfc_ls, country, year, <span class="dv">1</span>)</span>
-<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(D1HHD_GDP), <span class="sc">!</span><span class="fu">is.na</span>(D1NFD_GDP)) <span class="sc">|&gt;</span></span>
-<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">L1yd3 =</span> <span class="fu">tlag</span>(lnGDP_d3, country, year, <span class="dv">1</span>))</span>
-<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a><span class="co"># Countries that are part of the original QJE sample</span></span>
-<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>qje_countries <span class="ot">&lt;-</span> update <span class="sc">|&gt;</span></span>
-<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(mainsmp1 <span class="sc">%in%</span> <span class="dv">1</span>) <span class="sc">|&gt;</span></span>
-<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(country) <span class="sc">|&gt;</span></span>
-<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pull</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>master_keys <span class="ot">&lt;-</span> MianSufiVerner2017 <span class="sc">|&gt;</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">country =</span> <span class="fu">recode</span>(country,</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>                          <span class="st">"Hong Kong"</span>   <span class="ot">=</span> <span class="st">"Hong Kong SAR"</span>,</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>                          <span class="st">"Korea, Rep."</span> <span class="ot">=</span> <span class="st">"Korea, Republic of"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(country, year, mainsmp1, c_mainsmp)</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>update <span class="ot">&lt;-</span> <span class="fu">full_join</span>(master_keys,</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>                    MianSufiVerner2018,</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>                    <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"country"</span>, <span class="st">"year"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(country, year) <span class="sc">|&gt;</span></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">lnGDP_d3    =</span> <span class="dv">100</span> <span class="sc">*</span> (<span class="fu">log</span>(rgdp) <span class="sc">-</span> <span class="fu">log</span>(<span class="fu">tlag</span>(rgdp, country, year, <span class="dv">3</span>))),</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">L1D3HHD_GDP =</span> <span class="fu">tlag</span>(hh_ls,  country, year, <span class="dv">1</span>) <span class="sc">-</span> <span class="fu">tlag</span>(hh_ls,  country, year, <span class="dv">4</span>),</span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">L1D3NFD_GDP =</span> <span class="fu">tlag</span>(nfc_ls, country, year, <span class="dv">1</span>) <span class="sc">-</span> <span class="fu">tlag</span>(nfc_ls, country, year, <span class="dv">4</span>),</span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">D1HHD_GDP   =</span> hh_ls  <span class="sc">-</span> <span class="fu">tlag</span>(hh_ls,  country, year, <span class="dv">1</span>),</span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">D1NFD_GDP   =</span> nfc_ls <span class="sc">-</span> <span class="fu">tlag</span>(nfc_ls, country, year, <span class="dv">1</span>)</span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(D1HHD_GDP), <span class="sc">!</span><span class="fu">is.na</span>(D1NFD_GDP)) <span class="sc">|&gt;</span></span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">L1yd3 =</span> <span class="fu">tlag</span>(lnGDP_d3, country, year, <span class="dv">1</span>))</span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a><span class="co"># Countries that are part of the original QJE sample</span></span>
+<span id="cb15-22"><a href="#cb15-22" aria-hidden="true" tabindex="-1"></a>qje_countries <span class="ot">&lt;-</span> update <span class="sc">|&gt;</span></span>
+<span id="cb15-23"><a href="#cb15-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(mainsmp1 <span class="sc">%in%</span> <span class="dv">1</span>) <span class="sc">|&gt;</span></span>
+<span id="cb15-24"><a href="#cb15-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(country) <span class="sc">|&gt;</span></span>
+<span id="cb15-25"><a href="#cb15-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pull</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<div id="tabset-8-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-8-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>master_keys <span class="op">=</span> MianSufiVerner2017.assign(</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>    country<span class="op">=</span>MianSufiVerner2017[<span class="st">"country"</span>].replace({<span class="st">"Hong Kong"</span>: <span class="st">"Hong Kong SAR"</span>,</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>                                                   <span class="st">"Korea, Rep."</span>: <span class="st">"Korea, Republic of"</span>})</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>)[[<span class="st">"country"</span>, <span class="st">"year"</span>, <span class="st">"mainsmp1"</span>, <span class="st">"c_mainsmp"</span>]]</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>update <span class="op">=</span> (master_keys.merge(MianSufiVerner2018, on<span class="op">=</span>[<span class="st">"country"</span>, <span class="st">"year"</span>], how<span class="op">=</span><span class="st">"outer"</span>)</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>                     .sort_values([<span class="st">"country"</span>, <span class="st">"year"</span>]).reset_index(drop<span class="op">=</span><span class="va">True</span>))</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>cy <span class="op">=</span> (update[<span class="st">"country"</span>], update[<span class="st">"year"</span>])</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>update[<span class="st">"lnGDP_d3"</span>]    <span class="op">=</span> <span class="dv">100</span> <span class="op">*</span> (np.log(update[<span class="st">"rgdp"</span>]) <span class="op">-</span> np.log(tlag(update[<span class="st">"rgdp"</span>], <span class="op">*</span>cy, <span class="dv">3</span>)))</span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>update[<span class="st">"L1D3HHD_GDP"</span>] <span class="op">=</span> tlag(update[<span class="st">"hh_ls"</span>],  <span class="op">*</span>cy, <span class="dv">1</span>) <span class="op">-</span> tlag(update[<span class="st">"hh_ls"</span>],  <span class="op">*</span>cy, <span class="dv">4</span>)</span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>update[<span class="st">"L1D3NFD_GDP"</span>] <span class="op">=</span> tlag(update[<span class="st">"nfc_ls"</span>], <span class="op">*</span>cy, <span class="dv">1</span>) <span class="op">-</span> tlag(update[<span class="st">"nfc_ls"</span>], <span class="op">*</span>cy, <span class="dv">4</span>)</span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>update[<span class="st">"D1HHD_GDP"</span>]   <span class="op">=</span> update[<span class="st">"hh_ls"</span>]  <span class="op">-</span> tlag(update[<span class="st">"hh_ls"</span>],  <span class="op">*</span>cy, <span class="dv">1</span>)</span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>update[<span class="st">"D1NFD_GDP"</span>]   <span class="op">=</span> update[<span class="st">"nfc_ls"</span>] <span class="op">-</span> tlag(update[<span class="st">"nfc_ls"</span>], <span class="op">*</span>cy, <span class="dv">1</span>)</span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>update <span class="op">=</span> update.dropna(subset<span class="op">=</span>[<span class="st">"D1HHD_GDP"</span>, <span class="st">"D1NFD_GDP"</span>]).reset_index(drop<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>update[<span class="st">"L1yd3"</span>] <span class="op">=</span> tlag(update[<span class="st">"lnGDP_d3"</span>], update[<span class="st">"country"</span>], update[<span class="st">"year"</span>], <span class="dv">1</span>)</span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a><span class="co"># Countries that are part of the original QJE sample</span></span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>qje_countries <span class="op">=</span> update.loc[update[<span class="st">"mainsmp1"</span>] <span class="op">==</span> <span class="dv">1</span>, <span class="st">"country"</span>].unique()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
 </div>
 <p>The three samples of the authors’ code are: every country; the rows that belong to the QJE master file (<code>if c_mainsmp == 1</code>); and the countries outside the QJE sample. Stata’s <code>if</code> restricts the rows a regression is run on, while their growth rates stay available as lead targets. The same restriction in <code>fLPPanel()</code> sets the regressors to <code>NA</code> outside the sample: those rows then never enter as regression rows, but their outcomes are still used as leads.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="language">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-9-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-9-1" role="tab" aria-controls="tabset-9-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-9-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-9-2" role="tab" aria-controls="tabset-9-2" aria-selected="false" href="">Python</a></li></ul>
+<div class="tab-content" data-group="language">
+<div id="tabset-9-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-9-1-tab">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>fit_update <span class="ot">&lt;-</span> <span class="cf">function</span>(data) {</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fLPPanel</span>(</span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    L1yd3 <span class="sc">~</span> L1D3HHD_GDP <span class="sc">+</span> L1D3NFD_GDP <span class="sc">|</span> country,</span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">data     =</span> data,</span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">panel_id =</span> <span class="fu">c</span>(<span class="st">"country"</span>, <span class="st">"year"</span>),</span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">shock    =</span> <span class="fu">c</span>(<span class="st">"L1D3HHD_GDP"</span>, <span class="st">"L1D3NFD_GDP"</span>),</span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">horizons =</span> <span class="dv">6</span>,</span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">conf     =</span> <span class="dv">95</span>,</span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">cluster  =</span> <span class="sc">~</span>country <span class="sc">+</span> year</span>
-<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>samples <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
-<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Full sample"</span>    <span class="ot">=</span> update,</span>
-<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>  <span class="st">"MSV2017 sample"</span> <span class="ot">=</span> <span class="fu">mutate</span>(update,</span>
-<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>                            <span class="fu">across</span>(<span class="fu">c</span>(L1D3HHD_GDP, L1D3NFD_GDP),</span>
-<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>                                   \(x) <span class="fu">if_else</span>(c_mainsmp <span class="sc">%in%</span> <span class="dv">1</span>, x, <span class="cn">NA</span>))),</span>
-<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>  <span class="st">"IMF2018 sample"</span> <span class="ot">=</span> <span class="fu">filter</span>(update, <span class="sc">!</span>country <span class="sc">%in%</span> qje_countries)</span>
-<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>fits_update <span class="ot">&lt;-</span> <span class="fu">map</span>(samples, fit_update)</span>
-<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a><span class="fu">map_int</span>(samples, \(d) <span class="fu">n_distinct</span>(d<span class="sc">$</span>country[<span class="sc">!</span><span class="fu">is.na</span>(d<span class="sc">$</span>L1D3HHD_GDP)]))</span>
-<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;    Full sample MSV2017 sample IMF2018 sample </span></span>
-<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;            137             30            107</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>fit_update <span class="ot">&lt;-</span> <span class="cf">function</span>(data) {</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fLPPanel</span>(</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    L1yd3 <span class="sc">~</span> L1D3HHD_GDP <span class="sc">+</span> L1D3NFD_GDP <span class="sc">|</span> country,</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">data     =</span> data,</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">panel_id =</span> <span class="fu">c</span>(<span class="st">"country"</span>, <span class="st">"year"</span>),</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">shock    =</span> <span class="fu">c</span>(<span class="st">"L1D3HHD_GDP"</span>, <span class="st">"L1D3NFD_GDP"</span>),</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">horizons =</span> <span class="dv">6</span>,</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">conf     =</span> <span class="dv">95</span>,</span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">cluster  =</span> <span class="sc">~</span>country <span class="sc">+</span> year</span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>samples <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Full sample"</span>    <span class="ot">=</span> update,</span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a>  <span class="st">"MSV2017 sample"</span> <span class="ot">=</span> <span class="fu">mutate</span>(update,</span>
+<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a>                            <span class="fu">across</span>(<span class="fu">c</span>(L1D3HHD_GDP, L1D3NFD_GDP),</span>
+<span id="cb17-17"><a href="#cb17-17" aria-hidden="true" tabindex="-1"></a>                                   \(x) <span class="fu">if_else</span>(c_mainsmp <span class="sc">%in%</span> <span class="dv">1</span>, x, <span class="cn">NA</span>))),</span>
+<span id="cb17-18"><a href="#cb17-18" aria-hidden="true" tabindex="-1"></a>  <span class="st">"IMF2018 sample"</span> <span class="ot">=</span> <span class="fu">filter</span>(update, <span class="sc">!</span>country <span class="sc">%in%</span> qje_countries)</span>
+<span id="cb17-19"><a href="#cb17-19" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb17-20"><a href="#cb17-20" aria-hidden="true" tabindex="-1"></a>fits_update <span class="ot">&lt;-</span> <span class="fu">map</span>(samples, fit_update)</span>
+<span id="cb17-21"><a href="#cb17-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-22"><a href="#cb17-22" aria-hidden="true" tabindex="-1"></a><span class="fu">map_int</span>(samples, \(d) <span class="fu">n_distinct</span>(d<span class="sc">$</span>country[<span class="sc">!</span><span class="fu">is.na</span>(d<span class="sc">$</span>L1D3HHD_GDP)]))</span>
+<span id="cb17-23"><a href="#cb17-23" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;    Full sample MSV2017 sample IMF2018 sample </span></span>
+<span id="cb17-24"><a href="#cb17-24" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;            137             30            107</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
+</div>
+<div id="tabset-9-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-9-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> fit_update(data):</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> tm.fLPPanel(</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>        <span class="st">"L1yd3 ~ L1D3HHD_GDP + L1D3NFD_GDP | country"</span>,</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>        data     <span class="op">=</span> data,</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>        panel_id <span class="op">=</span> [<span class="st">"country"</span>, <span class="st">"year"</span>],</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>        shock    <span class="op">=</span> [<span class="st">"L1D3HHD_GDP"</span>, <span class="st">"L1D3NFD_GDP"</span>],</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>        horizons <span class="op">=</span> <span class="dv">6</span>,</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>        conf     <span class="op">=</span> <span class="dv">95</span>,</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>        cluster  <span class="op">=</span> <span class="st">"~ country + year"</span>,</span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>msv2017 <span class="op">=</span> update.copy()</span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>msv2017.loc[msv2017[<span class="st">"c_mainsmp"</span>] <span class="op">!=</span> <span class="dv">1</span>, [<span class="st">"L1D3HHD_GDP"</span>, <span class="st">"L1D3NFD_GDP"</span>]] <span class="op">=</span> np.nan</span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a>samples <span class="op">=</span> {</span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Full sample"</span>:    update,</span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a>    <span class="st">"MSV2017 sample"</span>: msv2017,</span>
+<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a>    <span class="st">"IMF2018 sample"</span>: update[<span class="op">~</span>update[<span class="st">"country"</span>].isin(qje_countries)],</span>
+<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a>fits_update <span class="op">=</span> {name: fit_update(d) <span class="cf">for</span> name, d <span class="kw">in</span> samples.items()}</span>
+<span id="cb18-21"><a href="#cb18-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-22"><a href="#cb18-22" aria-hidden="true" tabindex="-1"></a>pd.Series({name: d.loc[d[<span class="st">"L1D3HHD_GDP"</span>].notna(), <span class="st">"country"</span>].nunique()</span>
+<span id="cb18-23"><a href="#cb18-23" aria-hidden="true" tabindex="-1"></a>           <span class="cf">for</span> name, d <span class="kw">in</span> samples.items()})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="language">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-10-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-10-1" role="tab" aria-controls="tabset-10-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-10-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-10-2" role="tab" aria-controls="tabset-10-2" aria-selected="false" href="">Python</a></li></ul>
+<div class="tab-content" data-group="language">
+<div id="tabset-10-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-10-1-tab">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">do.call</span>(fPlotIRF, <span class="fu">c</span>(<span class="fu">map</span>(fits_update, fIRF),</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>                    <span class="fu">list</span>(<span class="at">shocknames =</span> <span class="fu">c</span>(<span class="st">"Household debt"</span>, <span class="st">"Firm debt"</span>),</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>                         <span class="at">varnames   =</span> <span class="st">"Three-year GDP growth"</span>))) <span class="sc">+</span></span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">6</span>, <span class="at">labels =</span> \(h) h <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">+</span></span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"k (growth from t+k-3 to t+k)"</span>, <span class="at">y =</span> <span class="st">"Coefficient"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">do.call</span>(fPlotIRF, <span class="fu">c</span>(<span class="fu">map</span>(fits_update, fIRF),</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>                    <span class="fu">list</span>(<span class="at">shocknames =</span> <span class="fu">c</span>(<span class="st">"Household debt"</span>, <span class="st">"Firm debt"</span>),</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>                         <span class="at">varnames   =</span> <span class="st">"Three-year GDP growth"</span>))) <span class="sc">+</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">6</span>, <span class="at">labels =</span> \(h) h <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"k (growth from t+k-3 to t+k)"</span>, <span class="at">y =</span> <span class="st">"Coefficient"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div id="fig-msv-gdd" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
@@ -604,33 +797,66 @@ Figure&nbsp;2: Table II on the IMF Global Debt Database (2018 update). The boom-
 </div>
 </div>
 </div>
+</div>
+<div id="tabset-10-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-10-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>(tm.fPlotIRF(<span class="op">**</span>{name: tm.fIRF(fit) <span class="cf">for</span> name, fit <span class="kw">in</span> fits_update.items()},</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>             shocknames <span class="op">=</span> [<span class="st">"Household debt"</span>, <span class="st">"Firm debt"</span>],</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>             varnames   <span class="op">=</span> <span class="st">"Three-year GDP growth"</span>)</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a> <span class="op">+</span> p9.scale_x_continuous(breaks<span class="op">=</span><span class="bu">range</span>(<span class="dv">7</span>), labels<span class="op">=</span><span class="kw">lambda</span> hs: [<span class="ss">f"</span><span class="sc">{</span><span class="bu">int</span>(h) <span class="op">-</span> <span class="dv">1</span><span class="sc">}</span><span class="ss">"</span> <span class="cf">for</span> h <span class="kw">in</span> hs])</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a> <span class="op">+</span> p9.labs(x<span class="op">=</span><span class="st">"k (growth from t+k-3 to t+k)"</span>, y<span class="op">=</span><span class="st">"Coefficient"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="language">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-11-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-11-1" role="tab" aria-controls="tabset-11-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-11-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-11-2" role="tab" aria-controls="tabset-11-2" aria-selected="false" href="">Python</a></li></ul>
+<div class="tab-content" data-group="language">
+<div id="tabset-11-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-11-1-tab">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">imap_dfr</span>(fits_update, \(fit, sample) <span class="fu">tibble</span>(</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">sample =</span> sample,</span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">k      =</span> fit<span class="sc">$</span>horizons <span class="sc">-</span> <span class="dv">1</span>,</span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">hh     =</span> fit<span class="sc">$</span>irfs[, <span class="st">"L1D3HHD_GDP"</span>],</span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">hh_se  =</span> fit<span class="sc">$</span>irfs_se[, <span class="st">"L1D3HHD_GDP"</span>],</span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">f      =</span> fit<span class="sc">$</span>irfs[, <span class="st">"L1D3NFD_GDP"</span>],</span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">f_se   =</span> fit<span class="sc">$</span>irfs_se[, <span class="st">"L1D3NFD_GDP"</span>]</span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>)) <span class="sc">|&gt;</span></span>
-<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(hh<span class="sc">:</span>f_se, \(x) <span class="fu">round</span>(x, <span class="dv">3</span>))) <span class="sc">|&gt;</span></span>
-<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> sample, <span class="at">values_from =</span> hh<span class="sc">:</span>f_se) <span class="sc">|&gt;</span></span>
-<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(k, <span class="fu">starts_with</span>(<span class="st">"hh_"</span>), <span class="fu">starts_with</span>(<span class="st">"f_"</span>))</span>
-<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; # A tibble: 7 × 13</span></span>
-<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;       k `hh_Full sample` `hh_MSV2017 sample` `hh_IMF2018 sample`</span></span>
-<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   &lt;dbl&gt;            &lt;dbl&gt;               &lt;dbl&gt;               &lt;dbl&gt;</span></span>
-<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1    -1            0.133               0.145               0.219</span></span>
-<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2     0            0.054               0.11                0.069</span></span>
-<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3     1           -0.096              -0.023              -0.148</span></span>
-<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 4     2           -0.259              -0.184              -0.349</span></span>
-<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 5     3           -0.392              -0.334              -0.487</span></span>
-<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 6     4           -0.408              -0.39               -0.468</span></span>
-<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 7     5           -0.356              -0.384              -0.343</span></span>
-<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; # ℹ 9 more variables: `hh_se_Full sample` &lt;dbl&gt;, `hh_se_MSV2017 sample` &lt;dbl&gt;,</span></span>
-<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; #   `hh_se_IMF2018 sample` &lt;dbl&gt;, `f_Full sample` &lt;dbl&gt;,</span></span>
-<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; #   `f_MSV2017 sample` &lt;dbl&gt;, `f_IMF2018 sample` &lt;dbl&gt;,</span></span>
-<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; #   `f_se_Full sample` &lt;dbl&gt;, `f_se_MSV2017 sample` &lt;dbl&gt;,</span></span>
-<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; #   `f_se_IMF2018 sample` &lt;dbl&gt;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">imap_dfr</span>(fits_update, \(fit, sample) <span class="fu">tibble</span>(</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">sample =</span> sample,</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">k      =</span> fit<span class="sc">$</span>horizons <span class="sc">-</span> <span class="dv">1</span>,</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">hh     =</span> fit<span class="sc">$</span>irfs[, <span class="st">"L1D3HHD_GDP"</span>],</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">hh_se  =</span> fit<span class="sc">$</span>irfs_se[, <span class="st">"L1D3HHD_GDP"</span>],</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">f      =</span> fit<span class="sc">$</span>irfs[, <span class="st">"L1D3NFD_GDP"</span>],</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">f_se   =</span> fit<span class="sc">$</span>irfs_se[, <span class="st">"L1D3NFD_GDP"</span>]</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>)) <span class="sc">|&gt;</span></span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(hh<span class="sc">:</span>f_se, \(x) <span class="fu">round</span>(x, <span class="dv">3</span>))) <span class="sc">|&gt;</span></span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> sample, <span class="at">values_from =</span> hh<span class="sc">:</span>f_se) <span class="sc">|&gt;</span></span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(k, <span class="fu">starts_with</span>(<span class="st">"hh_"</span>), <span class="fu">starts_with</span>(<span class="st">"f_"</span>))</span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; # A tibble: 7 × 13</span></span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;       k `hh_Full sample` `hh_MSV2017 sample` `hh_IMF2018 sample`</span></span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   &lt;dbl&gt;            &lt;dbl&gt;               &lt;dbl&gt;               &lt;dbl&gt;</span></span>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1    -1            0.133               0.145               0.219</span></span>
+<span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2     0            0.054               0.11                0.069</span></span>
+<span id="cb21-17"><a href="#cb21-17" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3     1           -0.096              -0.023              -0.148</span></span>
+<span id="cb21-18"><a href="#cb21-18" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 4     2           -0.259              -0.184              -0.349</span></span>
+<span id="cb21-19"><a href="#cb21-19" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 5     3           -0.392              -0.334              -0.487</span></span>
+<span id="cb21-20"><a href="#cb21-20" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 6     4           -0.408              -0.39               -0.468</span></span>
+<span id="cb21-21"><a href="#cb21-21" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 7     5           -0.356              -0.384              -0.343</span></span>
+<span id="cb21-22"><a href="#cb21-22" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; # ℹ 9 more variables: `hh_se_Full sample` &lt;dbl&gt;, `hh_se_MSV2017 sample` &lt;dbl&gt;,</span></span>
+<span id="cb21-23"><a href="#cb21-23" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; #   `hh_se_IMF2018 sample` &lt;dbl&gt;, `f_Full sample` &lt;dbl&gt;,</span></span>
+<span id="cb21-24"><a href="#cb21-24" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; #   `f_MSV2017 sample` &lt;dbl&gt;, `f_IMF2018 sample` &lt;dbl&gt;,</span></span>
+<span id="cb21-25"><a href="#cb21-25" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; #   `f_se_Full sample` &lt;dbl&gt;, `f_se_MSV2017 sample` &lt;dbl&gt;,</span></span>
+<span id="cb21-26"><a href="#cb21-26" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; #   `f_se_IMF2018 sample` &lt;dbl&gt;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<div id="tabset-11-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-11-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> pd.concat([pd.DataFrame({</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"sample"</span>: name,</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"k"</span>:      fit.horizons <span class="op">-</span> <span class="dv">1</span>,</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"hh"</span>:     fit.irfs[<span class="st">"L1D3HHD_GDP"</span>].to_numpy(),</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"hh_se"</span>:  fit.irfs_se[<span class="st">"L1D3HHD_GDP"</span>].to_numpy(),</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"f"</span>:      fit.irfs[<span class="st">"L1D3NFD_GDP"</span>].to_numpy(),</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"f_se"</span>:   fit.irfs_se[<span class="st">"L1D3NFD_GDP"</span>].to_numpy(),</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>}) <span class="cf">for</span> name, fit <span class="kw">in</span> fits_update.items()]).<span class="bu">round</span>(<span class="dv">3</span>)</span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>wide <span class="op">=</span> rows.pivot(index<span class="op">=</span><span class="st">"k"</span>, columns<span class="op">=</span><span class="st">"sample"</span>)</span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a>wide <span class="op">=</span> wide.reindex(columns<span class="op">=</span>pd.MultiIndex.from_product([[<span class="st">"hh"</span>, <span class="st">"hh_se"</span>, <span class="st">"f"</span>, <span class="st">"f_se"</span>],</span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a>                                                        <span class="bu">list</span>(fits_update)]))</span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a>wide.columns <span class="op">=</span> [<span class="ss">f"</span><span class="sc">{</span>v<span class="sc">}</span><span class="ss">_</span><span class="sc">{</span>s<span class="sc">}</span><span class="ss">"</span> <span class="cf">for</span> v, s <span class="kw">in</span> wide.columns]</span>
+<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a>wide.reset_index()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
 </div>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
@@ -645,43 +871,54 @@ Figure&nbsp;2: Table II on the IMF Global Debt Database (2018 update). The boom-
 <div id="callout-1" class="callout-1-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Stata builds each lead <code>F.L1yd3</code> before it runs the regression, so every horizon has its own sample: a row can be a lead target even when its own regressors are missing, and a regression row enters at <span class="math inline">\(h \geq 1\)</span> even when its own <span class="math inline">\(h=0\)</span> outcome is missing. <code>fLPPanel()</code> selects the sample the same way, horizon by horizon. The 2018 update has no published numbers to compare with, so the chunk below rebuilds the authors’ Stata <code>xtivreg2</code> regressions one horizon at a time with <code>fixest</code>. It keeps singleton countries, as <code>xtivreg2</code> does, and forms the Cameron–Gelbach–Miller two-way variance without a small-sample correction. The same construction reproduces the published Table II exactly.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="language">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-12-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-12-1" role="tab" aria-controls="tabset-12-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-12-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-12-2" role="tab" aria-controls="tabset-12-2" aria-selected="false" href="">Python</a></li></ul>
+<div class="tab-content" data-group="language">
+<div id="tabset-12-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-12-1-tab">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fixest)</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>stata_style <span class="ot">&lt;-</span> <span class="cf">function</span>(data, <span class="at">subset =</span> <span class="fu">rep</span>(<span class="cn">TRUE</span>, <span class="fu">nrow</span>(data))) {</span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  data<span class="sc">$</span>cy <span class="ot">&lt;-</span> <span class="fu">paste</span>(data<span class="sc">$</span>country, data<span class="sc">$</span>year)</span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">map_dfr</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">6</span>, <span class="cf">function</span>(h) {</span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    data<span class="sc">$</span>lhs <span class="ot">&lt;-</span> <span class="fu">tlag</span>(data<span class="sc">$</span>L1yd3, data<span class="sc">$</span>country, data<span class="sc">$</span>year, <span class="sc">-</span>h)</span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    fit <span class="ot">&lt;-</span> <span class="fu">feols</span>(lhs <span class="sc">~</span> L1D3HHD_GDP <span class="sc">+</span> L1D3NFD_GDP <span class="sc">|</span> country, data,</span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>                 <span class="at">subset =</span> subset, <span class="at">fixef.rm =</span> <span class="st">"none"</span>, <span class="at">notes =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>    one_way <span class="ot">&lt;-</span> \(cl) <span class="fu">vcov</span>(fit, <span class="at">cluster =</span> cl,</span>
-<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>                          <span class="at">ssc =</span> <span class="fu">ssc</span>(<span class="at">adj =</span> <span class="cn">FALSE</span>, <span class="at">cluster.adj =</span> <span class="cn">FALSE</span>))</span>
-<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>    V <span class="ot">&lt;-</span> <span class="fu">one_way</span>(<span class="sc">~</span>country) <span class="sc">+</span> <span class="fu">one_way</span>(<span class="sc">~</span>year) <span class="sc">-</span> <span class="fu">one_way</span>(<span class="sc">~</span>cy)</span>
-<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tibble</span>(<span class="at">h =</span> h, <span class="at">b =</span> <span class="fu">list</span>(<span class="fu">coef</span>(fit)), <span class="at">se =</span> <span class="fu">list</span>(<span class="fu">sqrt</span>(<span class="fu">diag</span>(V))), <span class="at">n =</span> <span class="fu">nobs</span>(fit))</span>
-<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>  })</span>
-<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>stata_fits <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
-<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Full sample"</span>    <span class="ot">=</span> <span class="fu">stata_style</span>(update),</span>
-<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>  <span class="st">"MSV2017 sample"</span> <span class="ot">=</span> <span class="fu">stata_style</span>(update, update<span class="sc">$</span>c_mainsmp <span class="sc">%in%</span> <span class="dv">1</span>),</span>
-<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>  <span class="st">"IMF2018 sample"</span> <span class="ot">=</span> <span class="fu">stata_style</span>(<span class="fu">filter</span>(update, <span class="sc">!</span>country <span class="sc">%in%</span> qje_countries))</span>
-<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a><span class="fu">imap_dfr</span>(fits_update, \(fit, sample) {</span>
-<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a>  ref <span class="ot">&lt;-</span> stata_fits[[sample]]</span>
-<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(</span>
-<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a>    <span class="at">sample      =</span> sample,</span>
-<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">max_coef_gap =</span> <span class="fu">max</span>(<span class="fu">abs</span>(fit<span class="sc">$</span>irfs <span class="sc">-</span> <span class="fu">do.call</span>(rbind, ref<span class="sc">$</span>b))),</span>
-<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">max_se_gap   =</span> <span class="fu">max</span>(<span class="fu">abs</span>(fit<span class="sc">$</span>irfs_se <span class="sc">-</span> <span class="fu">do.call</span>(rbind, ref<span class="sc">$</span>se))),</span>
-<span id="cb12-28"><a href="#cb12-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">same_nobs    =</span> <span class="fu">identical</span>(<span class="fu">unname</span>(fit<span class="sc">$</span>nobs), ref<span class="sc">$</span>n)</span>
-<span id="cb12-29"><a href="#cb12-29" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb12-30"><a href="#cb12-30" aria-hidden="true" tabindex="-1"></a>})</span>
-<span id="cb12-31"><a href="#cb12-31" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; # A tibble: 3 × 4</span></span>
-<span id="cb12-32"><a href="#cb12-32" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   sample         max_coef_gap max_se_gap same_nobs</span></span>
-<span id="cb12-33"><a href="#cb12-33" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;                 &lt;dbl&gt;      &lt;dbl&gt; &lt;lgl&gt;    </span></span>
-<span id="cb12-34"><a href="#cb12-34" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1 Full sample        5.55e-16   8.33e-17 TRUE     </span></span>
-<span id="cb12-35"><a href="#cb12-35" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2 MSV2017 sample     7.77e-16   6.94e-17 TRUE     </span></span>
-<span id="cb12-36"><a href="#cb12-36" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3 IMF2018 sample     9.99e-16   1.39e-16 TRUE</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fixest)</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>stata_style <span class="ot">&lt;-</span> <span class="cf">function</span>(data, <span class="at">subset =</span> <span class="fu">rep</span>(<span class="cn">TRUE</span>, <span class="fu">nrow</span>(data))) {</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>  data<span class="sc">$</span>cy <span class="ot">&lt;-</span> <span class="fu">paste</span>(data<span class="sc">$</span>country, data<span class="sc">$</span>year)</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">map_dfr</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">6</span>, <span class="cf">function</span>(h) {</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>    data<span class="sc">$</span>lhs <span class="ot">&lt;-</span> <span class="fu">tlag</span>(data<span class="sc">$</span>L1yd3, data<span class="sc">$</span>country, data<span class="sc">$</span>year, <span class="sc">-</span>h)</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>    fit <span class="ot">&lt;-</span> <span class="fu">feols</span>(lhs <span class="sc">~</span> L1D3HHD_GDP <span class="sc">+</span> L1D3NFD_GDP <span class="sc">|</span> country, data,</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>                 <span class="at">subset =</span> subset, <span class="at">fixef.rm =</span> <span class="st">"none"</span>, <span class="at">notes =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>    one_way <span class="ot">&lt;-</span> \(cl) <span class="fu">vcov</span>(fit, <span class="at">cluster =</span> cl,</span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>                          <span class="at">ssc =</span> <span class="fu">ssc</span>(<span class="at">adj =</span> <span class="cn">FALSE</span>, <span class="at">cluster.adj =</span> <span class="cn">FALSE</span>))</span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>    V <span class="ot">&lt;-</span> <span class="fu">one_way</span>(<span class="sc">~</span>country) <span class="sc">+</span> <span class="fu">one_way</span>(<span class="sc">~</span>year) <span class="sc">-</span> <span class="fu">one_way</span>(<span class="sc">~</span>cy)</span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tibble</span>(<span class="at">h =</span> h, <span class="at">b =</span> <span class="fu">list</span>(<span class="fu">coef</span>(fit)), <span class="at">se =</span> <span class="fu">list</span>(<span class="fu">sqrt</span>(<span class="fu">diag</span>(V))), <span class="at">n =</span> <span class="fu">nobs</span>(fit))</span>
+<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb23-15"><a href="#cb23-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-16"><a href="#cb23-16" aria-hidden="true" tabindex="-1"></a>stata_fits <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb23-17"><a href="#cb23-17" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Full sample"</span>    <span class="ot">=</span> <span class="fu">stata_style</span>(update),</span>
+<span id="cb23-18"><a href="#cb23-18" aria-hidden="true" tabindex="-1"></a>  <span class="st">"MSV2017 sample"</span> <span class="ot">=</span> <span class="fu">stata_style</span>(update, update<span class="sc">$</span>c_mainsmp <span class="sc">%in%</span> <span class="dv">1</span>),</span>
+<span id="cb23-19"><a href="#cb23-19" aria-hidden="true" tabindex="-1"></a>  <span class="st">"IMF2018 sample"</span> <span class="ot">=</span> <span class="fu">stata_style</span>(<span class="fu">filter</span>(update, <span class="sc">!</span>country <span class="sc">%in%</span> qje_countries))</span>
+<span id="cb23-20"><a href="#cb23-20" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb23-21"><a href="#cb23-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-22"><a href="#cb23-22" aria-hidden="true" tabindex="-1"></a><span class="fu">imap_dfr</span>(fits_update, \(fit, sample) {</span>
+<span id="cb23-23"><a href="#cb23-23" aria-hidden="true" tabindex="-1"></a>  ref <span class="ot">&lt;-</span> stata_fits[[sample]]</span>
+<span id="cb23-24"><a href="#cb23-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(</span>
+<span id="cb23-25"><a href="#cb23-25" aria-hidden="true" tabindex="-1"></a>    <span class="at">sample      =</span> sample,</span>
+<span id="cb23-26"><a href="#cb23-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">max_coef_gap =</span> <span class="fu">max</span>(<span class="fu">abs</span>(fit<span class="sc">$</span>irfs <span class="sc">-</span> <span class="fu">do.call</span>(rbind, ref<span class="sc">$</span>b))),</span>
+<span id="cb23-27"><a href="#cb23-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">max_se_gap   =</span> <span class="fu">max</span>(<span class="fu">abs</span>(fit<span class="sc">$</span>irfs_se <span class="sc">-</span> <span class="fu">do.call</span>(rbind, ref<span class="sc">$</span>se))),</span>
+<span id="cb23-28"><a href="#cb23-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">same_nobs    =</span> <span class="fu">identical</span>(<span class="fu">unname</span>(fit<span class="sc">$</span>nobs), ref<span class="sc">$</span>n)</span>
+<span id="cb23-29"><a href="#cb23-29" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb23-30"><a href="#cb23-30" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb23-31"><a href="#cb23-31" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; # A tibble: 3 × 4</span></span>
+<span id="cb23-32"><a href="#cb23-32" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   sample         max_coef_gap max_se_gap same_nobs</span></span>
+<span id="cb23-33"><a href="#cb23-33" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;                 &lt;dbl&gt;      &lt;dbl&gt; &lt;lgl&gt;    </span></span>
+<span id="cb23-34"><a href="#cb23-34" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1 Full sample        5.55e-16   8.33e-17 TRUE     </span></span>
+<span id="cb23-35"><a href="#cb23-35" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2 MSV2017 sample     7.77e-16   6.94e-17 TRUE     </span></span>
+<span id="cb23-36"><a href="#cb23-36" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3 IMF2018 sample     9.99e-16   1.39e-16 TRUE</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<div id="tabset-12-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-12-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Cross-check against fixest's two-way clustered OLS (the Stata reference) is</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="co"># done in R; see the R tab. The Python fits above are the same numbers as R's.</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
 </div>
 </div>
 </div>
@@ -694,86 +931,160 @@ Figure&nbsp;2: Table II on the IMF Global Debt Database (2018 update). The boom-
 <p><span class="math display">\[y_{i,t+h-1} = \alpha^h_i + \sum_{j=1}^{5} \beta^h_{HH,j}\, d^{HH}_{i,t-j} + \sum_{j=1}^{5} \beta^h_{F,j}\, d^{F}_{i,t-j} + \sum_{j=1}^{5} \delta^h_j\, y_{i,t-j} + \epsilon^h_{i,t+h-1}, \qquad h = 1,\dots,10,\]</span></p>
 <p>where <span class="math inline">\(d^s_{it}\)</span> is nominal sector debt in year <span class="math inline">\(t\)</span> over nominal GDP in <span class="math inline">\(t-1\)</span> (<code>HHD_L1GDP</code>, <code>NFD_L1GDP</code>), and the response is the sequence <span class="math inline">\(\hat\beta^h_{HH,1}\)</span>, <span class="math inline">\(\hat\beta^h_{F,1}\)</span>. Dating the regressors at <span class="math inline">\(s = t-1\)</span> gives <code>fLPPanel()</code>’s form: outcome <span class="math inline">\(y_{i,s+h}\)</span>, shock <span class="math inline">\(d_{i,s}\)</span>, controls <span class="math inline">\(d_{i,s-1},\dots,d_{i,s-4}\)</span> and <span class="math inline">\(y_{i,s},\dots,y_{i,s-4}\)</span>. Because <span class="math inline">\(y_{i,s}\)</span> is a control, the response at <span class="math inline">\(h=0\)</span> is exactly zero, as in the figure.</p>
 <p>The first-difference version projects <span class="math inline">\(\Delta_h y_{i,t+h-1} = y_{i,t+h-1} - y_{i,t-1}\)</span> on five lags of <span class="math inline">\(\Delta d^{HH}\)</span>, <span class="math inline">\(\Delta d^{F}\)</span> and <span class="math inline">\(\Delta y\)</span>. <code>cumulative = TRUE</code> with regressand <span class="math inline">\(\Delta y\)</span> projects <span class="math inline">\(y_{i,s+h} - y_{i,s-1}\)</span>. That differs from the paper’s outcome by <span class="math inline">\(\Delta y_{i,s}\)</span>, which is itself a control, so the debt coefficients are the same.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="language">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-13-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-13-1" role="tab" aria-controls="tabset-13-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-13-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-13-2" role="tab" aria-controls="tabset-13-2" aria-selected="false" href="">Python</a></li></ul>
+<div class="tab-content" data-group="language">
+<div id="tabset-13-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-13-1-tab">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>fig2 <span class="ot">&lt;-</span> MianSufiVerner2017 <span class="sc">|&gt;</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(country, year,</span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>            <span class="at">y   =</span> <span class="dv">100</span> <span class="sc">*</span> lnGDP,</span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>            <span class="at">dHH =</span> HHD_L1GDP,</span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>            <span class="at">dF  =</span> NFD_L1GDP) <span class="sc">|&gt;</span></span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">dy   =</span> y   <span class="sc">-</span> <span class="fu">tlag</span>(y,   country, year, <span class="dv">1</span>),</span>
-<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">dy3  =</span> y   <span class="sc">-</span> <span class="fu">tlag</span>(y,   country, year, <span class="dv">3</span>),</span>
-<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">ddHH =</span> dHH <span class="sc">-</span> <span class="fu">tlag</span>(dHH, country, year, <span class="dv">1</span>),</span>
-<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">ddF  =</span> dF  <span class="sc">-</span> <span class="fu">tlag</span>(dF,  country, year, <span class="dv">1</span>)</span>
-<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>fig2 <span class="ot">&lt;-</span> MianSufiVerner2017 <span class="sc">|&gt;</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(country, year,</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>            <span class="at">y   =</span> <span class="dv">100</span> <span class="sc">*</span> lnGDP,</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>            <span class="at">dHH =</span> HHD_L1GDP,</span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>            <span class="at">dF  =</span> NFD_L1GDP) <span class="sc">|&gt;</span></span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">dy   =</span> y   <span class="sc">-</span> <span class="fu">tlag</span>(y,   country, year, <span class="dv">1</span>),</span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">dy3  =</span> y   <span class="sc">-</span> <span class="fu">tlag</span>(y,   country, year, <span class="dv">3</span>),</span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">ddHH =</span> dHH <span class="sc">-</span> <span class="fu">tlag</span>(dHH, country, year, <span class="dv">1</span>),</span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">ddF  =</span> dF  <span class="sc">-</span> <span class="fu">tlag</span>(dF,  country, year, <span class="dv">1</span>)</span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<div id="tabset-13-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-13-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>fig2 <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"country"</span>: MianSufiVerner2017[<span class="st">"country"</span>],</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"year"</span>:    MianSufiVerner2017[<span class="st">"year"</span>],</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"y"</span>:       <span class="dv">100</span> <span class="op">*</span> MianSufiVerner2017[<span class="st">"lnGDP"</span>],</span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"dHH"</span>:     MianSufiVerner2017[<span class="st">"HHD_L1GDP"</span>],</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"dF"</span>:      MianSufiVerner2017[<span class="st">"NFD_L1GDP"</span>],</span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>cy <span class="op">=</span> (fig2[<span class="st">"country"</span>], fig2[<span class="st">"year"</span>])</span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>fig2[<span class="st">"dy"</span>]   <span class="op">=</span> fig2[<span class="st">"y"</span>]   <span class="op">-</span> tlag(fig2[<span class="st">"y"</span>],   <span class="op">*</span>cy, <span class="dv">1</span>)</span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a>fig2[<span class="st">"dy3"</span>]  <span class="op">=</span> fig2[<span class="st">"y"</span>]   <span class="op">-</span> tlag(fig2[<span class="st">"y"</span>],   <span class="op">*</span>cy, <span class="dv">3</span>)</span>
+<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a>fig2[<span class="st">"ddHH"</span>] <span class="op">=</span> fig2[<span class="st">"dHH"</span>] <span class="op">-</span> tlag(fig2[<span class="st">"dHH"</span>], <span class="op">*</span>cy, <span class="dv">1</span>)</span>
+<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a>fig2[<span class="st">"ddF"</span>]  <span class="op">=</span> fig2[<span class="st">"dF"</span>]  <span class="op">-</span> tlag(fig2[<span class="st">"dF"</span>],  <span class="op">*</span>cy, <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
 </div>
 <p>Each panel of Figure 2 combines a functional form, an optional linear time trend, and an optional cut at 2006 that removes the Great Recession. One function covers all eight:</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="language">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-14-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-14-1" role="tab" aria-controls="tabset-14-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-14-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-14-2" role="tab" aria-controls="tabset-14-2" aria-selected="false" href="">Python</a></li></ul>
+<div class="tab-content" data-group="language">
+<div id="tabset-14-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-14-1-tab">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>fit_fig2 <span class="ot">&lt;-</span> <span class="cf">function</span>(form, trend, pre2007, <span class="at">outcome =</span> <span class="cn">NULL</span>, <span class="at">horizons =</span> <span class="dv">10</span>) {</span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  data <span class="ot">&lt;-</span> <span class="cf">if</span> (pre2007) <span class="fu">filter</span>(fig2, year <span class="sc">&lt;=</span> <span class="dv">2006</span>) <span class="cf">else</span> fig2</span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (form <span class="sc">==</span> <span class="st">"Levels"</span>) {</span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    rhs    <span class="ot">&lt;-</span> <span class="st">"dHH + dF + l(dHH, 1:4) + l(dF, 1:4) + y + l(y, 1:4)"</span></span>
-<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>    shocks <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"dHH"</span>, <span class="st">"dF"</span>)</span>
-<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    lhs    <span class="ot">&lt;-</span> <span class="st">"y"</span></span>
-<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>  } <span class="cf">else</span> {</span>
-<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>    rhs    <span class="ot">&lt;-</span> <span class="st">"ddHH + ddF + l(ddHH, 1:4) + l(ddF, 1:4) + dy + l(dy, 1:4)"</span></span>
-<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>    shocks <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"ddHH"</span>, <span class="st">"ddF"</span>)</span>
-<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>    lhs    <span class="ot">&lt;-</span> <span class="st">"dy"</span></span>
-<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (trend) rhs <span class="ot">&lt;-</span> <span class="fu">paste</span>(rhs, <span class="st">"+ year"</span>)</span>
-<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>  cumulative <span class="ot">&lt;-</span> form <span class="sc">==</span> <span class="st">"First differences"</span></span>
-<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>  <span class="co"># The medium-run check replaces the regressand with y_t - y_{t-3}</span></span>
-<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(outcome)) {</span>
-<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>    lhs        <span class="ot">&lt;-</span> outcome</span>
-<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a>    cumulative <span class="ot">&lt;-</span> <span class="cn">FALSE</span></span>
-<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fLPPanel</span>(</span>
-<span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a>    <span class="fu">as.formula</span>(<span class="fu">paste</span>(lhs, <span class="st">"~"</span>, rhs, <span class="st">"| country"</span>)),</span>
-<span id="cb14-24"><a href="#cb14-24" aria-hidden="true" tabindex="-1"></a>    <span class="at">data       =</span> data,</span>
-<span id="cb14-25"><a href="#cb14-25" aria-hidden="true" tabindex="-1"></a>    <span class="at">panel_id   =</span> <span class="fu">c</span>(<span class="st">"country"</span>, <span class="st">"year"</span>),</span>
-<span id="cb14-26"><a href="#cb14-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">shock      =</span> shocks,</span>
-<span id="cb14-27"><a href="#cb14-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">horizons   =</span> horizons,</span>
-<span id="cb14-28"><a href="#cb14-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">cumulative =</span> cumulative,</span>
-<span id="cb14-29"><a href="#cb14-29" aria-hidden="true" tabindex="-1"></a>    <span class="at">conf       =</span> <span class="dv">95</span>,</span>
-<span id="cb14-30"><a href="#cb14-30" aria-hidden="true" tabindex="-1"></a>    <span class="at">cluster    =</span> <span class="sc">~</span>country <span class="sc">+</span> year</span>
-<span id="cb14-31"><a href="#cb14-31" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb14-32"><a href="#cb14-32" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb14-33"><a href="#cb14-33" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-34"><a href="#cb14-34" aria-hidden="true" tabindex="-1"></a><span class="co"># Panel order of the paper: baseline, trend, pre-2007, trend and pre-2007</span></span>
-<span id="cb14-35"><a href="#cb14-35" aria-hidden="true" tabindex="-1"></a>specs <span class="ot">&lt;-</span> <span class="fu">expand_grid</span>(</span>
-<span id="cb14-36"><a href="#cb14-36" aria-hidden="true" tabindex="-1"></a>  <span class="at">form    =</span> <span class="fu">c</span>(<span class="st">"Levels"</span>, <span class="st">"First differences"</span>),</span>
-<span id="cb14-37"><a href="#cb14-37" aria-hidden="true" tabindex="-1"></a>  <span class="at">pre2007 =</span> <span class="fu">c</span>(<span class="cn">FALSE</span>, <span class="cn">TRUE</span>),</span>
-<span id="cb14-38"><a href="#cb14-38" aria-hidden="true" tabindex="-1"></a>  <span class="at">trend   =</span> <span class="fu">c</span>(<span class="cn">FALSE</span>, <span class="cn">TRUE</span>)</span>
-<span id="cb14-39"><a href="#cb14-39" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
-<span id="cb14-40"><a href="#cb14-40" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">label =</span> <span class="fu">paste0</span>(form,</span>
-<span id="cb14-41"><a href="#cb14-41" aria-hidden="true" tabindex="-1"></a>                        <span class="fu">if_else</span>(trend,   <span class="st">", time trend"</span>, <span class="st">""</span>),</span>
-<span id="cb14-42"><a href="#cb14-42" aria-hidden="true" tabindex="-1"></a>                        <span class="fu">if_else</span>(pre2007, <span class="st">", pre-2007"</span>, <span class="st">""</span>)))</span>
-<span id="cb14-43"><a href="#cb14-43" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-44"><a href="#cb14-44" aria-hidden="true" tabindex="-1"></a>fits_fig2 <span class="ot">&lt;-</span> <span class="fu">pmap</span>(<span class="fu">select</span>(specs, form, trend, pre2007), fit_fig2)</span>
-<span id="cb14-45"><a href="#cb14-45" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(fits_fig2) <span class="ot">&lt;-</span> specs<span class="sc">$</span>label</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>fit_fig2 <span class="ot">&lt;-</span> <span class="cf">function</span>(form, trend, pre2007, <span class="at">outcome =</span> <span class="cn">NULL</span>, <span class="at">horizons =</span> <span class="dv">10</span>) {</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>  data <span class="ot">&lt;-</span> <span class="cf">if</span> (pre2007) <span class="fu">filter</span>(fig2, year <span class="sc">&lt;=</span> <span class="dv">2006</span>) <span class="cf">else</span> fig2</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (form <span class="sc">==</span> <span class="st">"Levels"</span>) {</span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>    rhs    <span class="ot">&lt;-</span> <span class="st">"dHH + dF + l(dHH, 1:4) + l(dF, 1:4) + y + l(y, 1:4)"</span></span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>    shocks <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"dHH"</span>, <span class="st">"dF"</span>)</span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>    lhs    <span class="ot">&lt;-</span> <span class="st">"y"</span></span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>  } <span class="cf">else</span> {</span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>    rhs    <span class="ot">&lt;-</span> <span class="st">"ddHH + ddF + l(ddHH, 1:4) + l(ddF, 1:4) + dy + l(dy, 1:4)"</span></span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>    shocks <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"ddHH"</span>, <span class="st">"ddF"</span>)</span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a>    lhs    <span class="ot">&lt;-</span> <span class="st">"dy"</span></span>
+<span id="cb27-12"><a href="#cb27-12" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb27-13"><a href="#cb27-13" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (trend) rhs <span class="ot">&lt;-</span> <span class="fu">paste</span>(rhs, <span class="st">"+ year"</span>)</span>
+<span id="cb27-14"><a href="#cb27-14" aria-hidden="true" tabindex="-1"></a>  cumulative <span class="ot">&lt;-</span> form <span class="sc">==</span> <span class="st">"First differences"</span></span>
+<span id="cb27-15"><a href="#cb27-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-16"><a href="#cb27-16" aria-hidden="true" tabindex="-1"></a>  <span class="co"># The medium-run check replaces the regressand with y_t - y_{t-3}</span></span>
+<span id="cb27-17"><a href="#cb27-17" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(outcome)) {</span>
+<span id="cb27-18"><a href="#cb27-18" aria-hidden="true" tabindex="-1"></a>    lhs        <span class="ot">&lt;-</span> outcome</span>
+<span id="cb27-19"><a href="#cb27-19" aria-hidden="true" tabindex="-1"></a>    cumulative <span class="ot">&lt;-</span> <span class="cn">FALSE</span></span>
+<span id="cb27-20"><a href="#cb27-20" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb27-21"><a href="#cb27-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-22"><a href="#cb27-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fLPPanel</span>(</span>
+<span id="cb27-23"><a href="#cb27-23" aria-hidden="true" tabindex="-1"></a>    <span class="fu">as.formula</span>(<span class="fu">paste</span>(lhs, <span class="st">"~"</span>, rhs, <span class="st">"| country"</span>)),</span>
+<span id="cb27-24"><a href="#cb27-24" aria-hidden="true" tabindex="-1"></a>    <span class="at">data       =</span> data,</span>
+<span id="cb27-25"><a href="#cb27-25" aria-hidden="true" tabindex="-1"></a>    <span class="at">panel_id   =</span> <span class="fu">c</span>(<span class="st">"country"</span>, <span class="st">"year"</span>),</span>
+<span id="cb27-26"><a href="#cb27-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">shock      =</span> shocks,</span>
+<span id="cb27-27"><a href="#cb27-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">horizons   =</span> horizons,</span>
+<span id="cb27-28"><a href="#cb27-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">cumulative =</span> cumulative,</span>
+<span id="cb27-29"><a href="#cb27-29" aria-hidden="true" tabindex="-1"></a>    <span class="at">conf       =</span> <span class="dv">95</span>,</span>
+<span id="cb27-30"><a href="#cb27-30" aria-hidden="true" tabindex="-1"></a>    <span class="at">cluster    =</span> <span class="sc">~</span>country <span class="sc">+</span> year</span>
+<span id="cb27-31"><a href="#cb27-31" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb27-32"><a href="#cb27-32" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb27-33"><a href="#cb27-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-34"><a href="#cb27-34" aria-hidden="true" tabindex="-1"></a><span class="co"># Panel order of the paper: baseline, trend, pre-2007, trend and pre-2007</span></span>
+<span id="cb27-35"><a href="#cb27-35" aria-hidden="true" tabindex="-1"></a>specs <span class="ot">&lt;-</span> <span class="fu">expand_grid</span>(</span>
+<span id="cb27-36"><a href="#cb27-36" aria-hidden="true" tabindex="-1"></a>  <span class="at">form    =</span> <span class="fu">c</span>(<span class="st">"Levels"</span>, <span class="st">"First differences"</span>),</span>
+<span id="cb27-37"><a href="#cb27-37" aria-hidden="true" tabindex="-1"></a>  <span class="at">pre2007 =</span> <span class="fu">c</span>(<span class="cn">FALSE</span>, <span class="cn">TRUE</span>),</span>
+<span id="cb27-38"><a href="#cb27-38" aria-hidden="true" tabindex="-1"></a>  <span class="at">trend   =</span> <span class="fu">c</span>(<span class="cn">FALSE</span>, <span class="cn">TRUE</span>)</span>
+<span id="cb27-39"><a href="#cb27-39" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb27-40"><a href="#cb27-40" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">label =</span> <span class="fu">paste0</span>(form,</span>
+<span id="cb27-41"><a href="#cb27-41" aria-hidden="true" tabindex="-1"></a>                        <span class="fu">if_else</span>(trend,   <span class="st">", time trend"</span>, <span class="st">""</span>),</span>
+<span id="cb27-42"><a href="#cb27-42" aria-hidden="true" tabindex="-1"></a>                        <span class="fu">if_else</span>(pre2007, <span class="st">", pre-2007"</span>, <span class="st">""</span>)))</span>
+<span id="cb27-43"><a href="#cb27-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-44"><a href="#cb27-44" aria-hidden="true" tabindex="-1"></a>fits_fig2 <span class="ot">&lt;-</span> <span class="fu">pmap</span>(<span class="fu">select</span>(specs, form, trend, pre2007), fit_fig2)</span>
+<span id="cb27-45"><a href="#cb27-45" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(fits_fig2) <span class="ot">&lt;-</span> specs<span class="sc">$</span>label</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<div id="tabset-14-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-14-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> fit_fig2(form, trend, pre2007, outcome<span class="op">=</span><span class="va">None</span>, horizons<span class="op">=</span><span class="dv">10</span>):</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>    data <span class="op">=</span> fig2[fig2[<span class="st">"year"</span>] <span class="op">&lt;=</span> <span class="dv">2006</span>] <span class="cf">if</span> pre2007 <span class="cf">else</span> fig2</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> form <span class="op">==</span> <span class="st">"Levels"</span>:</span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>        rhs    <span class="op">=</span> <span class="st">"dHH + dF + l(dHH, 1:4) + l(dF, 1:4) + y + l(y, 1:4)"</span></span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>        shocks <span class="op">=</span> [<span class="st">"dHH"</span>, <span class="st">"dF"</span>]</span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>        lhs    <span class="op">=</span> <span class="st">"y"</span></span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span>:</span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a>        rhs    <span class="op">=</span> <span class="st">"ddHH + ddF + l(ddHH, 1:4) + l(ddF, 1:4) + dy + l(dy, 1:4)"</span></span>
+<span id="cb28-10"><a href="#cb28-10" aria-hidden="true" tabindex="-1"></a>        shocks <span class="op">=</span> [<span class="st">"ddHH"</span>, <span class="st">"ddF"</span>]</span>
+<span id="cb28-11"><a href="#cb28-11" aria-hidden="true" tabindex="-1"></a>        lhs    <span class="op">=</span> <span class="st">"dy"</span></span>
+<span id="cb28-12"><a href="#cb28-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> trend:</span>
+<span id="cb28-13"><a href="#cb28-13" aria-hidden="true" tabindex="-1"></a>        rhs <span class="op">+=</span> <span class="st">" + year"</span></span>
+<span id="cb28-14"><a href="#cb28-14" aria-hidden="true" tabindex="-1"></a>    cumulative <span class="op">=</span> form <span class="op">==</span> <span class="st">"First differences"</span></span>
+<span id="cb28-15"><a href="#cb28-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-16"><a href="#cb28-16" aria-hidden="true" tabindex="-1"></a>    <span class="co"># The medium-run check replaces the regressand with y_t - y_{t-3}</span></span>
+<span id="cb28-17"><a href="#cb28-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> outcome <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:</span>
+<span id="cb28-18"><a href="#cb28-18" aria-hidden="true" tabindex="-1"></a>        lhs        <span class="op">=</span> outcome</span>
+<span id="cb28-19"><a href="#cb28-19" aria-hidden="true" tabindex="-1"></a>        cumulative <span class="op">=</span> <span class="va">False</span></span>
+<span id="cb28-20"><a href="#cb28-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-21"><a href="#cb28-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> tm.fLPPanel(</span>
+<span id="cb28-22"><a href="#cb28-22" aria-hidden="true" tabindex="-1"></a>        <span class="ss">f"</span><span class="sc">{</span>lhs<span class="sc">}</span><span class="ss"> ~ </span><span class="sc">{</span>rhs<span class="sc">}</span><span class="ss"> | country"</span>,</span>
+<span id="cb28-23"><a href="#cb28-23" aria-hidden="true" tabindex="-1"></a>        data       <span class="op">=</span> data,</span>
+<span id="cb28-24"><a href="#cb28-24" aria-hidden="true" tabindex="-1"></a>        panel_id   <span class="op">=</span> [<span class="st">"country"</span>, <span class="st">"year"</span>],</span>
+<span id="cb28-25"><a href="#cb28-25" aria-hidden="true" tabindex="-1"></a>        shock      <span class="op">=</span> shocks,</span>
+<span id="cb28-26"><a href="#cb28-26" aria-hidden="true" tabindex="-1"></a>        horizons   <span class="op">=</span> horizons,</span>
+<span id="cb28-27"><a href="#cb28-27" aria-hidden="true" tabindex="-1"></a>        cumulative <span class="op">=</span> cumulative,</span>
+<span id="cb28-28"><a href="#cb28-28" aria-hidden="true" tabindex="-1"></a>        conf       <span class="op">=</span> <span class="dv">95</span>,</span>
+<span id="cb28-29"><a href="#cb28-29" aria-hidden="true" tabindex="-1"></a>        cluster    <span class="op">=</span> <span class="st">"~ country + year"</span>,</span>
+<span id="cb28-30"><a href="#cb28-30" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb28-31"><a href="#cb28-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-32"><a href="#cb28-32" aria-hidden="true" tabindex="-1"></a><span class="co"># Panel order of the paper: baseline, trend, pre-2007, trend and pre-2007</span></span>
+<span id="cb28-33"><a href="#cb28-33" aria-hidden="true" tabindex="-1"></a>specs <span class="op">=</span> pd.DataFrame(<span class="bu">list</span>(itertools.product([<span class="st">"Levels"</span>, <span class="st">"First differences"</span>],</span>
+<span id="cb28-34"><a href="#cb28-34" aria-hidden="true" tabindex="-1"></a>                                            [<span class="va">False</span>, <span class="va">True</span>], [<span class="va">False</span>, <span class="va">True</span>])),</span>
+<span id="cb28-35"><a href="#cb28-35" aria-hidden="true" tabindex="-1"></a>                     columns<span class="op">=</span>[<span class="st">"form"</span>, <span class="st">"pre2007"</span>, <span class="st">"trend"</span>])</span>
+<span id="cb28-36"><a href="#cb28-36" aria-hidden="true" tabindex="-1"></a>specs[<span class="st">"label"</span>] <span class="op">=</span> (specs[<span class="st">"form"</span>]</span>
+<span id="cb28-37"><a href="#cb28-37" aria-hidden="true" tabindex="-1"></a>                  <span class="op">+</span> np.where(specs[<span class="st">"trend"</span>], <span class="st">", time trend"</span>, <span class="st">""</span>)</span>
+<span id="cb28-38"><a href="#cb28-38" aria-hidden="true" tabindex="-1"></a>                  <span class="op">+</span> np.where(specs[<span class="st">"pre2007"</span>], <span class="st">", pre-2007"</span>, <span class="st">""</span>))</span>
+<span id="cb28-39"><a href="#cb28-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-40"><a href="#cb28-40" aria-hidden="true" tabindex="-1"></a>fits_fig2 <span class="op">=</span> {s.label: fit_fig2(s.form, s.trend, s.pre2007) <span class="cf">for</span> s <span class="kw">in</span> specs.itertuples()}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
 </div>
 <p><code>fIRF()</code> turns each fit into the package’s long IRF format, so the eight panels of the figure are one <code>ggplot</code> call:</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="language">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-15-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-15-1" role="tab" aria-controls="tabset-15-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-15-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-15-2" role="tab" aria-controls="tabset-15-2" aria-selected="false" href="">Python</a></li></ul>
+<div class="tab-content" data-group="language">
+<div id="tabset-15-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-15-1-tab">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>irf_fig2 <span class="ot">&lt;-</span> <span class="fu">imap_dfr</span>(fits_fig2, \(fit, label) <span class="fu">fIRF</span>(fit, <span class="at">model =</span> label)) <span class="sc">|&gt;</span></span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">shock =</span> <span class="fu">if_else</span>(shock <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"dHH"</span>, <span class="st">"ddHH"</span>), <span class="st">"Household"</span>, <span class="st">"Firm"</span>),</span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">model =</span> <span class="fu">factor</span>(model, <span class="at">levels =</span> specs<span class="sc">$</span>label)</span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(irf_fig2, <span class="fu">aes</span>(horizon, point, <span class="at">colour =</span> shock, <span class="at">fill =</span> shock)) <span class="sc">+</span></span>
-<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">colour =</span> <span class="st">"grey50"</span>) <span class="sc">+</span></span>
-<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_ribbon</span>(<span class="fu">aes</span>(<span class="at">ymin =</span> lower, <span class="at">ymax =</span> upper), <span class="at">alpha =</span> <span class="fl">0.15</span>, <span class="at">colour =</span> <span class="cn">NA</span>) <span class="sc">+</span></span>
-<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
-<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>model, <span class="at">ncol =</span> <span class="dv">4</span>, <span class="at">labeller =</span> <span class="fu">label_wrap_gen</span>(<span class="dv">28</span>)) <span class="sc">+</span></span>
-<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">10</span>, <span class="dv">2</span>)) <span class="sc">+</span></span>
-<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">Household =</span> <span class="st">"#0055A4"</span>, <span class="at">Firm =</span> <span class="st">"#B5121B"</span>)) <span class="sc">+</span></span>
-<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">Household =</span> <span class="st">"#0055A4"</span>, <span class="at">Firm =</span> <span class="st">"#B5121B"</span>)) <span class="sc">+</span></span>
-<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Years after shock"</span>, <span class="at">y =</span> <span class="cn">NULL</span>, <span class="at">colour =</span> <span class="cn">NULL</span>, <span class="at">fill =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
-<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fThemeTidyMacro</span>(<span class="at">base_size =</span> <span class="dv">10</span>) <span class="sc">+</span></span>
-<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"bottom"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>irf_fig2 <span class="ot">&lt;-</span> <span class="fu">imap_dfr</span>(fits_fig2, \(fit, label) <span class="fu">fIRF</span>(fit, <span class="at">model =</span> label)) <span class="sc">|&gt;</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">shock =</span> <span class="fu">if_else</span>(shock <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"dHH"</span>, <span class="st">"ddHH"</span>), <span class="st">"Household"</span>, <span class="st">"Firm"</span>),</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">model =</span> <span class="fu">factor</span>(model, <span class="at">levels =</span> specs<span class="sc">$</span>label)</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(irf_fig2, <span class="fu">aes</span>(horizon, point, <span class="at">colour =</span> shock, <span class="at">fill =</span> shock)) <span class="sc">+</span></span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">colour =</span> <span class="st">"grey50"</span>) <span class="sc">+</span></span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_ribbon</span>(<span class="fu">aes</span>(<span class="at">ymin =</span> lower, <span class="at">ymax =</span> upper), <span class="at">alpha =</span> <span class="fl">0.15</span>, <span class="at">colour =</span> <span class="cn">NA</span>) <span class="sc">+</span></span>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
+<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>model, <span class="at">ncol =</span> <span class="dv">4</span>, <span class="at">labeller =</span> <span class="fu">label_wrap_gen</span>(<span class="dv">28</span>)) <span class="sc">+</span></span>
+<span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">10</span>, <span class="dv">2</span>)) <span class="sc">+</span></span>
+<span id="cb29-13"><a href="#cb29-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">Household =</span> <span class="st">"#0055A4"</span>, <span class="at">Firm =</span> <span class="st">"#B5121B"</span>)) <span class="sc">+</span></span>
+<span id="cb29-14"><a href="#cb29-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">Household =</span> <span class="st">"#0055A4"</span>, <span class="at">Firm =</span> <span class="st">"#B5121B"</span>)) <span class="sc">+</span></span>
+<span id="cb29-15"><a href="#cb29-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Years after shock"</span>, <span class="at">y =</span> <span class="cn">NULL</span>, <span class="at">colour =</span> <span class="cn">NULL</span>, <span class="at">fill =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb29-16"><a href="#cb29-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fThemeTidyMacro</span>(<span class="at">base_size =</span> <span class="dv">10</span>) <span class="sc">+</span></span>
+<span id="cb29-17"><a href="#cb29-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"bottom"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div id="fig-msv-fig2" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
@@ -787,33 +1098,74 @@ Figure&nbsp;3: Figure 2 of Mian, Sufi and Verner (2017): response of 100 x log r
 </div>
 </div>
 </div>
+</div>
+<div id="tabset-15-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-15-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>irf_fig2 <span class="op">=</span> pd.concat([tm.fIRF(fit, model<span class="op">=</span>label) <span class="cf">for</span> label, fit <span class="kw">in</span> fits_fig2.items()],</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>                     ignore_index<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>irf_fig2[<span class="st">"shock"</span>] <span class="op">=</span> np.where(irf_fig2[<span class="st">"shock"</span>].isin([<span class="st">"dHH"</span>, <span class="st">"ddHH"</span>]), <span class="st">"Household"</span>, <span class="st">"Firm"</span>)</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>irf_fig2[<span class="st">"model"</span>] <span class="op">=</span> pd.Categorical(irf_fig2[<span class="st">"model"</span>], <span class="bu">list</span>(specs[<span class="st">"label"</span>]))</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>(p9.ggplot(irf_fig2, p9.aes(<span class="st">"horizon"</span>, <span class="st">"point"</span>, colour<span class="op">=</span><span class="st">"shock"</span>, fill<span class="op">=</span><span class="st">"shock"</span>))</span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a> <span class="op">+</span> p9.geom_hline(yintercept<span class="op">=</span><span class="dv">0</span>, linetype<span class="op">=</span><span class="st">"dashed"</span>, colour<span class="op">=</span><span class="st">"grey"</span>)</span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a> <span class="op">+</span> p9.geom_ribbon(p9.aes(ymin<span class="op">=</span><span class="st">"lower"</span>, ymax<span class="op">=</span><span class="st">"upper"</span>), alpha<span class="op">=</span><span class="fl">0.15</span>, colour<span class="op">=</span><span class="st">"none"</span>)</span>
+<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a> <span class="op">+</span> p9.geom_line(size<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a> <span class="op">+</span> p9.facet_wrap(<span class="st">"model"</span>, ncol<span class="op">=</span><span class="dv">4</span>,</span>
+<span id="cb30-11"><a href="#cb30-11" aria-hidden="true" tabindex="-1"></a>                 labeller<span class="op">=</span>p9.labeller(model<span class="op">=</span><span class="kw">lambda</span> s: textwrap.fill(s, <span class="dv">28</span>)))</span>
+<span id="cb30-12"><a href="#cb30-12" aria-hidden="true" tabindex="-1"></a> <span class="op">+</span> p9.scale_x_continuous(breaks<span class="op">=</span><span class="bu">range</span>(<span class="dv">0</span>, <span class="dv">11</span>, <span class="dv">2</span>))</span>
+<span id="cb30-13"><a href="#cb30-13" aria-hidden="true" tabindex="-1"></a> <span class="op">+</span> p9.scale_colour_manual(values<span class="op">=</span>{<span class="st">"Household"</span>: <span class="st">"#0055A4"</span>, <span class="st">"Firm"</span>: <span class="st">"#B5121B"</span>})</span>
+<span id="cb30-14"><a href="#cb30-14" aria-hidden="true" tabindex="-1"></a> <span class="op">+</span> p9.scale_fill_manual(values<span class="op">=</span>{<span class="st">"Household"</span>: <span class="st">"#0055A4"</span>, <span class="st">"Firm"</span>: <span class="st">"#B5121B"</span>})</span>
+<span id="cb30-15"><a href="#cb30-15" aria-hidden="true" tabindex="-1"></a> <span class="op">+</span> p9.labs(x<span class="op">=</span><span class="st">"Years after shock"</span>, y<span class="op">=</span><span class="st">""</span>, colour<span class="op">=</span><span class="st">""</span>, fill<span class="op">=</span><span class="st">""</span>)</span>
+<span id="cb30-16"><a href="#cb30-16" aria-hidden="true" tabindex="-1"></a> <span class="op">+</span> tm.fThemeTidyMacro(base_size<span class="op">=</span><span class="dv">10</span>)</span>
+<span id="cb30-17"><a href="#cb30-17" aria-hidden="true" tabindex="-1"></a> <span class="op">+</span> p9.theme(legend_position<span class="op">=</span><span class="st">"bottom"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
 <section id="the-medium-run-effect" class="level3" data-number="5.1">
 <h3 data-number="5.1" class="anchored" data-anchor-id="the-medium-run-effect"><span class="header-section-number">5.1</span> The medium-run effect</h3>
 <p>The paper summarises the top-left panel with one number: a unit shock to household debt changes log output from <span class="math inline">\(t=3\)</span> to <span class="math inline">\(t=6\)</span> by <span class="math inline">\(-0.42\)</span> (standard error <span class="math inline">\(0.11\)</span>), against <span class="math inline">\(0.03\)</span> (<span class="math inline">\(0.06\)</span>) for firm debt. The standard error of a difference between two horizons needs their covariance. Projecting <span class="math inline">\(y_{i,s+6} - y_{i,s+3}\)</span> directly avoids that: it is the regressand <span class="math inline">\(y_{i,s} - y_{i,s-3}\)</span> (<code>dy3</code>) at horizon 6. The paper notes that the decline from <span class="math inline">\(t=3\)</span> to <span class="math inline">\(t=6\)</span> appears in all eight specifications, so the table reports all eight.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="language">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-16-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-16-1" role="tab" aria-controls="tabset-16-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-16-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-16-2" role="tab" aria-controls="tabset-16-2" aria-selected="false" href="">Python</a></li></ul>
+<div class="tab-content" data-group="language">
+<div id="tabset-16-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-16-1-tab">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>medium_run <span class="ot">&lt;-</span> <span class="fu">pmap</span>(<span class="fu">select</span>(specs, form, trend, pre2007), fit_fig2,</span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>                   <span class="at">outcome =</span> <span class="st">"dy3"</span>, <span class="at">horizons =</span> <span class="dv">6</span>)</span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>specs <span class="sc">|&gt;</span></span>
-<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(label) <span class="sc">|&gt;</span></span>
-<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">household    =</span> <span class="fu">map_dbl</span>(medium_run, \(fit) fit<span class="sc">$</span>irfs[<span class="dv">7</span>, <span class="dv">1</span>]),</span>
-<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">household_se =</span> <span class="fu">map_dbl</span>(medium_run, \(fit) fit<span class="sc">$</span>irfs_se[<span class="dv">7</span>, <span class="dv">1</span>]),</span>
-<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">firm         =</span> <span class="fu">map_dbl</span>(medium_run, \(fit) fit<span class="sc">$</span>irfs[<span class="dv">7</span>, <span class="dv">2</span>]),</span>
-<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">firm_se      =</span> <span class="fu">map_dbl</span>(medium_run, \(fit) fit<span class="sc">$</span>irfs_se[<span class="dv">7</span>, <span class="dv">2</span>])</span>
-<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">where</span>(is.numeric), \(x) <span class="fu">round</span>(x, <span class="dv">3</span>)))</span>
-<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; # A tibble: 8 × 5</span></span>
-<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   label                                   household household_se   firm firm_se</span></span>
-<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;                                       &lt;dbl&gt;        &lt;dbl&gt;  &lt;dbl&gt;   &lt;dbl&gt;</span></span>
-<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1 Levels                                     -0.423        0.106  0.033   0.063</span></span>
-<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2 Levels, time trend                         -0.412        0.112  0.033   0.063</span></span>
-<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3 Levels, pre-2007                           -0.209        0.098  0.014   0.069</span></span>
-<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 4 Levels, time trend, pre-2007               -0.2          0.095  0.012   0.067</span></span>
-<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 5 First differences                          -0.623        0.143  0.022   0.064</span></span>
-<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 6 First differences, time trend              -0.474        0.158  0.031   0.059</span></span>
-<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 7 First differences, pre-2007                -0.408        0.152 -0.011   0.081</span></span>
-<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 8 First differences, time trend, pre-2007    -0.379        0.17   0.011   0.083</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>medium_run <span class="ot">&lt;-</span> <span class="fu">pmap</span>(<span class="fu">select</span>(specs, form, trend, pre2007), fit_fig2,</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>                   <span class="at">outcome =</span> <span class="st">"dy3"</span>, <span class="at">horizons =</span> <span class="dv">6</span>)</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>specs <span class="sc">|&gt;</span></span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(label) <span class="sc">|&gt;</span></span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">household    =</span> <span class="fu">map_dbl</span>(medium_run, \(fit) fit<span class="sc">$</span>irfs[<span class="dv">7</span>, <span class="dv">1</span>]),</span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">household_se =</span> <span class="fu">map_dbl</span>(medium_run, \(fit) fit<span class="sc">$</span>irfs_se[<span class="dv">7</span>, <span class="dv">1</span>]),</span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">firm         =</span> <span class="fu">map_dbl</span>(medium_run, \(fit) fit<span class="sc">$</span>irfs[<span class="dv">7</span>, <span class="dv">2</span>]),</span>
+<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">firm_se      =</span> <span class="fu">map_dbl</span>(medium_run, \(fit) fit<span class="sc">$</span>irfs_se[<span class="dv">7</span>, <span class="dv">2</span>])</span>
+<span id="cb31-11"><a href="#cb31-11" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb31-12"><a href="#cb31-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">where</span>(is.numeric), \(x) <span class="fu">round</span>(x, <span class="dv">3</span>)))</span>
+<span id="cb31-13"><a href="#cb31-13" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; # A tibble: 8 × 5</span></span>
+<span id="cb31-14"><a href="#cb31-14" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   label                                   household household_se   firm firm_se</span></span>
+<span id="cb31-15"><a href="#cb31-15" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;                                       &lt;dbl&gt;        &lt;dbl&gt;  &lt;dbl&gt;   &lt;dbl&gt;</span></span>
+<span id="cb31-16"><a href="#cb31-16" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1 Levels                                     -0.423        0.106  0.033   0.063</span></span>
+<span id="cb31-17"><a href="#cb31-17" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2 Levels, time trend                         -0.412        0.112  0.033   0.063</span></span>
+<span id="cb31-18"><a href="#cb31-18" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3 Levels, pre-2007                           -0.209        0.098  0.014   0.069</span></span>
+<span id="cb31-19"><a href="#cb31-19" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 4 Levels, time trend, pre-2007               -0.2          0.095  0.012   0.067</span></span>
+<span id="cb31-20"><a href="#cb31-20" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 5 First differences                          -0.623        0.143  0.022   0.064</span></span>
+<span id="cb31-21"><a href="#cb31-21" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 6 First differences, time trend              -0.474        0.158  0.031   0.059</span></span>
+<span id="cb31-22"><a href="#cb31-22" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 7 First differences, pre-2007                -0.408        0.152 -0.011   0.081</span></span>
+<span id="cb31-23"><a href="#cb31-23" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 8 First differences, time trend, pre-2007    -0.379        0.17   0.011   0.083</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<div id="tabset-16-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-16-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>medium_run <span class="op">=</span> [fit_fig2(s.form, s.trend, s.pre2007, outcome<span class="op">=</span><span class="st">"dy3"</span>, horizons<span class="op">=</span><span class="dv">6</span>)</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>              <span class="cf">for</span> s <span class="kw">in</span> specs.itertuples()]</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>pd.DataFrame({</span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"label"</span>:        specs[<span class="st">"label"</span>],</span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"household"</span>:    [fit.irfs.iloc[<span class="dv">6</span>, <span class="dv">0</span>]    <span class="cf">for</span> fit <span class="kw">in</span> medium_run],</span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"household_se"</span>: [fit.irfs_se.iloc[<span class="dv">6</span>, <span class="dv">0</span>] <span class="cf">for</span> fit <span class="kw">in</span> medium_run],</span>
+<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">"firm"</span>:         [fit.irfs.iloc[<span class="dv">6</span>, <span class="dv">1</span>]    <span class="cf">for</span> fit <span class="kw">in</span> medium_run],</span>
+<span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">"firm_se"</span>:      [fit.irfs_se.iloc[<span class="dv">6</span>, <span class="dv">1</span>] <span class="cf">for</span> fit <span class="kw">in</span> medium_run],</span>
+<span id="cb32-10"><a href="#cb32-10" aria-hidden="true" tabindex="-1"></a>}).<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
 </div>
 <p>The baseline row gives <span class="math inline">\(-0.42\)</span> (<span class="math inline">\(0.11\)</span>) for household debt and <span class="math inline">\(0.03\)</span> (<span class="math inline">\(0.06\)</span>) for firm debt, the values in the paper.</p>
 <hr>

@@ -129,8 +129,19 @@ div.csl-indent {
 
 
 <meta property="og:title" content="tidyMacro">
-<meta property="og:description" content="High-Performance Structural Vector Autoregressions (SVARs) and Local Projections in R">
+<meta property="og:description" content="High-Performance Structural Vector Autoregressions (SVARs) and Local Projections in R and Python">
+<meta property="og:image" content="https://tidymacro.netlify.app/social-card.png">
 <meta property="og:site_name" content="tidyMacro">
+<meta property="og:image:alt" content="tidyMacro hex logo">
+<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="1200">
+<meta name="twitter:title" content="Home – tidyMacro">
+<meta name="twitter:description" content="High-Performance Vector Autoregressions and Local Projections in R and Python">
+<meta name="twitter:image" content="https://tidymacro.netlify.app/social-card.png">
+<meta name="twitter:image:alt" content="tidyMacro hex logo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image-height" content="630">
+<meta name="twitter:image-width" content="1200">
 </head>
 
 <body class="nav-sidebar docked nav-fixed quarto-light">
@@ -328,7 +339,8 @@ div.csl-indent {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#functionality" id="toc-functionality" class="nav-link active" data-scroll-target="#functionality">Functionality</a></li>
+  <li><a href="#one-c-core-two-languages" id="toc-one-c-core-two-languages" class="nav-link active" data-scroll-target="#one-c-core-two-languages">One C++ core, two languages</a></li>
+  <li><a href="#functionality" id="toc-functionality" class="nav-link" data-scroll-target="#functionality">Functionality</a></li>
   <li><a href="#models---identification---decompositions" id="toc-models---identification---decompositions" class="nav-link" data-scroll-target="#models---identification---decompositions">Models - Identification - Decompositions</a>
   <ul class="collapse">
   <li><a href="#how-to-cite" id="toc-how-to-cite" class="nav-link" data-scroll-target="#how-to-cite">📚 How to Cite</a></li>
@@ -344,7 +356,7 @@ div.csl-indent {
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <h1 class="title">Home</h1>
-<p class="subtitle lead">High-Performance Vector Autoregressions and Local Projections in R</p>
+<p class="subtitle lead">High-Performance Vector Autoregressions and Local Projections in R and Python</p>
 </div>
 
 
@@ -362,18 +374,28 @@ div.csl-indent {
 
 
 <p><strong><em>Welcome to the website of tidyMacro!</em></strong></p>
-<p>tidyMacro is an R package for fast estimation and identification of Structural Vector Autoregressions (SVAR) and Local Projections (LP) via C++ (Rcpp/RcppArmadillo).</p>
+<p>tidyMacro is an R and Python package for fast estimation and identification of Structural Vector Autoregressions (SVAR) and Local Projections (LP).</p>
+<section id="one-c-core-two-languages" class="level2">
+<h2 class="anchored" data-anchor-id="one-c-core-two-languages">One C++ core, two languages</h2>
+<p>The estimators are written once, in C++ with the Armadillo linear algebra library. The R package and the Python package are both thin interfaces to this one core:</p>
+<ul>
+<li><strong>R:</strong> the core is bound with Rcpp/RcppArmadillo.</li>
+<li><strong>Python:</strong> the same C++ files are compiled with nanobind.</li>
+</ul>
+<p>No estimator is written twice, so a model gives the same numbers in R and in Python: point estimates, standard errors, local projections, decompositions and the sign-restriction draws (for the same <code>seed</code>). Bootstrap bands agree up to Monte Carlo error, because each language draws from its own random number generator. Every function has the same name and arguments in both languages, and the Python package is tested against reference outputs of the R package.</p>
+<p>On the replication pages each code chunk has an <strong>R</strong> and a <strong>Python</strong> tab; the results shown are computed with R.</p>
+</section>
 <section id="functionality" class="level2">
 <h2 class="anchored" data-anchor-id="functionality">Functionality</h2>
 <ul>
 <li>Fast reduced form VAR estimations and rich identification schemes</li>
 <li>Local projections estimations with clean syntax, support for macros</li>
-<li>Zero dependency on other econometrics packages. Ground up written in C++. All visualizations made with ggplot2 in R.</li>
-<li>Publication-ready plots out of the box. Each plot is a ggplot2 object, can be ex post customized</li>
+<li>Zero dependency on other econometrics packages. Ground up written in C++. All visualizations made with ggplot2 in R and plotnine (the ggplot2 grammar) in Python.</li>
+<li>Publication-ready plots out of the box. Each plot is a ggplot2 (R) or plotnine (Python) object, can be ex post customized</li>
 <li>A proper theme for visualizations</li>
 <li>Parallel bootstrap computations via OpenMP for maximum speed.</li>
 <li>Excellent documentation with detailed examples for every function</li>
-<li>Import data via tidyverse, clean, modify and then supply your final data piping as matrix for Armadillo calculations</li>
+<li>Import data via tidyverse (R) or pandas / Polars (Python), clean, modify and then supply your final data as a matrix for Armadillo calculations</li>
 <li>Example data sets for replications in leading economics journals</li>
 </ul>
 </section>
@@ -434,7 +456,7 @@ div.csl-indent {
 <li>Other options in short run / recursive identification apply here</li>
 <li>Replication: <span class="citation" data-cites="kaenzig2021">Känzig (<a href="#ref-kaenzig2021" role="doc-biblioref">2021</a>)</span></li>
 </ul></li>
-<li><p><strong>Identification via Heteroskedasticity</strong> following <span class="citation" data-cites="rigobon2003">Rigobon (<a href="#ref-rigobon2003" role="doc-biblioref">2003</a>)</span></p>
+<li><p><strong>Identification via Heteroskedasticity</strong> following <span class="citation" data-cites="rigobon2003">Rigobon (<a href="#ref-rigobon2003" role="doc-biblioref">2003</a>)</span> (R only for now; the Python version is under construction)</p>
 <ul>
 <li>Impulse Response functions</li>
 <li>Replication: <span class="citation" data-cites="kaenzig2021">Känzig (<a href="#ref-kaenzig2021" role="doc-biblioref">2021</a>)</span></li>
@@ -512,9 +534,24 @@ div.csl-indent {
 </section>
 <section id="installation" class="level2">
 <h2 class="anchored" data-anchor-id="installation">Installation</h2>
+<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="language">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">Python</a></li></ul>
+<div class="tab-content" data-group="language">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># install.packages("devtools")</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>devtools<span class="sc">::</span><span class="fu">install_github</span>(<span class="st">"muhsinciftci/tidyMacro"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># From PyPI</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>pip install <span class="st">"tidyMacro[plot]"</span>     <span class="co"># [plot] adds plotnine for the plots</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Development version from GitHub (compiles the C++ core: needs a C++17</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co"># compiler, CMake and the Armadillo headers, e.g. brew install armadillo)</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>pip install <span class="st">"git+https://github.com/muhsinciftci/tidyMacro.git#subdirectory=python"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
 </div>
 </section>
 <section id="references" class="level2 unnumbered">

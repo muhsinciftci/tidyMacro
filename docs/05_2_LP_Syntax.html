@@ -159,8 +159,19 @@ window.Quarto = {
 </script>
 
 <meta property="og:title" content="tidyMacro">
-<meta property="og:description" content="High-Performance Structural Vector Autoregressions (SVARs) and Local Projections in R">
+<meta property="og:description" content="High-Performance Structural Vector Autoregressions (SVARs) and Local Projections in R and Python">
+<meta property="og:image" content="https://tidymacro.netlify.app/social-card.png">
 <meta property="og:site_name" content="tidyMacro">
+<meta property="og:image:alt" content="tidyMacro hex logo">
+<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="1200">
+<meta name="twitter:title" content="Local Projections — Common Syntax and Conventions – tidyMacro">
+<meta name="twitter:description" content="One reference sheet for fLP(), fLPIV(), fLPPanel(), and fLPDID()">
+<meta name="twitter:image" content="https://tidymacro.netlify.app/social-card.png">
+<meta name="twitter:image:alt" content="tidyMacro hex logo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image-height" content="630">
+<meta name="twitter:image-width" content="1200">
 </head>
 
 <body class="nav-sidebar docked nav-fixed quarto-light">
@@ -429,19 +440,43 @@ window.Quarto = {
 <section id="the-shared-formula-grammar" class="level2" data-number="2">
 <h2 data-number="2" class="anchored" data-anchor-id="the-shared-formula-grammar"><span class="header-section-number">2</span> 1 · The shared formula grammar</h2>
 <p>Every LP function takes a two-sided formula whose left-hand side is the outcome (or <code>c(y1, y2, ...)</code> for multi-equation <code>fLP()</code>) and whose right-hand side is exactly the set of regressors the estimator should use — <strong>no automatic lag augmentation, no hidden intercept fiddling</strong> beyond what the estimator demands mathematically.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="language">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">Python</a></li></ul>
+<div class="tab-content" data-group="language">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># fLP()      : y ~ shock + controls</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co"># fLPIV()    : y ~ D     + controls,   instruments = ~ z + l(z, 1:6)</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># fLPPanel() : y ~ shock + controls | fe1 + fe2</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># fLPDID()   : y ~ treat + controls</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># fLP()      : "y ~ shock + controls"</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co"># fLPIV()    : "y ~ D + controls",   instruments = "~ z + l(z, 1:6)"</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># fLPPanel() : "y ~ shock + controls | fe1 + fe2"</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># fLPDID()   : "y ~ treat + controls"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
 <p>For panel estimators, terms after the pipe <code>|</code> are absorbed fixed effects (as in <code>fixest::feols</code>). <code>fLPDID()</code> does not need a pipe — time fixed effects are part of the estimator and always absorbed, and unit effects are removed by the long difference. Any <code>| time</code> you write is accepted as a redundancy check but has no effect.</p>
 <section id="macro-expansion-..name" class="level3" data-number="2.1">
 <h3 data-number="2.1" class="anchored" data-anchor-id="macro-expansion-..name"><span class="header-section-number">2.1</span> 1.1 · Macro expansion (<code>..name</code>)</h3>
 <p>A character vector in the calling environment can be spliced into the formula with the <code>..name</code> token, exactly as in <code>fixest</code>:</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="language">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-2-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-1" role="tab" aria-controls="tabset-2-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-2" role="tab" aria-controls="tabset-2-2" aria-selected="false" href="">Python</a></li></ul>
+<div class="tab-content" data-group="language">
+<div id="tabset-2-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-2-1-tab">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>controls <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"ip_l1"</span>, <span class="st">"cpi_l1"</span>, <span class="st">"rate_l1"</span>)</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">fLP</span>(ip <span class="sc">~</span> mp_shock <span class="sc">+</span> ..controls, <span class="at">data =</span> df, <span class="at">shock =</span> <span class="st">"mp_shock"</span>, <span class="at">horizons =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>controls <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"ip_l1"</span>, <span class="st">"cpi_l1"</span>, <span class="st">"rate_l1"</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">fLP</span>(ip <span class="sc">~</span> mp_shock <span class="sc">+</span> ..controls, <span class="at">data =</span> df, <span class="at">shock =</span> <span class="st">"mp_shock"</span>, <span class="at">horizons =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<div id="tabset-2-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>controls <span class="op">=</span> [<span class="st">"ip_l1"</span>, <span class="st">"cpi_l1"</span>, <span class="st">"rate_l1"</span>]</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>tm.fLP(<span class="st">"ip ~ mp_shock + ..controls"</span>, data<span class="op">=</span>df, shock<span class="op">=</span><span class="st">"mp_shock"</span>, horizons<span class="op">=</span><span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
 </div>
 <p>Macros also work <strong>inside</strong> the lag/lead operators (<code>l(..controls, 1:3)</code> expands to <code>l(ip_l1, 1:3) + l(cpi_l1, 1:3) + l(rate_l1, 1:3)</code>).</p>
 </section>
@@ -912,14 +947,30 @@ window.Quarto = {
 <section id="plotting" class="level2" data-number="7">
 <h2 data-number="7" class="anchored" data-anchor-id="plotting"><span class="header-section-number">7</span> 6 · Plotting</h2>
 <p>Both <code>fPlotIRF()</code> and <code>fPlotLPDID()</code> are the same idea: pass a fit (or several) and get a ggplot back.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="language">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-3-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-1" role="tab" aria-controls="tabset-3-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-3-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-2" role="tab" aria-controls="tabset-3-2" aria-selected="false" href="">Python</a></li></ul>
+<div class="tab-content" data-group="language">
+<div id="tabset-3-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-3-1-tab">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">fPlotIRF</span>(lp_fit)                      <span class="co"># single fit → one panel per LHS</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">fPlotIRF</span>(lp_fit, <span class="at">return_data =</span> <span class="cn">TRUE</span>)  <span class="co"># tibble for hand-rolled ggplot</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">fPlotIRF</span>(<span class="st">`</span><span class="at">h</span><span class="st">`</span> <span class="ot">=</span> lp_a, <span class="st">`</span><span class="at">h + 1</span><span class="st">`</span> <span class="ot">=</span> lp_b)   <span class="co"># several fits overlaid, one colour each</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="fu">fPlotLPDID</span>(m_ols, m_rw)              <span class="co"># unnamed fits get generic labels</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="fu">fPlotLPDID</span>(<span class="st">`</span><span class="at">OLS</span><span class="st">`</span> <span class="ot">=</span> m_ols, <span class="st">`</span><span class="at">Reweighted</span><span class="st">`</span> <span class="ot">=</span> m_rw)      <span class="co"># named → facet labels</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="fu">fPlotLPDID</span>(m_ols, <span class="at">ci =</span> <span class="st">"bars"</span>)       <span class="co"># DGJT coefplot style</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">fPlotIRF</span>(lp_fit)                      <span class="co"># single fit → one panel per LHS</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">fPlotIRF</span>(lp_fit, <span class="at">return_data =</span> <span class="cn">TRUE</span>)  <span class="co"># tibble for hand-rolled ggplot</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="fu">fPlotIRF</span>(<span class="st">`</span><span class="at">h</span><span class="st">`</span> <span class="ot">=</span> lp_a, <span class="st">`</span><span class="at">h + 1</span><span class="st">`</span> <span class="ot">=</span> lp_b)   <span class="co"># several fits overlaid, one colour each</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="fu">fPlotLPDID</span>(m_ols, m_rw)              <span class="co"># unnamed fits get generic labels</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="fu">fPlotLPDID</span>(<span class="st">`</span><span class="at">OLS</span><span class="st">`</span> <span class="ot">=</span> m_ols, <span class="st">`</span><span class="at">Reweighted</span><span class="st">`</span> <span class="ot">=</span> m_rw)      <span class="co"># named → facet labels</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="fu">fPlotLPDID</span>(m_ols, <span class="at">ci =</span> <span class="st">"bars"</span>)       <span class="co"># DGJT coefplot style</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<div id="tabset-3-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-3-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>tm.fPlotIRF(lp_fit)                        <span class="co"># single fit → one panel per LHS</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>tm.fPlotIRF(lp_fit, return_data<span class="op">=</span><span class="va">True</span>)      <span class="co"># DataFrame for a hand-rolled plotnine plot</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>tm.fPlotIRF(<span class="op">**</span>{<span class="st">"h"</span>: lp_a, <span class="st">"h + 1"</span>: lp_b})  <span class="co"># several fits overlaid, one colour each</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>tm.fPlotLPDID(m_ols, m_rw)                         <span class="co"># unnamed fits get generic labels</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>tm.fPlotLPDID(OLS<span class="op">=</span>m_ols, Reweighted<span class="op">=</span>m_rw)          <span class="co"># named → facet labels</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>tm.fPlotLPDID(m_ols, ci<span class="op">=</span><span class="st">"bars"</span>)                    <span class="co"># DGJT coefplot style</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
 </div>
 <p>Multi-band <code>fLP()</code> / <code>fLPIV()</code> / <code>fLPPanel()</code> fits automatically get one ribbon per level.</p>
 <hr>

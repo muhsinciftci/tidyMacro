@@ -13,8 +13,11 @@ __all__ = ["fBQIRF"]
 def fBQIRF(wold, K, scaling=None) -> np.ndarray:
     """Blanchard-Quah structural IRFs: slice h = ``wold[:, :, h] @ K``.
 
-    ``scaling = (variable, size)`` (variable 1-based, as in R) rescales the
-    cube so that the impact response of that variable to its own shock
-    equals ``size``. Same as ``fBQIRF(wold, K, scaling)`` in R.
+    ``scaling = (k, size)`` (k 1-based, as in R): unit effect normalisation
+    of every shock (Stock and Watson 2016, eq. 32). Column j is divided by
+    its impact response on variable j, so shock j raises variable j by one
+    unit on impact, and shock k is set to ``size`` (e.g. 0.25 for a 25 basis
+    point rise in a rate measured in percent). Without it the shocks have
+    unit standard deviation. Same as ``fBQIRF(wold, K, scaling)`` in R.
     """
     return _core.fBQIRF(as_cube(wold, "wold"), as_matrix(K, "K"), as_scaling(scaling))

@@ -55,11 +55,19 @@ response is maximised.}
 \item{cumulate}{Integer vector of variable indices (1-based) whose
 responses should be cumulated. Defaults to no cumulation.}
 
-\item{scaling}{Optional length-two numeric vector. Every draw is scaled
-so that the impact response of variable \code{scaling[1]} equals
-\code{scaling[2]}, as in \code{\link{fBQIRF}}. Draws with a zero impact
-response are dropped. Before version 1.2.0 the impact response was set
-to \code{1 / scaling[2]}. Default \code{NULL}.}
+\item{scaling}{Optional numeric vector \code{c(k, size)}: unit effect
+normalisation (Stock and Watson 2016, 2018). The responses are divided
+by the impact response of variable \code{k} and multiplied by
+\code{size}, so the shock moves variable \code{k} by \code{size} on
+impact (e.g. 0.25 for a 25 basis point rise in a rate measured in
+percent). This is done in every bootstrap draw with that draw's own
+impact response, so the bands include the sampling uncertainty of the
+normalisation; rescaling bands computed for a one standard deviation
+shock would leave it out. Draws with a zero impact response are
+dropped; a variable with a zero impact response by construction (e.g.
+TFP for a news shock) cannot be used. Before version 1.2.0 the impact
+response was set to \code{1 / size}. Default \code{NULL} (one standard
+deviation shock).}
 
 \item{exog}{T x M matrix of exogenous variables, required when the
 original VAR included them; otherwise \code{NULL}.}
@@ -98,4 +106,14 @@ boot <- fBootstrapMax(y, var_result, nboot = 50, horizon = 12,
                       var_idx = 1, n_threads = 2)
 dim(boot$upper)
 
+}
+\references{
+Stock, J. H., & Watson, M. W. (2016). Dynamic factor models,
+factor-augmented vector autoregressions, and structural vector
+autoregressions in macroeconomics. In J. B. Taylor & H. Uhlig (Eds.),
+\emph{Handbook of Macroeconomics} (Vol. 2A, pp. 415--525). Elsevier.
+
+Stock, J. H., & Watson, M. W. (2018). Identification and estimation of
+dynamic causal effects in macroeconomics using external instruments.
+\emph{Economic Journal}, 128(610), 917--948.
 }

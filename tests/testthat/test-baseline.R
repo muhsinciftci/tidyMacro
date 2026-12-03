@@ -1,6 +1,8 @@
 # Refactor safety net: every case in helper-baseline-cases.R must reproduce
 # the output saved from the CRAN version by tools/make_baseline.R
-# (boot_max_corrected already uses the 1.2.0 `scaling` convention, see NEWS).
+# (boot_max_corrected already uses the 1.2.0 `scaling` convention, see NEWS;
+# for bq_irf and boot_bq the Linux reference outputs were carried over to the
+# 1.2.0 per-shock unit effect normalisation, column j * s_j / old[j, j, 1]).
 #
 # The reference files were generated on Linux (reference BLAS). On another
 # platform (e.g. macOS Accelerate, -O3 -flto) the last bits can differ, so the

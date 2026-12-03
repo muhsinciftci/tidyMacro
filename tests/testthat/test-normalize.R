@@ -100,6 +100,28 @@ test_that("BQ scaling rejects a zero impact response and bad arguments", {
   expect_equal(fBQIRF(w, diag(2), scaling = c(2, 0.5))[2, 2, 1], 0.5)
 })
 
+test_that("BQ scaling is the unit effect normalisation of every shock", {
+  x <- norm_fixture()
+  w  <- x$wold
+  C1 <- apply(w, c(1, 2), sum)
+  K  <- solve(C1, t(chol(C1 %*% x$fit$sigma %*% t(C1))))
+  raw <- fBQIRF(w, K)
+  sc  <- fBQIRF(w, K, scaling = c(1, 0.25))
+  # shock 1 -> variable 1 moves by 0.25, shock 2 -> variable 2 by 1 on impact
+  expect_equal(diag(sc[, , 1]), c(0.25, 1), tolerance = 1e-12)
+  # each shock is its own column rescaled by its own impact response
+  expect_equal(sc[, 1, ], raw[, 1, ] * 0.25 / raw[1, 1, 1], tolerance = 1e-12)
+  expect_equal(sc[, 2, ], raw[, 2, ] / raw[2, 2, 1], tolerance = 1e-12)
+
+  set.seed(7)
+  bq <- fBootstrapBQ(x$y, x$fit, 40L, 6L, scaling = c(1, 0.25), n_threads = NT)
+  # every draw normalised with its own impact responses: bands collapse
+  expect_equal(bq$bootbq[1, 1, 1, ], rep(0.25, 40L), tolerance = 1e-12)
+  expect_equal(bq$bootbq[2, 2, 1, ], rep(1, 40L), tolerance = 1e-12)
+  expect_equal(c(bq$upper[1, 1, 1], bq$lower[1, 1, 1]), c(0.25, 0.25), tolerance = 1e-12)
+  expect_equal(c(bq$upper[2, 2, 1], bq$lower[2, 2, 1]), c(1, 1), tolerance = 1e-12)
+})
+
 test_that("fSignRestr: the R percentile code reproduces the C++ summaries", {
   y <- sim_sr_data()
   r <- fSignRestr(y, p = 1, sign = SIGN2, nsteps = 5L, ndraws = 40L,

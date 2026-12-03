@@ -14,10 +14,12 @@ fBQIRF(wold, K, scaling = NULL)
 obtained by solving C(1) K = D, where D is the lower Cholesky
 factor of the long-run covariance matrix.}
 
-\item{scaling}{Optional numeric vector of length 2. The first element
-specifies the variable index (1-based) used for normalisation, and the
-second element specifies the shock size. When omitted no normalisation
-is applied.}
+\item{scaling}{Optional numeric vector \code{c(k, size)}. Applies the
+unit effect normalisation of Stock and Watson (2016, 2018) to every
+shock and sets shock \code{k} (1-based) to \code{size}: on impact,
+shock \code{k} moves variable \code{k} by \code{size} and every other
+shock \eqn{j} moves variable \eqn{j} by one unit. When omitted the
+shocks have unit standard deviation.}
 }
 \value{
 A cube (N x N x horizon+1) of long-run identified impulse response
@@ -34,11 +36,23 @@ IRF is computed as:
 where \eqn{\Psi_h} is the Wold representation at horizon h and K is the
 contemporaneous impact matrix implied by the long-run restrictions.
 
-When \code{scaling} is supplied the entire cube is divided by
-\eqn{IRF_0(\text{scaling}[1],\, \text{scaling}[1]) \;/\; \text{scaling}[2]},
-normalising the impact response of the selected variable to
-\code{scaling[2]}. A zero impact response cannot be normalised and is an
-error. To normalise only for display, use \code{fIRF(normalize = ...)}.
+By default the shocks have unit standard deviation. With
+\code{scaling = c(k, size)} every shock is put on the unit effect
+normalisation of Stock and Watson (2016, eq. 32): the responses to shock
+\eqn{j} are divided by its impact response on variable \eqn{j},
+\deqn{IRF_h[, j] \leftarrow IRF_h[, j] \, s_j / IRF_0[j, j],}{IRF_h[, j] <- IRF_h[, j] * s_j / IRF_0[j, j],}
+with \eqn{s_k} = \code{size} and \eqn{s_j = 1} for \eqn{j \neq k}{j != k}. Shock
+\code{k} then raises variable \code{k} by \code{size} on impact (e.g.
+0.25 for a 25 basis point rise in a policy rate measured in percent), and
+every other shock raises its own variable by one unit. Each shock is
+divided by its own impact response; a common factor for all shocks would
+put the shocks other than \code{k} in arbitrary units. A zero impact
+response cannot be normalised and is an error. To normalise a single
+shock on any variable, use \code{fIRF(normalize = ...)}.
+
+Before version 1.2.0 the whole cube was divided by \eqn{IRF_0[k, k]}
+and multiplied by \code{size}: shock \code{k} was the same as now,
+the other shocks were not normalised on their own impact responses.
 }
 \examples{
 set.seed(123)
@@ -53,12 +67,23 @@ K  <- solve(C1, D1)
 bqirf <- fBQIRF(wold, K)
 bqirf[, 1, 1]
 
-# With normalisation: unit shock to variable 1
-bqirf_norm <- fBQIRF(wold, K, scaling = c(1, 1))
+# Unit effect normalisation: shock 1 raises variable 1 by 0.25 on impact,
+# shock 2 raises variable 2 by 1
+bqirf_norm <- fBQIRF(wold, K, scaling = c(1, 0.25))
+bqirf_norm[, , 1]
 
 }
 \references{
 Blanchard, O. J., & Quah, D. (1989). The dynamic effects of aggregate
 demand and supply disturbances. \emph{American Economic Review}, 79(4),
 655--673.
+
+Stock, J. H., & Watson, M. W. (2016). Dynamic factor models,
+factor-augmented vector autoregressions, and structural vector
+autoregressions in macroeconomics. In J. B. Taylor & H. Uhlig (Eds.),
+\emph{Handbook of Macroeconomics} (Vol. 2A, pp. 415--525). Elsevier.
+
+Stock, J. H., & Watson, M. W. (2018). Identification and estimation of
+dynamic causal effects in macroeconomics using external instruments.
+\emph{Economic Journal}, 128(610), 917--948.
 }

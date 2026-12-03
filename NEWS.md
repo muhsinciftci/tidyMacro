@@ -65,6 +65,14 @@
 * `fBootstrapMax()`: draws whose impact response of the scaling variable is
   zero are dropped (with the usual warning) instead of entering the bands
   unscaled.
+* `fBQIRF()` and `fBootstrapBQ()`: `scaling = c(k, size)` now applies the
+  unit effect normalisation of Stock and Watson (2016, 2018) to every shock:
+  the responses to shock `j` are divided by its own impact response on
+  variable `j` (shock `j` raises variable `j` by one unit on impact), and
+  shock `k` is set to `size`. Before, the whole cube was divided by the
+  impact response of shock `k`, so only shock `k` was normalised and the
+  other shocks were in arbitrary units. The responses to shock `k` are
+  unchanged.
 * `fBQIRF()` and `fBootstrapBQ()`: `scaling` is validated, and a zero impact
   response is an error (`fBQIRF()`) or a dropped draw (`fBootstrapBQ()`)
   instead of `Inf`.

@@ -18,8 +18,10 @@ def fBootstrapBQ(y, var_result: dict, nboot: int, horizon: int, conf: float = 90
     Same arguments and result as ``fBootstrapBQ()`` in R: ``bootbq``
     (N x N x (horizon+1) x nboot), ``upper``/``lower``, ``upper2``/``lower2``,
     ``boot_beta``, ``conf``. ``cumulate``: variables (1-based) whose
-    responses are cumulated; ``scaling = (variable, size)`` as in
-    :func:`fBQIRF`. ``seed`` plays the role of ``set.seed()``.
+    responses are cumulated; ``scaling = (k, size)``: unit effect
+    normalisation as in :func:`fBQIRF`, applied to every draw with its own
+    impact responses (draws with a zero impact response are dropped).
+    ``seed`` plays the role of ``set.seed()``.
     """
     Y = as_matrix(y, "y")
     ex = None if exog is None else as_matrix(exog, "exog")
