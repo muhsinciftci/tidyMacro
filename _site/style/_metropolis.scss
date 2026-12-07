@@ -106,49 +106,6 @@ $tm-cream: #f3efe6;
     }
   }
 
-  // tidyMacro tab: pill in the package's own colours, with its hex logo
-  .nav-link[href^="https://tidymacro"] {
-    display: inline-flex;
-    align-items: center;
-    gap: .45rem;
-    margin: .2rem 0 .2rem .6rem;
-    padding: .28rem .95rem .28rem .5rem !important;
-    border: 1.5px solid $tm-gold;
-    border-radius: 999px;
-    background: linear-gradient(135deg, $tm-green 0%, lighten($tm-green, 9%) 100%);
-    box-shadow: 0 2px 8px rgba($tm-green, .25);
-    text-transform: none;
-    letter-spacing: .02em;
-    transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
-
-    .menu-text {
-      color: $tm-cream;
-      font-weight: 600;
-    }
-
-    // logo instead of the hover underline used by the other tabs
-    &::before {
-      content: "";
-      width: 1.6rem;
-      height: 1.85rem;
-      margin: -.3rem 0;   // larger logo without making the pill taller
-      background: url("/logo.png") center / contain no-repeat;
-    }
-
-    &::after {
-      display: none;
-    }
-
-    &:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 6px 16px rgba($tm-green, .35), 0 0 0 3px rgba($tm-gold, .25);
-
-      .menu-text {
-        color: $tm-gold;
-      }
-    }
-  }
-
   .dropdown-menu {
     background: $ftcol4;
     border: 1px solid $rule;
