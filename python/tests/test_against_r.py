@@ -1230,6 +1230,45 @@ def test_hetero_cv_tests():
         tm.fTestHeteroCV(v, reg, kurtosis="t")
 
 
+def test_hetero_iv():
+    c = load_case("hetero_iv")
+    y, Z, Zc = c["inputs/y"], c["inputs/Z"], c["inputs/Zc"]
+    r1, r2 = c["inputs/r1"], c["inputs/r2"]
+    rows, sub = c["inputs/rows"], c["inputs/sub"]
+    v = tm.fVAR(y, 2, 1)
+    pt = tm.fHeteroIRF(v, Z, rows, r1, hor=8, nvar=1, scale=1, Zc=Zc, indsR2=r2)
+    close(pt["IRF"], c["output/pt/IRF"], "IRF")
+    close(pt["b1"], c["output/pt/b1"], "b1")
+    w = slice(int(sub[0]) - 1, int(sub[1]))
+    pt0 = tm.fHeteroIRF(v, Z[w], sub, r1[w], hor=5, nvar=2, scale=0.5)
+    close(pt0["IRF"], c["output/pt0/IRF"], "IRF0")
+    close(pt0["b1"], c["output/pt0/b1"], "b10")
+    # bootstrap: same point estimate; bands from an independent RNG stream
+    # agree with R's 2000-draw bands up to simulation noise
+    g = tm.fBootstrapHetero(y, v, Z, r1, rows, nboot=2000, blocksize=10, hor=8, nvar=1,
+                            scale=1, n_threads=2, Zc=Zc, indsR2=r2, seed=3)
+    close(g["point"], c["output/boot/point"], "point")
+    np.testing.assert_allclose(g["conf"], [90, 68])
+    wdt = c["output/boot/upper"] - c["output/boot/lower"]
+    m = wdt > 1e-10
+    for k in ("upper", "lower", "upper2", "lower2"):
+        d = np.abs(g[k] - c[f"output/boot/{k}"])[m] / wdt[m]
+        assert d.max() < 0.25 and np.median(d) < 0.06, (k, d.max(), np.median(d))
+    a = tm.fBootstrapHetero(y, v, Z, r1, rows, nboot=80, blocksize=10, hor=4, n_threads=1,
+                            Zc=Zc, indsR2=r2, seed=9)
+    b = tm.fBootstrapHetero(y, v, Z, r1, rows, nboot=80, blocksize=10, hor=4, n_threads=2,
+                            Zc=Zc, indsR2=r2, seed=9)
+    np.testing.assert_array_equal(a["upper"], b["upper"])
+    f = tm.fIRF(g)
+    assert len(f) == 3 * 9 * 2
+    with pytest.raises(RuntimeError, match="supply both 'Zc' and 'indsR2'"):
+        tm.fHeteroIRF(v, Z, rows, r1, hor=3, nvar=1, Zc=Zc)
+    with pytest.raises(RuntimeError, match="'nvar' must be between 1 and 3"):
+        tm.fBootstrapHetero(y, v, Z, r1, rows, nboot=10, nvar=4, seed=1)
+    with pytest.raises(RuntimeError, match="same variance in treatment and control"):
+        tm.fHeteroIRF(v, Z, rows, r1, hor=3, nvar=1, Zc=Z, indsR2=r1)
+
+
 def test_boot_hetero_cv():
     c = load_case("hetero_cv")
     y, reg = c["inputs/y"], c["inputs/regime"]

@@ -160,18 +160,16 @@ window.Quarto = {
 
 <meta property="og:title" content="tidyMacro">
 <meta property="og:description" content="High-Performance Structural Vector Autoregressions (SVARs) and Local Projections in R and Python">
-<meta property="og:image" content="https://tidymacro.netlify.app/social-card.png">
+<meta property="og:image" content="https://tidymacro.netlify.app/03_3_Heteroskedasticity_files/figure-html/fig-irf-hetero-1.png">
 <meta property="og:site_name" content="tidyMacro">
-<meta property="og:image:alt" content="tidyMacro hex logo">
-<meta property="og:image:height" content="630">
-<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="2304">
+<meta property="og:image:width" content="3072">
 <meta name="twitter:title" content="Identification via Heteroskedasticity – tidyMacro">
 <meta name="twitter:description" content="Oil Supply Shocks from Variance Shifts: Announcement Windows (Kaenzig 2021) and Regime Dates">
-<meta name="twitter:image" content="https://tidymacro.netlify.app/social-card.png">
-<meta name="twitter:image:alt" content="tidyMacro hex logo">
+<meta name="twitter:image" content="https://tidymacro.netlify.app/03_3_Heteroskedasticity_files/figure-html/fig-irf-hetero-1.png">
+<meta name="twitter:image-height" content="2304">
+<meta name="twitter:image-width" content="3072">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image-height" content="630">
-<meta name="twitter:image-width" content="1200">
 </head>
 
 <body class="nav-sidebar docked nav-fixed quarto-light">
@@ -423,7 +421,7 @@ window.Quarto = {
 <p><span class="math display">\[s \propto \operatorname{Cov}_{R_1}(u_t, z_t) - \operatorname{Cov}_{R_0}(u_t, z^c_t),\]</span></p>
 <p>so the noise in the surprise drops out of the covariance difference. <span class="citation" data-cites="känzig2021">Känzig (<a href="#ref-känzig2021" role="doc-biblioref">2021</a>)</span> estimates this by 2SLS on the stacked treatment and control samples, with regressor <span class="math inline">\((z_t, z^c_t)\)</span> and instrument <span class="math inline">\((z_t, -z^c_t)\)</span>, which gives</p>
 <p><span class="math display">\[s = \frac{\operatorname{Cov}_{R_1}(u_t, z_t) - \operatorname{Cov}_{R_0}(u_t, z^c_t)}{\operatorname{Var}_{R_1}(z_t) - \operatorname{Var}_{R_0}(z^c_t)}.\]</span></p>
-<p>The high-frequency surprise is still needed: the heteroskedasticity is in the surprise, not in the monthly VAR residuals. Without control windows (<code>Zc = NULL</code>) the estimator reduces to the proxy-SVAR estimate on announcement months.</p>
+<p>The high-frequency surprise is still needed: the heteroskedasticity is in the surprise, not in the monthly VAR residuals. Without control windows (<code>Zc = NULL</code> in R, <code>Zc=None</code> in Python) the estimator reduces to the proxy-SVAR estimate on announcement months.</p>
 <hr>
 </section>
 <section id="setup" class="level2" data-number="3">
@@ -441,9 +439,14 @@ window.Quarto = {
 </div>
 </div>
 <div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Python version under construction:</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co"># identification via heteroskedasticity (fHeteroIRF, fBootstrapHetero)</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># is not yet in the Python package.</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> time</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> plotnine <span class="im">as</span> p9</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> tidyMacro <span class="im">as</span> tm</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>tm.fSetTidyMacroTheme()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </div>
@@ -467,9 +470,13 @@ window.Quarto = {
 </div>
 </div>
 <div id="tabset-2-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-2-tab">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Python version under construction:</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="co"># identification via heteroskedasticity (fHeteroIRF, fBootstrapHetero)</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># is not yet in the Python package.</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>Kaenzig2021 <span class="op">=</span> tm.load_data(<span class="st">"Kaenzig2021"</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>finaldata <span class="op">=</span> Kaenzig2021[[<span class="st">"Oil_Price"</span>, <span class="st">"World_Oil_Prod"</span>, <span class="st">"World_Oil_Inven"</span>,</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>                         <span class="st">"World_IP"</span>, <span class="st">"US_IP"</span>, <span class="st">"US_CPI"</span>]].to_numpy()</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>varnames <span class="op">=</span> [<span class="st">"Oil Price"</span>, <span class="st">"World Oil Prod."</span>, <span class="st">"World Oil Inven."</span>,</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>            <span class="st">"World IP"</span>, <span class="st">"US IP"</span>, <span class="st">"US CPI"</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </div>
@@ -497,9 +504,19 @@ window.Quarto = {
 </div>
 </div>
 <div id="tabset-3-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-3-2-tab">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Python version under construction:</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="co"># identification via heteroskedasticity (fHeteroIRF, fBootstrapHetero)</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="co"># is not yet in the Python package.</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>p <span class="op">=</span> <span class="dv">12</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>c <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>var_result <span class="op">=</span> tm.fVAR(finaldata, p, c)</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>residuals  <span class="op">=</span> var_result[<span class="st">"residuals"</span>]</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>hor <span class="op">=</span> <span class="dv">48</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Surprises in announcement (treatment) and control windows, zero-filled over</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="co"># the residual sample 1975m1-2017m12 as in Kaenzig (2021)</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>iv_oil     <span class="op">=</span> Kaenzig2021[<span class="st">"iv_kanzig_final"</span>].iloc[p:].fillna(<span class="dv">0</span>).to_numpy()[:, <span class="va">None</span>]</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>iv_control <span class="op">=</span> Kaenzig2021[<span class="st">"iv_kanzig_control"</span>].iloc[p:].fillna(<span class="dv">0</span>).to_numpy()[:, <span class="va">None</span>]</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>adjustu    <span class="op">=</span> [<span class="dv">1</span>, residuals.shape[<span class="dv">0</span>]]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </div>
@@ -534,9 +551,24 @@ window.Quarto = {
 </div>
 </div>
 <div id="tabset-4-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-4-2-tab">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Python version under construction:</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co"># identification via heteroskedasticity (fHeteroIRF, fBootstrapHetero)</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="co"># is not yet in the Python package.</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>indsR1 <span class="op">=</span> (iv_oil[:, <span class="dv">0</span>] <span class="op">!=</span> <span class="dv">0</span>).astype(<span class="bu">int</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>indsR2 <span class="op">=</span> (iv_control[:, <span class="dv">0</span>] <span class="op">!=</span> <span class="dv">0</span>).astype(<span class="bu">int</span>)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"OPEC announcement months:"</span>, indsR1.<span class="bu">sum</span>(), <span class="st">" control months:"</span>, indsR2.<span class="bu">sum</span>())</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Variance ratio of the surprise, treatment / control:"</span>,</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>      <span class="bu">round</span>(np.var(iv_oil[indsR1 <span class="op">==</span> <span class="dv">1</span>, <span class="dv">0</span>], ddof<span class="op">=</span><span class="dv">1</span>) <span class="op">/</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>            np.var(iv_control[indsR2 <span class="op">==</span> <span class="dv">1</span>, <span class="dv">0</span>], ddof<span class="op">=</span><span class="dv">1</span>), <span class="dv">2</span>))</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>hetero_pt <span class="op">=</span> tm.fHeteroIRF(</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    var_result <span class="op">=</span> var_result,</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    Z          <span class="op">=</span> iv_oil,</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>    adjustu    <span class="op">=</span> adjustu,</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>    indsR1     <span class="op">=</span> indsR1,</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    hor        <span class="op">=</span> hor,</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>    nvar       <span class="op">=</span> <span class="dv">1</span>,</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>    scale      <span class="op">=</span> <span class="dv">1</span>,</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>    Zc         <span class="op">=</span> iv_control,</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>    indsR2     <span class="op">=</span> indsR2,</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </div>
@@ -565,13 +597,27 @@ window.Quarto = {
 <span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">indsR2     =</span> indsR2</span>
 <span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a><span class="fu">toc</span>()</span>
-<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 13.359 sec elapsed</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 13.099 sec elapsed</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 <div id="tabset-5-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-5-2-tab">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Python version under construction:</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="co"># identification via heteroskedasticity (fHeteroIRF, fBootstrapHetero)</span></span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="co"># is not yet in the Python package.</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>t0 <span class="op">=</span> time.perf_counter()</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>boot_hetero <span class="op">=</span> tm.fBootstrapHetero(</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    y          <span class="op">=</span> finaldata,</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    var_result <span class="op">=</span> var_result,</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    Z          <span class="op">=</span> iv_oil,</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    indsR1     <span class="op">=</span> indsR1,</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    adjustu    <span class="op">=</span> adjustu,</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>    nboot      <span class="op">=</span> <span class="dv">10000</span>,</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    blocksize  <span class="op">=</span> <span class="dv">0</span>,</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>    hor        <span class="op">=</span> hor,</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>    nvar       <span class="op">=</span> <span class="dv">1</span>,</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>    scale      <span class="op">=</span> <span class="dv">1</span>,</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    n_threads  <span class="op">=</span> <span class="dv">2</span>,</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    Zc         <span class="op">=</span> iv_control,</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>    indsR2     <span class="op">=</span> indsR2,</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>time<span class="sc">.</span>perf_counter() <span class="op">-</span> t0<span class="sc">:.2f}</span><span class="ss"> sec elapsed"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </div>
@@ -606,9 +652,9 @@ Figure&nbsp;1: IRFs identified via heteroskedasticity: OPEC announcement windows
 </div>
 </div>
 <div id="tabset-6-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-6-2-tab">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Python version under construction:</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="co"># identification via heteroskedasticity (fHeteroIRF, fBootstrapHetero)</span></span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="co"># is not yet in the Python package.</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>(tm.fPlotIRF(boot_hetero, varnames<span class="op">=</span>varnames, shocknames<span class="op">=</span><span class="st">"Oil Shock (Hetero)"</span>,</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>             scale<span class="op">=</span><span class="dv">10</span>, facet_ncol<span class="op">=</span><span class="dv">3</span>)</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a> <span class="op">+</span> p9.labs(x<span class="op">=</span><span class="st">""</span>, y<span class="op">=</span><span class="st">""</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </div>
@@ -650,39 +696,22 @@ Figure&nbsp;1: IRFs identified via heteroskedasticity: OPEC announcement windows
 </div>
 </div>
 <div id="tabset-7-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-7-2-tab">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> time</span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> plotnine <span class="im">as</span> p9</span>
-<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> tidyMacro <span class="im">as</span> tm</span>
-<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>tm.fSetTidyMacroTheme()</span>
-<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>Kaenzig2021 <span class="op">=</span> tm.load_data(<span class="st">"Kaenzig2021"</span>)</span>
-<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>finaldata <span class="op">=</span> Kaenzig2021[[<span class="st">"Oil_Price"</span>, <span class="st">"World_Oil_Prod"</span>, <span class="st">"World_Oil_Inven"</span>,</span>
-<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>                         <span class="st">"World_IP"</span>, <span class="st">"US_IP"</span>, <span class="st">"US_CPI"</span>]].to_numpy()</span>
-<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>varnames <span class="op">=</span> [<span class="st">"Oil Price"</span>, <span class="st">"World Oil Prod."</span>, <span class="st">"World Oil Inven."</span>,</span>
-<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>            <span class="st">"World IP"</span>, <span class="st">"US IP"</span>, <span class="st">"US CPI"</span>]</span>
-<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>p, hor <span class="op">=</span> <span class="dv">12</span>, <span class="dv">48</span></span>
-<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>var_result <span class="op">=</span> tm.fVAR(finaldata, p, <span class="dv">1</span>)</span>
-<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>oil_events <span class="op">=</span> pd.to_datetime([</span>
-<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a>    <span class="st">"1978-11-01"</span>, <span class="st">"1978-12-01"</span>, <span class="st">"1979-01-01"</span>,   <span class="co"># Iranian revolution</span></span>
-<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a>    <span class="st">"1980-09-01"</span>, <span class="st">"1980-10-01"</span>,                 <span class="co"># Iran-Iraq war</span></span>
-<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a>    <span class="st">"1986-01-01"</span>, <span class="st">"1986-02-01"</span>, <span class="st">"1986-03-01"</span>,   <span class="co"># Saudi price war</span></span>
-<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a>    <span class="st">"1990-08-01"</span>, <span class="st">"1990-09-01"</span>, <span class="st">"1990-10-01"</span>,   <span class="co"># Iraq invades Kuwait</span></span>
-<span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a>    <span class="st">"1991-01-01"</span>,                               <span class="co"># Desert Storm</span></span>
-<span id="cb14-24"><a href="#cb14-24" aria-hidden="true" tabindex="-1"></a>    <span class="st">"1998-03-01"</span>, <span class="st">"1999-03-01"</span>,                 <span class="co"># OPEC cuts</span></span>
-<span id="cb14-25"><a href="#cb14-25" aria-hidden="true" tabindex="-1"></a>    <span class="st">"2002-12-01"</span>, <span class="st">"2003-01-01"</span>,                 <span class="co"># Venezuelan strike</span></span>
-<span id="cb14-26"><a href="#cb14-26" aria-hidden="true" tabindex="-1"></a>    <span class="st">"2003-03-01"</span>,                               <span class="co"># Iraq war</span></span>
-<span id="cb14-27"><a href="#cb14-27" aria-hidden="true" tabindex="-1"></a>    <span class="st">"2011-02-01"</span>, <span class="st">"2011-03-01"</span>,                 <span class="co"># Libyan civil war</span></span>
-<span id="cb14-28"><a href="#cb14-28" aria-hidden="true" tabindex="-1"></a>    <span class="st">"2014-11-01"</span>, <span class="st">"2014-12-01"</span>,                 <span class="co"># OPEC decides not to cut</span></span>
-<span id="cb14-29"><a href="#cb14-29" aria-hidden="true" tabindex="-1"></a>    <span class="st">"2016-11-01"</span>, <span class="st">"2016-12-01"</span>])                <span class="co"># OPEC+ Vienna agreement</span></span>
-<span id="cb14-30"><a href="#cb14-30" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-31"><a href="#cb14-31" aria-hidden="true" tabindex="-1"></a>u_dates <span class="op">=</span> pd.to_datetime(Kaenzig2021[<span class="st">"Date"</span>]).iloc[p:]   <span class="co"># residual sample</span></span>
-<span id="cb14-32"><a href="#cb14-32" aria-hidden="true" tabindex="-1"></a>regime <span class="op">=</span> u_dates.isin(oil_events).astype(<span class="bu">int</span>).to_numpy()</span>
-<span id="cb14-33"><a href="#cb14-33" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.bincount(regime))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>oil_events <span class="op">=</span> pd.to_datetime([</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"1978-11-01"</span>, <span class="st">"1978-12-01"</span>, <span class="st">"1979-01-01"</span>,   <span class="co"># Iranian revolution</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"1980-09-01"</span>, <span class="st">"1980-10-01"</span>,                 <span class="co"># Iran-Iraq war</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"1986-01-01"</span>, <span class="st">"1986-02-01"</span>, <span class="st">"1986-03-01"</span>,   <span class="co"># Saudi price war</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"1990-08-01"</span>, <span class="st">"1990-09-01"</span>, <span class="st">"1990-10-01"</span>,   <span class="co"># Iraq invades Kuwait</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"1991-01-01"</span>,                               <span class="co"># Desert Storm</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"1998-03-01"</span>, <span class="st">"1999-03-01"</span>,                 <span class="co"># OPEC cuts</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">"2002-12-01"</span>, <span class="st">"2003-01-01"</span>,                 <span class="co"># Venezuelan strike</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">"2003-03-01"</span>,                               <span class="co"># Iraq war</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">"2011-02-01"</span>, <span class="st">"2011-03-01"</span>,                 <span class="co"># Libyan civil war</span></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">"2014-11-01"</span>, <span class="st">"2014-12-01"</span>,                 <span class="co"># OPEC decides not to cut</span></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">"2016-11-01"</span>, <span class="st">"2016-12-01"</span>])                <span class="co"># OPEC+ Vienna agreement</span></span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>u_dates <span class="op">=</span> pd.to_datetime(Kaenzig2021[<span class="st">"Date"</span>]).iloc[p:]   <span class="co"># residual sample</span></span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>regime <span class="op">=</span> u_dates.isin(oil_events).astype(<span class="bu">int</span>).to_numpy()</span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.bincount(regime))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </div>
@@ -815,7 +844,7 @@ Figure&nbsp;1: IRFs identified via heteroskedasticity: OPEC announcement windows
 <span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">n_threads  =</span> <span class="dv">2</span></span>
 <span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a><span class="fu">toc</span>()</span>
-<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2.832 sec elapsed</span></span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2.551 sec elapsed</span></span>
 <span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a><span class="co"># lambda_1 and lambda_2 across draws: 5%, 50% and 95% quantiles</span></span>
 <span id="cb21-17"><a href="#cb21-17" aria-hidden="true" tabindex="-1"></a>lam_q <span class="ot">&lt;-</span> <span class="fu">apply</span>(boot_cv<span class="sc">$</span>lambda[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, ], <span class="dv">1</span>, quantile, <span class="at">probs =</span> <span class="fu">c</span>(<span class="fl">0.05</span>, <span class="fl">0.5</span>, <span class="fl">0.95</span>))</span>

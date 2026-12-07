@@ -4,8 +4,7 @@ Python twin of the R package **tidyMacro**. Same function names, same
 arguments, same results: both packages compile the same C++ core
 (`../src/*_core.cpp`).
 
-> Status: development (0.1.0.dev0). Everything in the R package except the
-> heteroskedasticity identification (`fHeteroIRF`, `fBootstrapHetero`).
+> Status: development (0.1.0.dev0). Everything in the R package.
 >
 > * VAR and SVAR: `fLagMakerMatrix`, `fVAR`, `fVARX`, `fAICBIC`, `fWoldIRF`,
 >   `fCompanionMatrix`, `fCheckStability`, `fCholeskyIRF`, `fBQIRF`, `fMaxIRF`,
@@ -17,8 +16,9 @@ arguments, same results: both packages compile the same C++ core
 > * External instruments: `fBootstrapIVMBB`, `fFEVDIV`, `fHDIV`,
 >   `fBootstrapHDIV`, `fMSW`, `fTestInvertibility`, `fTestRecoverability`,
 >   `fBootstrapIVInvertible`, `fBootstrapIVRecover`
-> * Heteroskedasticity with regime dates: `fHeteroCV`, `fBootstrapHeteroCV`,
->   `fTestHeteroCV`, `fTestHeteroRank`
+> * Heteroskedasticity: `fHeteroIRF`, `fBootstrapHetero` (proxy in treatment
+>   and control months); `fHeteroCV`, `fBootstrapHeteroCV`, `fTestHeteroCV`,
+>   `fTestHeteroRank` (regime dates)
 > * Sign restrictions: `fSignRestr` (narrative and `sign+iv`), `fGenerateQ`,
 >   `fCheckRestrictions`
 > * Local projections: `fLP`, `fLPIV`, `fNLLP` (+ `tidy_fNLLP`,

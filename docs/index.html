@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Home – tidyMacro</title>
+<title>tidyMacro</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -132,16 +132,16 @@ div.csl-indent {
 <meta property="og:description" content="High-Performance Structural Vector Autoregressions (SVARs) and Local Projections in R and Python">
 <meta property="og:image" content="https://tidymacro.netlify.app/social-card.png">
 <meta property="og:site_name" content="tidyMacro">
-<meta property="og:image:alt" content="tidyMacro hex logo">
 <meta property="og:image:height" content="630">
 <meta property="og:image:width" content="1200">
-<meta name="twitter:title" content="Home – tidyMacro">
+<meta property="og:image:alt" content="tidyMacro hex logo">
+<meta name="twitter:title" content="tidyMacro">
 <meta name="twitter:description" content="High-Performance Vector Autoregressions and Local Projections in R and Python">
 <meta name="twitter:image" content="https://tidymacro.netlify.app/social-card.png">
-<meta name="twitter:image:alt" content="tidyMacro hex logo">
-<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image-height" content="630">
 <meta name="twitter:image-width" content="1200">
+<meta name="twitter:image:alt" content="tidyMacro hex logo">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 
 <body class="nav-sidebar docked nav-fixed quarto-light">
@@ -346,6 +346,7 @@ div.csl-indent {
   <li><a href="#how-to-cite" id="toc-how-to-cite" class="nav-link" data-scroll-target="#how-to-cite">📚 How to Cite</a></li>
   </ul></li>
   <li><a href="#installation" id="toc-installation" class="nav-link" data-scroll-target="#installation">Installation</a></li>
+  <li><a href="#downloads" id="toc-downloads" class="nav-link" data-scroll-target="#downloads">Downloads</a></li>
   <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/muhsinciftci/tidyMacro/edit/main/_site/index.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/muhsinciftci/tidyMacro/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
@@ -355,7 +356,6 @@ div.csl-indent {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Home</h1>
 <p class="subtitle lead">High-Performance Vector Autoregressions and Local Projections in R and Python</p>
 </div>
 
@@ -568,6 +568,24 @@ div.csl-indent {
 <span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="st">"git+https://github.com/muhsinciftci/tidyMacro.git#subdirectory=python"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The GitHub version compiles the C++ core. It needs a C++17 compiler, CMake (3.18 or later), the Armadillo headers and BLAS/LAPACK, for example <code>brew install armadillo libomp</code> (macOS) or <code>apt install libarmadillo-dev liblapack-dev</code> (Debian/Ubuntu). OpenMP is optional; without it the code runs on one thread. There are no Windows wheels yet.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> tidyMacro <span class="im">as</span> tm</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+</section>
+<section id="downloads" class="level2">
+<h2 class="anchored" data-anchor-id="downloads">Downloads</h2>
+<p>By 6 December 2026, tidyMacro has been downloaded 650 times: 268 times from CRAN (R) and 382 times from PyPI (Python).</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-downloads" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-downloads-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="index_files/figure-html/fig-downloads-1.png" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-downloads-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Cumulative downloads of tidyMacro. CRAN: downloads from the Posit (RStudio) CRAN mirror, from cranlogs. PyPI: downloads without mirrors, from pypistats.
+</figcaption>
+</figure>
 </div>
 </div>
 </div>

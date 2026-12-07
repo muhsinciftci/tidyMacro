@@ -57,6 +57,7 @@
 #include "fLPPanel_core.h"
 #include "fLPDID_core.h"
 #include "fHDShock_core.h"
+#include "fHeteroIRF_core.h"
 #include "fHeteroCV_core.h"
 #include "fTestHeteroCV_core.h"
 #include "fTestHeteroRank_core.h"
@@ -1109,6 +1110,74 @@ NB_MODULE(_core, m) {
         },
         "y"_a, "beta"_a, "B"_a, "p"_a, "c"_a, "exog"_a = nb::none(),
         "Historical decomposition of y into structural shocks.");
+  // ---- identification through heteroskedasticity, proxy (Kaenzig 2021) ---
+  // Zc / indsR2: control group, both given or both None (treatment only).
+  m.def("fHeteroIRF",
+        [](nb::dict var_result, MatIn Z, std::vector<int> adjustu, std::vector<int> indsR1,
+           int hor, int nvar, double scale, std::optional<MatIn> Zc,
+           std::optional<std::vector<int>> indsR2) {
+          VARResult vr = var_from_dict(var_result);
+          fRequireNoExog_cpp(vr.n_exog, "fHeteroIRF");
+          const arma::mat Zm = as_mat(Z);
+          const arma::ivec adj = as_ivec(adjustu), r1 = as_ivec(indsR1);
+          arma::mat Zcm;
+          arma::ivec r2;
+          if (Zc) Zcm = as_mat(*Zc);
+          if (indsR2) r2 = as_ivec(*indsR2);
+          fCheckHeteroIRFArgs_cpp(vr, static_cast<int>(vr.residuals.n_cols), Zm, adj, r1,
+                                  Zcm, r2, nvar, "fHeteroIRF");
+          const arma::mat eta = vr.residuals.rows(adj(0) - 1, adj(1) - 1);
+          HeteroIRFResult r = fHeteroIRF_cpp(vr.beta, vr.c, eta, Zm, r1, Zcm, r2, vr.p, hor,
+                                             nvar, scale);
+          nb::dict d;
+          d["IRF"] = to_numpy(std::move(r.IRF));
+          d["b1"] = to_numpy_vec(std::move(r.b1));
+          return d;
+        },
+        "var_result"_a, "Z"_a, "adjustu"_a, "indsR1"_a, "hor"_a, "nvar"_a, "scale"_a,
+        "Zc"_a = nb::none(), "indsR2"_a = nb::none(),
+        "Heteroskedasticity-based identification with a proxy (treatment / control).");
+
+  m.def("fBootstrapHetero",
+        [](MatIn y, nb::dict var_result, MatIn Z, std::vector<int> indsR1,
+           std::vector<int> adjustu, int nboot, int blocksize, int hor, int nvar,
+           double scale, double conf, double conf2, int n_threads, bool verbose,
+           std::optional<MatIn> Zc, std::optional<std::vector<int>> indsR2,
+           std::uint64_t seed) {
+          VARResult vr = var_from_dict(var_result);
+          const arma::mat Y = as_mat(y);
+          fRequireNoExog_cpp(vr.n_exog, "fBootstrapHetero");
+          fCheckDrawArgs_cpp(nboot, hor, conf, conf2);
+          const arma::mat Zm = as_mat(Z);
+          const arma::ivec adj = as_ivec(adjustu), r1 = as_ivec(indsR1);
+          arma::mat Zcm;
+          arma::ivec r2;
+          if (Zc) Zcm = as_mat(*Zc);
+          if (indsR2) r2 = as_ivec(*indsR2);
+          fCheckHeteroIRFArgs_cpp(vr, static_cast<int>(Y.n_cols), Zm, adj, r1, Zcm, r2,
+                                  nvar, "fBootstrapHetero");
+          tm_set_seed(seed);
+          BootHeteroResult r;
+          {
+            nb::gil_scoped_release nogil;
+            r = fBootstrapHetero_cpp(Y, vr, Zm, r1, Zcm, r2, adj, nboot, blocksize, hor,
+                                     nvar, scale, conf, conf2, n_threads, verbose);
+          }
+          flush_warnings();
+          nb::dict d;
+          d["upper"] = to_numpy(std::move(r.upper));
+          d["lower"] = to_numpy(std::move(r.lower));
+          d["upper2"] = to_numpy(std::move(r.upper2));
+          d["lower2"] = to_numpy(std::move(r.lower2));
+          d["point"] = to_numpy(std::move(r.point));
+          d["conf"] = to_numpy_vec(arma::vec({conf, conf2}));
+          return d;
+        },
+        "y"_a, "var_result"_a, "Z"_a, "indsR1"_a, "adjustu"_a, "nboot"_a, "blocksize"_a,
+        "hor"_a, "nvar"_a, "scale"_a, "conf"_a, "conf2"_a, "n_threads"_a, "verbose"_a,
+        "Zc"_a = nb::none(), "indsR2"_a = nb::none(), "seed"_a,
+        "Moving-block bootstrap bands for fHeteroIRF.");
+
   // ---- identification through heteroskedasticity, regime dates ----------
   // regime: one entry per residual row, 0 / 1 / -1 (unused; NaN in Python).
   m.def("fHeteroCV",

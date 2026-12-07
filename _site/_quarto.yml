@@ -44,18 +44,15 @@ website:
   repo-actions: [edit, issue]
   favicon: logo.png
 
-  # Link previews (LinkedIn, X, Slack, WhatsApp): without an image these
-  # sites show no picture. social-card.png is logo.png centred on a
-  # 1200 x 630 canvas, the 1.91:1 ratio LinkedIn crops previews to.
+  # Link previews (LinkedIn, X, Slack, WhatsApp). Only the home page has a
+  # preview picture (image: social-card.png in index.qmd); the other pages
+  # are shared with their title and subtitle only. social-card.png is
+  # logo.png centred on a 1200 x 630 canvas, the 1.91:1 ratio LinkedIn
+  # crops previews to.
   open-graph:
     title: "tidyMacro"
     description: "High-Performance Structural Vector Autoregressions (SVARs) and Local Projections in R and Python"
-    image: social-card.png
-    image-alt: "tidyMacro hex logo"
-  twitter-card:
-    card-style: summary_large_image
-    image: social-card.png
-    image-alt: "tidyMacro hex logo"
+  twitter-card: true
 
   page-footer:
     right: "This page is built with [Quarto](https://quarto.org)."

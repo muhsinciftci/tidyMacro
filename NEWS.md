@@ -18,8 +18,9 @@
   narrative / sign+IV block (`fSignRestr` engine, `fVARPosterior_cpp`,
   `fSignRestrictions_cpp`, `fCheckNarrative_cpp`, `fGenerateQ`,
   `fCheckRestrictions`), the remaining local projections (`fLPIV`, `fNLLP`,
-  `fLPPanel`, `fLPDID`, plus `se_cluster` and `panel_shift.h`) and
-  `fHDShock`. No user-visible change:
+  `fLPPanel`, `fLPDID`, plus `se_cluster` and `panel_shift.h`),
+  `fHDShock` and `fHeteroIRF` / `fBootstrapHetero`, so every function of the
+  R package now has a Python twin. No user-visible change:
   results (including `set.seed()` bootstrap draws) and error messages are
   identical (checked by `tests/testthat/test-baseline.R` against the 1.1.2
   outputs).

@@ -29,7 +29,7 @@ so the noise in the surprise drops out of the covariance difference. @känzig202
 
 $$s = \frac{\operatorname{Cov}_{R_1}(u_t, z_t) - \operatorname{Cov}_{R_0}(u_t, z^c_t)}{\operatorname{Var}_{R_1}(z_t) - \operatorname{Var}_{R_0}(z^c_t)}.$$
 
-The high-frequency surprise is still needed: the heteroskedasticity is in the surprise, not in the monthly VAR residuals. Without control windows (`Zc = NULL`) the estimator reduces to the proxy-SVAR estimate on announcement months.
+The high-frequency surprise is still needed: the heteroskedasticity is in the surprise, not in the monthly VAR residuals. Without control windows (`Zc = NULL` in R, `Zc=None` in Python) the estimator reduces to the proxy-SVAR estimate on announcement months.
 
 ------------------------------------------------------------------------
 
@@ -51,9 +51,14 @@ set_theme(fThemeTidyMacro())
 ## Python
 
 ```python
-# Python version under construction:
-# identification via heteroskedasticity (fHeteroIRF, fBootstrapHetero)
-# is not yet in the Python package.
+import time
+
+import numpy as np
+import pandas as pd
+import plotnine as p9
+import tidyMacro as tm
+
+tm.fSetTidyMacroTheme()
 ```
 
 :::
@@ -81,9 +86,13 @@ varnames <- c("Oil Price", "World Oil Prod.", "World Oil Inven.",
 ## Python
 
 ```python
-# Python version under construction:
-# identification via heteroskedasticity (fHeteroIRF, fBootstrapHetero)
-# is not yet in the Python package.
+Kaenzig2021 = tm.load_data("Kaenzig2021")
+
+finaldata = Kaenzig2021[["Oil_Price", "World_Oil_Prod", "World_Oil_Inven",
+                         "World_IP", "US_IP", "US_CPI"]].to_numpy()
+
+varnames = ["Oil Price", "World Oil Prod.", "World Oil Inven.",
+            "World IP", "US IP", "US CPI"]
 ```
 
 :::
@@ -114,9 +123,19 @@ adjustu    <- c(1, nrow(residuals))
 ## Python
 
 ```python
-# Python version under construction:
-# identification via heteroskedasticity (fHeteroIRF, fBootstrapHetero)
-# is not yet in the Python package.
+p = 12
+c = 1
+
+var_result = tm.fVAR(finaldata, p, c)
+residuals  = var_result["residuals"]
+
+hor = 48
+
+# Surprises in announcement (treatment) and control windows, zero-filled over
+# the residual sample 1975m1-2017m12 as in Kaenzig (2021)
+iv_oil     = Kaenzig2021["iv_kanzig_final"].iloc[p:].fillna(0).to_numpy()[:, None]
+iv_control = Kaenzig2021["iv_kanzig_control"].iloc[p:].fillna(0).to_numpy()[:, None]
+adjustu    = [1, residuals.shape[0]]
 ```
 
 :::
@@ -153,9 +172,24 @@ hetero_pt <- fHeteroIRF(
 ## Python
 
 ```python
-# Python version under construction:
-# identification via heteroskedasticity (fHeteroIRF, fBootstrapHetero)
-# is not yet in the Python package.
+indsR1 = (iv_oil[:, 0] != 0).astype(int)
+indsR2 = (iv_control[:, 0] != 0).astype(int)
+print("OPEC announcement months:", indsR1.sum(), " control months:", indsR2.sum())
+print("Variance ratio of the surprise, treatment / control:",
+      round(np.var(iv_oil[indsR1 == 1, 0], ddof=1) /
+            np.var(iv_control[indsR2 == 1, 0], ddof=1), 2))
+
+hetero_pt = tm.fHeteroIRF(
+    var_result = var_result,
+    Z          = iv_oil,
+    adjustu    = adjustu,
+    indsR1     = indsR1,
+    hor        = hor,
+    nvar       = 1,
+    scale      = 1,
+    Zc         = iv_control,
+    indsR2     = indsR2,
+)
 ```
 
 :::
@@ -192,9 +226,23 @@ toc()
 ## Python
 
 ```python
-# Python version under construction:
-# identification via heteroskedasticity (fHeteroIRF, fBootstrapHetero)
-# is not yet in the Python package.
+t0 = time.perf_counter()
+boot_hetero = tm.fBootstrapHetero(
+    y          = finaldata,
+    var_result = var_result,
+    Z          = iv_oil,
+    indsR1     = indsR1,
+    adjustu    = adjustu,
+    nboot      = 10000,
+    blocksize  = 0,
+    hor        = hor,
+    nvar       = 1,
+    scale      = 1,
+    n_threads  = 2,
+    Zc         = iv_control,
+    indsR2     = indsR2,
+)
+print(f"{time.perf_counter() - t0:.2f} sec elapsed")
 ```
 
 :::
@@ -222,9 +270,9 @@ fPlotIRF(
 ## Python
 
 ```python
-# Python version under construction:
-# identification via heteroskedasticity (fHeteroIRF, fBootstrapHetero)
-# is not yet in the Python package.
+(tm.fPlotIRF(boot_hetero, varnames=varnames, shocknames="Oil Shock (Hetero)",
+             scale=10, facet_ncol=3)
+ + p9.labs(x="", y=""))
 ```
 
 :::
@@ -272,23 +320,6 @@ table(regime)
 ## Python
 
 ```python
-import time
-
-import numpy as np
-import pandas as pd
-import plotnine as p9
-import tidyMacro as tm
-
-tm.fSetTidyMacroTheme()
-
-Kaenzig2021 = tm.load_data("Kaenzig2021")
-finaldata = Kaenzig2021[["Oil_Price", "World_Oil_Prod", "World_Oil_Inven",
-                         "World_IP", "US_IP", "US_CPI"]].to_numpy()
-varnames = ["Oil Price", "World Oil Prod.", "World Oil Inven.",
-            "World IP", "US IP", "US CPI"]
-p, hor = 12, 48
-var_result = tm.fVAR(finaldata, p, 1)
-
 oil_events = pd.to_datetime([
     "1978-11-01", "1978-12-01", "1979-01-01",   # Iranian revolution
     "1980-09-01", "1980-10-01",                 # Iran-Iraq war

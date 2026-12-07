@@ -1,0 +1,150 @@
+[
+  {
+    "path": "inputs/y",
+    "type": "float64",
+    "dim": [
+      300,
+      3
+    ],
+    "file": "inputs__y.bin"
+  },
+  {
+    "path": "inputs/Z",
+    "type": "float64",
+    "dim": [
+      298,
+      1
+    ],
+    "file": "inputs__Z.bin"
+  },
+  {
+    "path": "inputs/Zc",
+    "type": "float64",
+    "dim": [
+      298,
+      1
+    ],
+    "file": "inputs__Zc.bin"
+  },
+  {
+    "path": "inputs/r1",
+    "type": "int32",
+    "dim": [
+      298
+    ],
+    "file": "inputs__r1.bin"
+  },
+  {
+    "path": "inputs/r2",
+    "type": "int32",
+    "dim": [
+      298
+    ],
+    "file": "inputs__r2.bin"
+  },
+  {
+    "path": "inputs/rows",
+    "type": "int32",
+    "dim": [
+      2
+    ],
+    "file": "inputs__rows.bin"
+  },
+  {
+    "path": "inputs/sub",
+    "type": "int32",
+    "dim": [
+      2
+    ],
+    "file": "inputs__sub.bin"
+  },
+  {
+    "path": "output/pt/IRF",
+    "type": "float64",
+    "dim": [
+      3,
+      9
+    ],
+    "file": "output__pt__IRF.bin"
+  },
+  {
+    "path": "output/pt/b1",
+    "type": "float64",
+    "dim": [
+      3,
+      1
+    ],
+    "file": "output__pt__b1.bin"
+  },
+  {
+    "path": "output/pt0/IRF",
+    "type": "float64",
+    "dim": [
+      3,
+      6
+    ],
+    "file": "output__pt0__IRF.bin"
+  },
+  {
+    "path": "output/pt0/b1",
+    "type": "float64",
+    "dim": [
+      3,
+      1
+    ],
+    "file": "output__pt0__b1.bin"
+  },
+  {
+    "path": "output/boot/upper",
+    "type": "float64",
+    "dim": [
+      3,
+      9
+    ],
+    "file": "output__boot__upper.bin"
+  },
+  {
+    "path": "output/boot/lower",
+    "type": "float64",
+    "dim": [
+      3,
+      9
+    ],
+    "file": "output__boot__lower.bin"
+  },
+  {
+    "path": "output/boot/upper2",
+    "type": "float64",
+    "dim": [
+      3,
+      9
+    ],
+    "file": "output__boot__upper2.bin"
+  },
+  {
+    "path": "output/boot/lower2",
+    "type": "float64",
+    "dim": [
+      3,
+      9
+    ],
+    "file": "output__boot__lower2.bin"
+  },
+  {
+    "path": "output/boot/point",
+    "type": "float64",
+    "dim": [
+      3,
+      9
+    ],
+    "file": "output__boot__point.bin"
+  },
+  {
+    "path": "output/boot/conf",
+    "type": "float64",
+    "dim": [
+      2
+    ],
+    "file": "output__boot__conf.bin"
+  }
+]

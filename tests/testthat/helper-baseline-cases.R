@@ -743,6 +743,30 @@ baseline_cases <- list(
            test_gauss = tst(fTestHeteroCV(v, reg_na, kurtosis = "gaussian")),
            rank = as.data.frame(fTestHeteroRank(v$residuals, S, 1L, lags = c(1L, 3L)))[, c("lags", "statistic", "df", "p_value")]))
   },
+  # fHeteroIRF / fBootstrapHetero: proxy with a larger shock variance in
+  # treatment rows (every third) than in control rows (the others)
+  hetero_iv = function() {
+    y <- .bl_sim_var(); v <- fVAR(y, 2L, 1L)
+    u <- v$residuals
+    n <- nrow(u)
+    set.seed(31)
+    r1 <- as.integer(seq_len(n) %% 3 == 0)
+    r2 <- 1L - r1
+    z  <- ifelse(r1 == 1, 2 * u[, 1], 0.5 * u[, 1]) + rnorm(n, sd = 0.4)
+    Z  <- matrix(z * r1)
+    Zc <- matrix(z * r2)
+    rows <- c(1L, n)
+    sub  <- c(5L, n - 3L)
+    w <- sub[1]:sub[2]
+    set.seed(32)
+    bt <- fBootstrapHetero(y, v, Z, r1, rows, nboot = 2000L, blocksize = 10L, hor = 8L,
+                           nvar = 1L, scale = 1, n_threads = 2L, Zc = Zc, indsR2 = r2)
+    list(inputs = list(y = y, Z = Z, Zc = Zc, r1 = r1, r2 = r2, rows = rows, sub = sub),
+         output = list(
+           pt   = fHeteroIRF(v, Z, rows, r1, hor = 8L, nvar = 1L, scale = 1, Zc = Zc, indsR2 = r2),
+           pt0  = fHeteroIRF(v, Z[w, , drop = FALSE], sub, r1[w], hor = 5L, nvar = 2L, scale = 0.5),
+           boot = bt))
+  },
 
   # ---- plot data (return_data = TRUE / return_df = TRUE) -----------------
   plot_data = function() suppressWarnings(suppressMessages({

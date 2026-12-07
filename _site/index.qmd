@@ -1,6 +1,8 @@
 ---
-title: "Home"
+#title: "Home"
 subtitle: "High-Performance Vector Autoregressions and Local Projections in R and Python"
+image: social-card.png
+image-alt: "tidyMacro hex logo"
 source: visual
 editor: visual
 number-sections: false
@@ -157,7 +159,6 @@ or in LaTeX:
 The stable releases are on [CRAN](https://cran.r-project.org/package=tidyMacro) (R) and [PyPI](https://pypi.org/project/tidyMacro/) (Python). The most recent development version, with the latest features and fixes, is on [GitHub](https://github.com/muhsinciftci/tidyMacro).
 
 ::: {.panel-tabset group="language"}
-
 ## R
 
 ```{r, eval=FALSE}
@@ -173,7 +174,7 @@ The GitHub version compiles C++ code: on Windows it needs [Rtools](https://cran.
 
 ## Python
 
-```bash
+``` bash
 # Stable release from PyPI (prebuilt wheels: Linux and macOS 11+, Python >= 3.10)
 pip install tidyMacro
 pip install "tidyMacro[plot]"     # with plotnine for the plots
@@ -184,10 +185,94 @@ pip install "git+https://github.com/muhsinciftci/tidyMacro.git#subdirectory=pyth
 
 The GitHub version compiles the C++ core. It needs a C++17 compiler, CMake (3.18 or later), the Armadillo headers and BLAS/LAPACK, for example `brew install armadillo libomp` (macOS) or `apt install libarmadillo-dev liblapack-dev` (Debian/Ubuntu). OpenMP is optional; without it the code runs on one thread. There are no Windows wheels yet.
 
-```python
+``` python
 import tidyMacro as tm
 ```
-
 :::
+
+## Downloads
+
+```{r}
+#| label: downloads-data
+#| echo: false
+suppressPackageStartupMessages({
+  library(dplyr)
+  library(tidyr)
+  library(ggplot2)
+  library(tidyMacro)
+})
+
+# Daily downloads: CRAN (cranlogs, Posit/RStudio mirror) and PyPI (pypistats,
+# without mirrors). pypistats keeps only 180 days, so every render merges the
+# counts into downloads_history.csv and the series keeps its early days.
+hist_file <- "downloads_history.csv"
+yesterday <- Sys.Date() - 1
+
+cran <- tryCatch({
+  d <- jsonlite::fromJSON(sprintf(
+    "https://cranlogs.r-pkg.org/downloads/daily/2025-01-01:%s/tidyMacro", yesterday))
+  tibble(date = as.Date(d$downloads[[1]]$day), source = "R (CRAN)",
+         downloads = d$downloads[[1]]$downloads)
+}, error = function(e) NULL)
+
+pypi <- tryCatch({
+  d <- jsonlite::fromJSON(
+    "https://pypistats.org/api/packages/tidymacro/overall?mirrors=false")$data
+  d |>
+    filter(category == "without_mirrors") |>
+    transmute(date = as.Date(date), source = "Python (PyPI)", downloads)
+}, error = function(e) NULL)
+
+old <- if (file.exists(hist_file)) {
+  read.csv(hist_file) |> mutate(date = as.Date(date))
+} else {
+  NULL
+}
+
+downloads <- bind_rows(old, cran, pypi) |>
+  group_by(date, source) |>
+  summarise(downloads = max(downloads), .groups = "drop") |>
+  arrange(source, date)
+write.csv(downloads, hist_file, row.names = FALSE)
+
+# Cumulative series, each package from its first download on
+days <- seq(min(downloads$date), max(downloads$date), by = "day")
+daily <- downloads |>
+  complete(date = days, source, fill = list(downloads = 0))
+total <- daily |>
+  group_by(date) |>
+  summarise(downloads = sum(downloads), .groups = "drop") |>
+  mutate(source = "Total")
+cumulative <- bind_rows(daily, total) |>
+  arrange(source, date) |>
+  group_by(source) |>
+  mutate(cum = cumsum(downloads)) |>
+  filter(date >= min(date[downloads > 0])) |>
+  ungroup() |>
+  mutate(source = factor(source, levels = c("Total", "R (CRAN)", "Python (PyPI)")))
+
+n_tot  <- sum(downloads$downloads)
+n_cran <- sum(downloads$downloads[downloads$source == "R (CRAN)"])
+n_pypi <- sum(downloads$downloads[downloads$source == "Python (PyPI)"])
+```
+
+By `r format(max(downloads$date), "%e %B %Y")`, tidyMacro has been downloaded `r format(n_tot, big.mark = ",")` times: `r format(n_cran, big.mark = ",")` times from CRAN (R) and `r format(n_pypi, big.mark = ",")` times from PyPI (Python).
+
+```{r}
+#| label: fig-downloads
+#| echo: false
+#| fig-height: 5
+#| fig-cap: "Cumulative downloads of tidyMacro. CRAN: downloads from the Posit (RStudio) CRAN mirror, from cranlogs. PyPI: downloads without mirrors, from pypistats."
+ggplot(cumulative, aes(date, cum, colour = source)) +
+  geom_line(linewidth = 1.2) +
+  geom_point(size = 2) +
+  # tidyMacro palette without its light grey (2nd colour), which is too faint for a line
+  scale_color_tidyMacro(palette = tidyMacro:::tidyMacro_colors[c(1, 3, 4)]) +
+  scale_x_date(date_labels = "%d %b %Y") +
+  scale_y_continuous(labels = scales::label_comma()) +
+  labs(x = NULL, y = "Cumulative downloads", colour = NULL) +
+  fThemeTidyMacro() +
+  theme(legend.position = "bottom")
+```
 
 ## References {.unnumbered}
