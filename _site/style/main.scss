@@ -1,0 +1,54 @@
+/*-- scss:defaults --*/
+@import "colors.scss";
+
+$web-font-path: "https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,100..900;1,100..900&family=Libre+Franklin:ital,wght@0,100..900;1,100..900&display=swap" !default;
+
+@if $web-font-path {
+  @import url($web-font-path);
+}
+
+// Palette (Financial Times colours from _colors.scss)
+$accent: #990F3D;          // FT claret, used for hover states and highlights
+$ink: #1d2327;             // body text: softer than pure black
+$muted: #6b6560;
+$rule: rgba(13, 118, 128, .14);
+$card-bg: #ffffff;
+
+$body-bg: #ffffff;
+$body-color: $ink;
+$primary: $ftcol1;
+$link-color: $ftcol1;
+$link-decoration: none;
+$link-hover-decoration: none;
+$text-muted: $muted;
+$border-color: $rule;
+$headings-color: $ftcol1;
+
+$navbar-bg: #ffffff;
+$navbar-fg: $ftcol1;
+$navbar-hl: $accent;
+$footer-bg: #ffffff;
+
+// Typography
+$font-family-sans-serif: "Libre Franklin", -apple-system, "Helvetica Neue", Arial, sans-serif;
+$headings-font-family: "Jost", "Helvetica Neue", Arial, sans-serif;
+$headings-font-weight: 500;
+$font-size-root: 17px;
+$line-height-base: 1.7;
+
+// tidyMacro site: sidebar, code and callouts in the same palette
+$sidebar-bg: #ffffff;
+$sidebar-fg: $ink;
+$sidebar-hl: $accent;
+$code-color: $accent;
+$code-block-bg: #ffffff;
+$code-block-border-left: $ftcol1;
+$callout-color-note: $ftcol1;
+$callout-color-tip: #0F5499;        // FT oxford blue
+$callout-color-important: $accent;
+$callout-color-warning: #FF8833;    // FT mandarin
+$callout-color-caution: #FF8833;
+
+/*-- scss:rules --*/
+@import "metropolis.scss";
+@import "tidymacro.scss";

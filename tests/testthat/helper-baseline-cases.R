@@ -717,6 +717,33 @@ baseline_cases <- list(
            lp     = df(fIRF(lp, normalize = list(size = 0.25)))))
   })),
 
+  # ---- heteroskedasticity with regime dates and its tests (new in 1.2.0) --
+  hetero_cv = function() {
+    set.seed(21)
+    n <- 400
+    B <- rbind(c(1, 0.5, -0.3), c(0.2, 1, 0.4), c(-0.1, 0.3, 1))
+    reg <- as.numeric(seq_len(n) %% 3 == 0)
+    e <- matrix(rnorm(n * 3), n, 3)
+    e[reg == 1, ] <- sweep(e[reg == 1, ], 2, sqrt(c(4, 1.5, 0.5)), "*")
+    y <- matrix(0, n + 1, 3)
+    for (t in 2:(n + 1)) y[t, ] <- 0.5 * y[t - 1, ] + B %*% e[t - 1, ]
+    v <- fVAR(y, 1L, 1L)
+    reg_na <- reg
+    reg_na[1:30] <- NA
+    S <- t(chol(v$sigma))
+    tst <- function(x) list(table = as.data.frame(x)[, c("first", "size", "statistic", "df", "p_value")],
+                            lambda = attr(x, "lambda"), kappa = unname(attr(x, "kappa")),
+                            tau = attr(x, "tau"))
+    list(inputs = list(y = y, p = 1L, c = 1L, regime = reg, regime_na = reg_na),
+         output = list(
+           ll   = fHeteroCV(v, reg, hor = 6L, nvar = 2L, scale = 0.5)[c("IRF", "b1", "B", "lambda", "Sigma0", "Sigma1")],
+           rs   = fHeteroCV(v, reg, hor = 6L, method = "RS")[c("IRF", "b1")],
+           ll3  = fHeteroCV(v, reg_na, hor = 4L, nvar = 3L, shock = 3L)[c("IRF", "b1", "lambda")],
+           test_est   = tst(fTestHeteroCV(v, reg)),
+           test_gauss = tst(fTestHeteroCV(v, reg_na, kurtosis = "gaussian")),
+           rank = as.data.frame(fTestHeteroRank(v$residuals, S, 1L, lags = c(1L, 3L)))[, c("lags", "statistic", "df", "p_value")]))
+  },
+
   # ---- plot data (return_data = TRUE / return_df = TRUE) -----------------
   plot_data = function() suppressWarnings(suppressMessages({
     y <- .bl_sim_var()

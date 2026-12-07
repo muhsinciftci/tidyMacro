@@ -1,0 +1,20 @@
+<script>
+// Quarto marks the first navbar link that also appears in the sidebar as
+// active. The sidebar's "Main" entry is index.qmd, so Home would be
+// highlighted on every page; highlight the link to the current page instead.
+document.addEventListener("DOMContentLoaded", function () {
+  var norm = function (p) {
+    return p.replace(/index\.html$/, "").replace(/\.html$/, "").replace(/\/$/, "");
+  };
+  var here = norm(window.location.pathname);
+  document.querySelectorAll("#quarto-header .navbar-nav .nav-link").forEach(function (a) {
+    var on = norm(new URL(a.href, window.location.href).pathname) === here;
+    a.classList.toggle("active", on);
+    if (on) {
+      a.setAttribute("aria-current", "page");
+    } else {
+      a.removeAttribute("aria-current");
+    }
+  });
+});
+</script>

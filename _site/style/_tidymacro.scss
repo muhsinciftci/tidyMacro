@@ -1,0 +1,371 @@
+// tidyMacro site: rules on top of the shared metropolis theme
+// (imported into the rules layer of main.scss, after metropolis.scss)
+
+// ---------------------------------------------------------------------------
+// Title block
+// ---------------------------------------------------------------------------
+#title-block-header.quarto-title-block {
+  margin-bottom: 2rem;
+  padding-bottom: 1.1rem;
+  border-bottom: 1px solid $rule;
+
+  .title {
+    color: $ftcol1;
+  }
+
+  .subtitle {
+    color: $muted;
+    font-family: $headings-font-family;
+    font-weight: 400;
+    font-size: 1.2rem;
+    letter-spacing: .01em;
+  }
+}
+
+.breadcrumb .breadcrumb-item {
+  font-family: $headings-font-family;
+  color: $muted;
+
+  a {
+    color: $ftcol1;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Headings and section numbers
+// ---------------------------------------------------------------------------
+#quarto-document-content {
+  h2, h3, h4, h5 {
+    font-family: $headings-font-family;
+    color: $ftcol1;
+  }
+
+  h3 {
+    margin-top: 1.8rem;
+    font-weight: 500;
+  }
+
+  .header-section-number {
+    color: $accent;
+    font-weight: 600;
+    margin-right: .15rem;
+  }
+
+  // emphasised lead lines such as the welcome line on the home page
+  > p:first-of-type strong em,
+  > p:first-of-type em strong {
+    color: $ftcol1;
+  }
+
+  blockquote {
+    border-left: 3px solid $ftcol1;
+    background: $ftcol3;
+    color: $ink;
+    padding: .8rem 1.1rem;
+    border-radius: 0 .5rem .5rem 0;
+  }
+
+  hr {
+    border-color: $rule;
+    opacity: 1;
+  }
+}
+
+ol li::marker {
+  color: $ftcol1;
+  font-weight: 600;
+}
+
+// ---------------------------------------------------------------------------
+// Sidebar (docked contents on the left)
+// ---------------------------------------------------------------------------
+#quarto-sidebar {
+  border-right: 1px solid $rule;
+  font-family: $headings-font-family;
+
+  .sidebar-logo {
+    max-width: 70%;
+    border-radius: .9rem;
+    margin: .6rem auto .4rem;
+    filter: drop-shadow(0 6px 14px rgba($ftcol1, .18));
+  }
+
+  .sidebar-tools-main .quarto-navigation-tool {
+    color: $ftcol1;
+    transition: color .15s ease, transform .15s ease;
+
+    &:hover {
+      color: $accent;
+      transform: translateY(-1px);
+    }
+  }
+
+  .sidebar-item .sidebar-link {
+    border-left: 2px solid transparent;
+    border-radius: 0 .4rem .4rem 0;
+    padding: .3rem .6rem;
+    color: $ink;
+    transition: color .15s ease, background-color .15s ease, border-color .15s ease;
+
+    &:hover {
+      color: $ftcol1;
+      background: rgba($ftcol1, .06);
+    }
+
+    &.active {
+      color: $accent;
+      font-weight: 600;
+      background: $ftcol3;
+      border-left-color: $accent;
+    }
+  }
+}
+
+// search box
+#quarto-search .aa-Form,
+.aa-DetachedSearchButton {
+  border: 1px solid rgba($ftcol1, .35) !important;
+  border-radius: 999px !important;
+  background: #fff !important;
+
+  &:focus-within {
+    border-color: $ftcol1 !important;
+    box-shadow: 0 0 0 3px rgba($ftcol1, .15) !important;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Table of contents (right margin)
+// ---------------------------------------------------------------------------
+#TOC, #quarto-margin-sidebar {
+  #toc-title, .toc-title {
+    font-family: $headings-font-family;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    font-size: .75rem;
+    color: $muted;
+  }
+
+  .nav-link {
+    color: $muted;
+
+    &:hover {
+      color: $ftcol1;
+    }
+  }
+
+  .toc-actions a {
+    color: $ftcol1;
+
+    &:hover {
+      color: $accent;
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Code
+// ---------------------------------------------------------------------------
+div.sourceCode {
+  border: 1px solid $rule;
+  border-left: 3px solid $ftcol1;
+  border-radius: .5rem;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .03);
+
+  pre.sourceCode {
+    background: transparent;
+    margin-bottom: 0;
+  }
+}
+
+// printed output under a chunk
+.cell-output pre,
+.cell-output-stdout pre {
+  background: $ftcol3;
+  border: 1px solid rgba($ftcol2, .9);
+  border-radius: .5rem;
+  padding: .7rem .9rem;
+  font-size: .85em;
+  color: #3e4246;
+}
+
+// inline code in running text
+:not(pre) > code {
+  color: $accent;
+  background: rgba($ftcol2, .55);
+  padding: .1em .35em;
+  border-radius: .3rem;
+}
+
+.code-copy-button {
+  color: $ftcol1;
+
+  &:hover {
+    color: $accent;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// R / Python tabs
+// ---------------------------------------------------------------------------
+.panel-tabset {
+  margin: 1.2rem 0;
+
+  .nav-tabs {
+    border-bottom: 1px solid $rule;
+    gap: .3rem;
+
+    // tabs sit in <li>, so undo the running-text link underline
+    .nav-link {
+      text-decoration: none !important;
+      font-family: $headings-font-family;
+      font-weight: 500;
+      letter-spacing: .03em;
+      color: $muted;
+      border: 1px solid transparent;
+      border-radius: .5rem .5rem 0 0;
+      padding: .35rem 1.1rem;
+      transition: color .15s ease, background-color .15s ease;
+
+      &:hover {
+        color: $ftcol1;
+        background: rgba($ftcol1, .05);
+        border-color: transparent;
+      }
+
+      &.active {
+        color: $ftcol1;
+        background: #fff;
+        border-color: $rule $rule #fff;
+        box-shadow: inset 0 3px 0 $ftcol1;
+      }
+    }
+  }
+
+  .tab-content {
+    border: 1px solid $rule;
+    border-top: none;
+    border-radius: 0 0 .6rem .6rem;
+    background: #fff;
+    padding: 1rem 1.1rem .4rem;
+
+    // the code block already sits on a white card
+    div.sourceCode {
+      box-shadow: none;
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Figures and tables
+// ---------------------------------------------------------------------------
+.cell-output-display img,
+.quarto-figure img {
+  background: #fff;
+  border: 1px solid $rule;
+  border-radius: .6rem;
+  padding: .5rem;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .05);
+}
+
+.figure-caption,
+figcaption {
+  color: $muted;
+  font-style: italic;
+  font-size: .9em;
+}
+
+// markdown tables (gt tables keep their own styling)
+#quarto-document-content table.table:not(.gt_table) {
+  background: #fff;
+  border: 1px solid $rule;
+  border-radius: .5rem;
+  overflow: hidden;
+
+  thead th {
+    color: $ftcol1;
+    font-family: $headings-font-family;
+    font-weight: 600;
+    border-bottom: 2px solid $ftcol1;
+    background: $ftcol3;
+  }
+
+  tbody tr:nth-child(even) {
+    background: rgba($ftcol3, .6);
+  }
+
+  td, th {
+    border-color: $rule;
+  }
+}
+
+// gt tables on a white card so they read well on the cream background
+.cell-output-display:has(.gt_table) {
+  background: #fff;
+  border: 1px solid $rule;
+  border-radius: .6rem;
+  padding: .5rem;
+  overflow-x: auto;
+}
+
+// ---------------------------------------------------------------------------
+// Callouts
+// ---------------------------------------------------------------------------
+.callout {
+  border-radius: .6rem;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .04);
+
+  .callout-header {
+    font-family: $headings-font-family;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// References
+// ---------------------------------------------------------------------------
+#refs .csl-entry {
+  padding-left: 1.5em;
+  text-indent: -1.5em;
+  margin-bottom: .55rem;
+}
+
+// ---------------------------------------------------------------------------
+// Previous / next page links
+// ---------------------------------------------------------------------------
+.page-navigation {
+  border-top: 1px solid $rule;
+  padding-top: 1.2rem;
+  font-family: $headings-font-family;
+
+  .nav-page a {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .45rem 1rem;
+    border: 1px solid rgba($ftcol1, .35);
+    border-radius: 999px;
+    color: $ftcol1;
+    transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+
+    .bi {
+      font-size: 1.1rem;   // Quarto's 1.8rem arrows make the pill too tall
+    }
+
+    &:hover {
+      background: $ftcol1;
+      border-color: $ftcol1;
+      color: #fff;
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Navbar brand
+// ---------------------------------------------------------------------------
+.navbar-brand .navbar-title {
+  font-family: $headings-font-family;
+  font-weight: 600;
+  letter-spacing: .02em;
+  color: $ftcol1;
+}

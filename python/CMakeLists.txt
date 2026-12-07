@@ -118,6 +118,9 @@ set(TM_CORE_SOURCES
   ${TM_SRC}/fLPPanel_core.cpp
   ${TM_SRC}/fLPDID_core.cpp
   ${TM_SRC}/fHDShock_core.cpp
+  ${TM_SRC}/fHeteroCV_core.cpp
+  ${TM_SRC}/fTestHeteroCV_core.cpp
+  ${TM_SRC}/fTestHeteroRank_core.cpp
 )
 
 nanobind_add_module(_core STABLE_ABI NB_STATIC

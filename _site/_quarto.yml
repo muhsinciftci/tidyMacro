@@ -29,7 +29,7 @@ project:
     - 06_LP_Panel.qmd
     - 07_LPDID.qmd
     - faq.qmd
-    - pay_it_forward.qmd
+    - save_children.qmd
     - about.qmd
 
 page-layout: full
@@ -71,8 +71,8 @@ website:
         text: Speed
       - href: faq.qmd
         text: FAQ
-      - href: pay_it_forward.qmd
-        text: Pay It Forward
+      - href: save_children.qmd
+        text: Save Children
       - href: about.qmd
         text: About
 
@@ -147,7 +147,8 @@ website:
 
 format:
   html:
-    theme: cosmo
+    theme: [style/main.scss]
+    include-after-body: style/navbar-active.html
     code-copy: true
     code-overflow: wrap
     toc: true

@@ -98,7 +98,7 @@ div.csl-indent {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-de63f62b328812d8e578a4d74e282472.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-4dc7a0a1c379dfe597de3776b2e979c6.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-a4092c1087c172b3bccc17a2ebff53b2.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -166,7 +166,7 @@ window.Quarto = {
 <meta property="og:image:height" content="630">
 <meta property="og:image:width" content="1200">
 <meta name="twitter:title" content="Identification via Heteroskedasticity – tidyMacro">
-<meta name="twitter:description" content="Oil Supply News via Regime-Based Variance Shifts (Kaenzig 2021)">
+<meta name="twitter:description" content="Oil Supply Shocks from Variance Shifts: Announcement Windows (Kaenzig 2021) and Regime Dates">
 <meta name="twitter:image" content="https://tidymacro.netlify.app/social-card.png">
 <meta name="twitter:image:alt" content="tidyMacro hex logo">
 <meta name="twitter:card" content="summary_large_image">
@@ -208,8 +208,8 @@ window.Quarto = {
 <span class="menu-text">FAQ</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="./pay_it_forward.html"> 
-<span class="menu-text">Pay It Forward</span></a>
+    <a class="nav-link" href="./save_children.html"> 
+<span class="menu-text">Save Children</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="./about.html"> 
@@ -377,6 +377,14 @@ window.Quarto = {
   <li><a href="#point-estimate" id="toc-point-estimate" class="nav-link" data-scroll-target="#point-estimate"><span class="header-section-number">6</span> Point Estimate</a></li>
   <li><a href="#bootstrap" id="toc-bootstrap" class="nav-link" data-scroll-target="#bootstrap"><span class="header-section-number">7</span> Bootstrap</a></li>
   <li><a href="#impulse-response-functions" id="toc-impulse-response-functions" class="nav-link" data-scroll-target="#impulse-response-functions"><span class="header-section-number">8</span> Impulse Response Functions</a></li>
+  <li><a href="#regime-dates-without-an-instrument" id="toc-regime-dates-without-an-instrument" class="nav-link" data-scroll-target="#regime-dates-without-an-instrument"><span class="header-section-number">9</span> Regime Dates without an Instrument</a>
+  <ul class="collapse">
+  <li><a href="#regime-dates" id="toc-regime-dates" class="nav-link" data-scroll-target="#regime-dates"><span class="header-section-number">9.1</span> Regime Dates</a></li>
+  <li><a href="#point-estimate-1" id="toc-point-estimate-1" class="nav-link" data-scroll-target="#point-estimate-1"><span class="header-section-number">9.2</span> Point Estimate</a></li>
+  <li><a href="#is-the-shock-identified" id="toc-is-the-shock-identified" class="nav-link" data-scroll-target="#is-the-shock-identified"><span class="header-section-number">9.3</span> Is the Shock Identified?</a></li>
+  <li><a href="#bootstrap-1" id="toc-bootstrap-1" class="nav-link" data-scroll-target="#bootstrap-1"><span class="header-section-number">9.4</span> Bootstrap</a></li>
+  <li><a href="#impulse-response-functions-1" id="toc-impulse-response-functions-1" class="nav-link" data-scroll-target="#impulse-response-functions-1"><span class="header-section-number">9.5</span> Impulse Response Functions</a></li>
+  </ul></li>
   <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/muhsinciftci/tidyMacro/edit/main/_site/03_3_Heteroskedasticity.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/muhsinciftci/tidyMacro/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
@@ -387,7 +395,7 @@ window.Quarto = {
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <h1 class="title">Identification via Heteroskedasticity</h1>
-<p class="subtitle lead">Oil Supply News via Regime-Based Variance Shifts (Kaenzig 2021)</p>
+<p class="subtitle lead">Oil Supply Shocks from Variance Shifts: Announcement Windows (Kaenzig 2021) and Regime Dates</p>
 </div>
 
 
@@ -407,6 +415,7 @@ window.Quarto = {
 <section id="overview" class="level2" data-number="1">
 <h2 data-number="1" class="anchored" data-anchor-id="overview"><span class="header-section-number">1</span> Overview</h2>
 <p>This chapter identifies the same oil supply news shock as in <span class="citation" data-cites="känzig2021">Känzig (<a href="#ref-känzig2021" role="doc-biblioref">2021</a>)</span> (his Figure 4a), but relaxes the assumption that the high-frequency surprise is free of other news. Following <span class="citation" data-cites="rigobon2003">Rigobon (<a href="#ref-rigobon2003" role="doc-biblioref">2003</a>)</span>, <span class="citation" data-cites="rigobon2004">Rigobon and Sack (<a href="#ref-rigobon2004" role="doc-biblioref">2004</a>)</span> and <span class="citation" data-cites="nakamura2018">Nakamura and Steinsson (<a href="#ref-nakamura2018" role="doc-biblioref">2018</a>)</span>, it only assumes that the variance of the oil supply news shock rises in OPEC announcement windows, while the noise in the futures surprise has the same variance in announcement windows and in control windows of the same length without an announcement.</p>
+<p>The <a href="#regime-dates-without-an-instrument">second part</a> drops the instrument: it identifies the shock from dates on which the variance of the VAR residuals changes, tests whether these dates identify it, and computes bootstrap bands.</p>
 </section>
 <section id="model-and-identification" class="level2" data-number="2">
 <h2 data-number="2" class="anchored" data-anchor-id="model-and-identification"><span class="header-section-number">2</span> Model and Identification</h2>
@@ -556,7 +565,7 @@ window.Quarto = {
 <span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">indsR2     =</span> indsR2</span>
 <span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a><span class="fu">toc</span>()</span>
-<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 12.404 sec elapsed</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 13.359 sec elapsed</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 <div id="tabset-5-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-5-2-tab">
@@ -603,6 +612,280 @@ Figure&nbsp;1: IRFs identified via heteroskedasticity: OPEC announcement windows
 </div>
 </div>
 </div>
+<hr>
+</section>
+<section id="regime-dates-without-an-instrument" class="level2" data-number="9">
+<h2 data-number="9" class="anchored" data-anchor-id="regime-dates-without-an-instrument"><span class="header-section-number">9</span> Regime Dates without an Instrument</h2>
+<p>The approach above needs a high-frequency surprise. Without one, <span class="citation" data-cites="rigobon2003">Rigobon (<a href="#ref-rigobon2003" role="doc-biblioref">2003</a>)</span> and <span class="citation" data-cites="lanne2008">Lanne and Lütkepohl (<a href="#ref-lanne2008" role="doc-biblioref">2008</a>)</span> identify the shocks from the VAR residuals themselves, given dates on which the variance of the shocks changes. With a base regime <span class="math inline">\(R_0\)</span> and a high-variance regime <span class="math inline">\(R_1\)</span>,</p>
+<p><span class="math display">\[\Sigma_0 = B B', \qquad \Sigma_1 = B \Lambda B', \qquad \Lambda = \operatorname{diag}(\lambda_1, \dots, \lambda_K),\]</span></p>
+<p>where <span class="math inline">\(\Sigma_m\)</span> is the covariance of the residuals in regime <span class="math inline">\(m\)</span> and <span class="math inline">\(\lambda_k\)</span> is the variance of shock <span class="math inline">\(k\)</span> in <span class="math inline">\(R_1\)</span> relative to <span class="math inline">\(R_0\)</span>. The <span class="math inline">\(\lambda_k\)</span> are the eigenvalues of <span class="math inline">\(\Sigma_0^{-1}\Sigma_1\)</span> and the columns of <span class="math inline">\(B\)</span> the corresponding eigenvectors, so <code>fHeteroCV()</code> needs no numerical optimisation. With the VAR coefficients fixed at OLS, this is the maximum likelihood estimate of <code>svars::id.cv()</code> (see <a href="./validation.html">Validation</a>). <span class="math inline">\(B\)</span> is unique, up to the sign and order of its columns, if all <span class="math inline">\(\lambda_k\)</span> are distinct; a single column is identified if its <span class="math inline">\(\lambda_k\)</span> differs from all the others. The shocks are ordered by <span class="math inline">\(\lambda_k\)</span>, largest first.</p>
+<p><code>method = "RS"</code> gives the <span class="citation" data-cites="rigobon2004">Rigobon and Sack (<a href="#ref-rigobon2004" role="doc-biblioref">2004</a>)</span> column <span class="math inline">\((\Sigma_1 - \Sigma_0)_{\cdot j}\)</span> instead. It is valid when only one shock changes its variance between the regimes.</p>
+<section id="regime-dates" class="level3" data-number="9.1">
+<h3 data-number="9.1" class="anchored" data-anchor-id="regime-dates"><span class="header-section-number">9.1</span> Regime Dates</h3>
+<p>We mark 23 months with major oil supply events as the high-variance regime and use all other months as the base regime. <code>regime</code> has one entry per residual row: 0 for the base regime, 1 for the high-variance regime and <code>NA</code> for months that are left out.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="language">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-7-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-7-1" role="tab" aria-controls="tabset-7-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-7-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-7-2" role="tab" aria-controls="tabset-7-2" aria-selected="false" href="">Python</a></li></ul>
+<div class="tab-content" data-group="language">
+<div id="tabset-7-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-7-1-tab">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>oil_events <span class="ot">&lt;-</span> <span class="fu">as.Date</span>(<span class="fu">c</span>(</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">"1978-11-01"</span>, <span class="st">"1978-12-01"</span>, <span class="st">"1979-01-01"</span>,   <span class="co"># Iranian revolution</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"1980-09-01"</span>, <span class="st">"1980-10-01"</span>,                 <span class="co"># Iran-Iraq war</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"1986-01-01"</span>, <span class="st">"1986-02-01"</span>, <span class="st">"1986-03-01"</span>,   <span class="co"># Saudi price war</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">"1990-08-01"</span>, <span class="st">"1990-09-01"</span>, <span class="st">"1990-10-01"</span>,   <span class="co"># Iraq invades Kuwait</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">"1991-01-01"</span>,                               <span class="co"># Desert Storm</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>  <span class="st">"1998-03-01"</span>, <span class="st">"1999-03-01"</span>,                 <span class="co"># OPEC cuts</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>  <span class="st">"2002-12-01"</span>, <span class="st">"2003-01-01"</span>,                 <span class="co"># Venezuelan strike</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>  <span class="st">"2003-03-01"</span>,                               <span class="co"># Iraq war</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>  <span class="st">"2011-02-01"</span>, <span class="st">"2011-03-01"</span>,                 <span class="co"># Libyan civil war</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>  <span class="st">"2014-11-01"</span>, <span class="st">"2014-12-01"</span>,                 <span class="co"># OPEC decides not to cut</span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>  <span class="st">"2016-11-01"</span>, <span class="st">"2016-12-01"</span>))                <span class="co"># OPEC+ Vienna agreement</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>u_dates <span class="ot">&lt;-</span> Kaenzig2021<span class="sc">$</span>Date[(p <span class="sc">+</span> <span class="dv">1</span>)<span class="sc">:</span><span class="fu">nrow</span>(Kaenzig2021)]   <span class="co"># residual sample</span></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>regime  <span class="ot">&lt;-</span> <span class="fu">as.integer</span>(u_dates <span class="sc">%in%</span> oil_events)</span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(regime)</span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; regime</span></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   0   1 </span></span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 493  23</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<div id="tabset-7-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-7-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> time</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> plotnine <span class="im">as</span> p9</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> tidyMacro <span class="im">as</span> tm</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>tm.fSetTidyMacroTheme()</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>Kaenzig2021 <span class="op">=</span> tm.load_data(<span class="st">"Kaenzig2021"</span>)</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>finaldata <span class="op">=</span> Kaenzig2021[[<span class="st">"Oil_Price"</span>, <span class="st">"World_Oil_Prod"</span>, <span class="st">"World_Oil_Inven"</span>,</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>                         <span class="st">"World_IP"</span>, <span class="st">"US_IP"</span>, <span class="st">"US_CPI"</span>]].to_numpy()</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>varnames <span class="op">=</span> [<span class="st">"Oil Price"</span>, <span class="st">"World Oil Prod."</span>, <span class="st">"World Oil Inven."</span>,</span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>            <span class="st">"World IP"</span>, <span class="st">"US IP"</span>, <span class="st">"US CPI"</span>]</span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>p, hor <span class="op">=</span> <span class="dv">12</span>, <span class="dv">48</span></span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>var_result <span class="op">=</span> tm.fVAR(finaldata, p, <span class="dv">1</span>)</span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>oil_events <span class="op">=</span> pd.to_datetime([</span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a>    <span class="st">"1978-11-01"</span>, <span class="st">"1978-12-01"</span>, <span class="st">"1979-01-01"</span>,   <span class="co"># Iranian revolution</span></span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a>    <span class="st">"1980-09-01"</span>, <span class="st">"1980-10-01"</span>,                 <span class="co"># Iran-Iraq war</span></span>
+<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a>    <span class="st">"1986-01-01"</span>, <span class="st">"1986-02-01"</span>, <span class="st">"1986-03-01"</span>,   <span class="co"># Saudi price war</span></span>
+<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a>    <span class="st">"1990-08-01"</span>, <span class="st">"1990-09-01"</span>, <span class="st">"1990-10-01"</span>,   <span class="co"># Iraq invades Kuwait</span></span>
+<span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a>    <span class="st">"1991-01-01"</span>,                               <span class="co"># Desert Storm</span></span>
+<span id="cb14-24"><a href="#cb14-24" aria-hidden="true" tabindex="-1"></a>    <span class="st">"1998-03-01"</span>, <span class="st">"1999-03-01"</span>,                 <span class="co"># OPEC cuts</span></span>
+<span id="cb14-25"><a href="#cb14-25" aria-hidden="true" tabindex="-1"></a>    <span class="st">"2002-12-01"</span>, <span class="st">"2003-01-01"</span>,                 <span class="co"># Venezuelan strike</span></span>
+<span id="cb14-26"><a href="#cb14-26" aria-hidden="true" tabindex="-1"></a>    <span class="st">"2003-03-01"</span>,                               <span class="co"># Iraq war</span></span>
+<span id="cb14-27"><a href="#cb14-27" aria-hidden="true" tabindex="-1"></a>    <span class="st">"2011-02-01"</span>, <span class="st">"2011-03-01"</span>,                 <span class="co"># Libyan civil war</span></span>
+<span id="cb14-28"><a href="#cb14-28" aria-hidden="true" tabindex="-1"></a>    <span class="st">"2014-11-01"</span>, <span class="st">"2014-12-01"</span>,                 <span class="co"># OPEC decides not to cut</span></span>
+<span id="cb14-29"><a href="#cb14-29" aria-hidden="true" tabindex="-1"></a>    <span class="st">"2016-11-01"</span>, <span class="st">"2016-12-01"</span>])                <span class="co"># OPEC+ Vienna agreement</span></span>
+<span id="cb14-30"><a href="#cb14-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-31"><a href="#cb14-31" aria-hidden="true" tabindex="-1"></a>u_dates <span class="op">=</span> pd.to_datetime(Kaenzig2021[<span class="st">"Date"</span>]).iloc[p:]   <span class="co"># residual sample</span></span>
+<span id="cb14-32"><a href="#cb14-32" aria-hidden="true" tabindex="-1"></a>regime <span class="op">=</span> u_dates.isin(oil_events).astype(<span class="bu">int</span>).to_numpy()</span>
+<span id="cb14-33"><a href="#cb14-33" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.bincount(regime))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+</section>
+<section id="point-estimate-1" class="level3" data-number="9.2">
+<h3 data-number="9.2" class="anchored" data-anchor-id="point-estimate-1"><span class="header-section-number">9.2</span> Point Estimate</h3>
+<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="language">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-8-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-8-1" role="tab" aria-controls="tabset-8-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-8-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-8-2" role="tab" aria-controls="tabset-8-2" aria-selected="false" href="">Python</a></li></ul>
+<div class="tab-content" data-group="language">
+<div id="tabset-8-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-8-1-tab">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>cv <span class="ot">&lt;-</span> <span class="fu">fHeteroCV</span>(var_result, regime, <span class="at">hor =</span> hor, <span class="at">nvar =</span> <span class="dv">1</span>, <span class="at">scale =</span> <span class="dv">1</span>)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">drop</span>(cv<span class="sc">$</span>lambda), <span class="dv">3</span>)        <span class="co"># relative variances, largest first</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; [1] 5.540 1.591 1.543 0.941 0.543 0.311</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>cv_rs <span class="ot">&lt;-</span> <span class="fu">fHeteroCV</span>(var_result, regime, <span class="at">hor =</span> hor, <span class="at">method =</span> <span class="st">"RS"</span>)</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">cbind</span>(<span class="at">LL =</span> <span class="fu">drop</span>(cv<span class="sc">$</span>b1), <span class="at">RS =</span> <span class="fu">drop</span>(cv_rs<span class="sc">$</span>b1)), <span class="dv">3</span>)   <span class="co"># impact, oil price = 1</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;          LL     RS</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; [1,]  1.000  1.000</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; [2,] -0.130 -0.120</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; [3,] -0.016 -0.002</span></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; [4,] -0.014 -0.012</span></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; [5,]  0.019  0.018</span></span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; [6,]  0.013  0.011</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<div id="tabset-8-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-8-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>cv <span class="op">=</span> tm.fHeteroCV(var_result, regime, hor<span class="op">=</span>hor, nvar<span class="op">=</span><span class="dv">1</span>, scale<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.<span class="bu">round</span>(cv[<span class="st">"lambda"</span>], <span class="dv">3</span>))         <span class="co"># relative variances, largest first</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>cv_rs <span class="op">=</span> tm.fHeteroCV(var_result, regime, hor<span class="op">=</span>hor, method<span class="op">=</span><span class="st">"RS"</span>)</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.<span class="bu">round</span>(np.column_stack([cv[<span class="st">"b1"</span>], cv_rs[<span class="st">"b1"</span>]]), <span class="dv">3</span>))   <span class="co"># impact, oil price = 1</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<p>The first shock has about five times its usual variance in the event months; the others change much less. Its impact on oil production is negative, as for a supply shock, and both methods give nearly the same column.</p>
+</section>
+<section id="is-the-shock-identified" class="level3" data-number="9.3">
+<h3 data-number="9.3" class="anchored" data-anchor-id="is-the-shock-identified"><span class="header-section-number">9.3</span> Is the Shock Identified?</h3>
+<p>Identification requires the <span class="math inline">\(\lambda_k\)</span> to differ, and the estimates always do in a sample. <code>fTestHeteroCV()</code> tests <span class="citation" data-cites="lutkepohl2021">Lütkepohl et al. (<a href="#ref-lutkepohl2021" role="doc-biblioref">2021</a>)</span>’s null hypothesis <span class="math inline">\(H_0\colon \lambda_{s+1} = \dots = \lambda_{s+r}\)</span> for every block of consecutive <span class="math inline">\(\lambda\)</span>’s. Its statistic compares the geometric and the arithmetic mean of the block and is asymptotically <span class="math inline">\(\chi^2\)</span> with <span class="math inline">\((r+2)(r-1)/2\)</span> degrees of freedom. By default, the kurtosis of the residuals is estimated in each regime, which keeps the size correct for fat-tailed errors. The pairwise Wald test with one degree of freedom used in earlier work over-rejects when two <span class="math inline">\(\lambda\)</span>’s are equal.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="language">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-9-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-9-1" role="tab" aria-controls="tabset-9-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-9-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-9-2" role="tab" aria-controls="tabset-9-2" aria-selected="false" href="">Python</a></li></ul>
+<div class="tab-content" data-group="language">
+<div id="tabset-9-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-9-1-tab">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>cv_test <span class="ot">&lt;-</span> <span class="fu">fTestHeteroCV</span>(var_result, regime)</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>cv_test <span class="sc">|&gt;</span> <span class="fu">select</span>(hypothesis, statistic, df, p_value)</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; # A tibble: 15 × 4</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;    hypothesis                                            statistic    df p_value</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;    &lt;chr&gt;                                                     &lt;dbl&gt; &lt;dbl&gt;   &lt;dbl&gt;</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;  1 lambda1 = lambda2 = lambda3 = lambda4 = lambda5 = la…  44.0        20 0.00151</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;  2 lambda1 = lambda2 = lambda3 = lambda4 = lambda5        27.5        14 0.0167 </span></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;  3 lambda2 = lambda3 = lambda4 = lambda5 = lambda6        14.9        14 0.386  </span></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;  4 lambda1 = lambda2 = lambda3 = lambda4                  16.4         9 0.0587 </span></span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;  5 lambda2 = lambda3 = lambda4 = lambda5                   5.95        9 0.745  </span></span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;  6 lambda3 = lambda4 = lambda5 = lambda6                  11.7         9 0.233  </span></span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;  7 lambda1 = lambda2 = lambda3                             9.85        5 0.0797 </span></span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;  8 lambda2 = lambda3 = lambda4                             1.39        5 0.925  </span></span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;  9 lambda3 = lambda4 = lambda5                             4.53        5 0.476  </span></span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 10 lambda4 = lambda5 = lambda6                             5.11        5 0.402  </span></span>
+<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 11 lambda1 = lambda2                                       6.27        2 0.0435 </span></span>
+<span id="cb17-17"><a href="#cb17-17" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 12 lambda2 = lambda3                                       0.00403     2 0.998  </span></span>
+<span id="cb17-18"><a href="#cb17-18" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 13 lambda3 = lambda4                                       1.03        2 0.596  </span></span>
+<span id="cb17-19"><a href="#cb17-19" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 14 lambda4 = lambda5                                       1.28        2 0.528  </span></span>
+<span id="cb17-20"><a href="#cb17-20" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 15 lambda5 = lambda6                                       1.31        2 0.519</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<div id="tabset-9-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-9-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>cv_test <span class="op">=</span> tm.fTestHeteroCV(var_result, regime)</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(cv_test[[<span class="st">"hypothesis"</span>, <span class="st">"statistic"</span>, <span class="st">"df"</span>, <span class="st">"p_value"</span>]].<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<p>The tests are read from the top. That all six <span class="math inline">\(\lambda\)</span>’s are equal is rejected (p = 0.0015), so the event months carry identifying information. Equality of <span class="math inline">\(\lambda_1, \dots, \lambda_5\)</span> is rejected as well (p = 0.017), while equality of <span class="math inline">\(\lambda_2, \dots, \lambda_6\)</span> is not (p = 0.39). The data therefore separate the first shock from the others but not the remaining five from each other: the oil shock is identified, the other columns of <span class="math inline">\(B\)</span> are not. That is all the impulse responses below need. The p-values of the shorter blocks that contain <span class="math inline">\(\lambda_2\)</span> are only approximate, because the asymptotic distribution of <span class="citation" data-cites="lutkepohl2021">Lütkepohl et al. (<a href="#ref-lutkepohl2021" role="doc-biblioref">2021</a>)</span> assumes that the <span class="math inline">\(\lambda\)</span>’s outside the block differ from those inside it.</p>
+<p>The same test shows why the OPEC announcement months of the first part do not work here: with them as the high-variance regime and the other months from April 1983 on as the base regime, every <span class="math inline">\(\lambda_k\)</span> is between 0.68 and 1.36 and no hypothesis is rejected (all p-values above 0.7). The variance shift is in the futures surprise, not in the monthly residuals.</p>
+<p><code>fTestHeteroRank()</code> asks a different question: do the last <span class="math inline">\(K - r\)</span> shocks have a constant variance at all? It ports the tests in the replication code of <span class="citation" data-cites="bertsche2022">Bertsche and Braun (<a href="#ref-bertsche2022" role="doc-biblioref">2022</a>)</span>, the portmanteau tests <span class="math inline">\(Q_1\)</span> and <span class="math inline">\(Q_2\)</span> of <span class="citation" data-cites="lanne2007">Lanne and Saikkonen (<a href="#ref-lanne2007" role="doc-biblioref">2007</a>)</span> and the LM test of <span class="citation" data-cites="lutkepohl2016">Lütkepohl and Milunovich (<a href="#ref-lutkepohl2016" role="doc-biblioref">2016</a>)</span>, which look for autocorrelation in the squared structural shocks.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="language">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-10-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-10-1" role="tab" aria-controls="tabset-10-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-10-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-10-2" role="tab" aria-controls="tabset-10-2" aria-selected="false" href="">Python</a></li></ul>
+<div class="tab-content" data-group="language">
+<div id="tabset-10-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-10-1-tab">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">map</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">5</span>, \(r) <span class="fu">fTestHeteroRank</span>(residuals, cv<span class="sc">$</span>B, <span class="at">r =</span> r, <span class="at">lags =</span> <span class="dv">3</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list_rbind</span>() <span class="sc">|&gt;</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(test <span class="sc">!=</span> <span class="st">"Q2"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(test, r, statistic, df, p_value)</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; # A tibble: 12 × 5</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;    test      r statistic    df  p_value</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;    &lt;chr&gt; &lt;int&gt;     &lt;dbl&gt; &lt;dbl&gt;    &lt;dbl&gt;</span></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;  1 Q1        0     117.      3 3.44e-25</span></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;  2 LM        0    2482.   1323 2.26e-73</span></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;  3 Q1        1     131.      3 4.12e-28</span></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;  4 LM        1    1386.    675 2.53e-51</span></span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;  5 Q1        2     140.      3 3.49e-30</span></span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;  6 LM        2     803.    300 1.65e-47</span></span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;  7 Q1        3      73.6     3 7.12e-16</span></span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;  8 LM        3     297.    108 1.36e-19</span></span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;  9 Q1        4      65.4     3 4.20e-14</span></span>
+<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 10 LM        4     133.     27 6.79e-16</span></span>
+<span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 11 Q1        5      46.8     3 3.93e-10</span></span>
+<span id="cb19-19"><a href="#cb19-19" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 12 LM        5      40.3     3 9.40e- 9</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<div id="tabset-10-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-10-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>rank <span class="op">=</span> pd.concat([tm.fTestHeteroRank(var_result[<span class="st">"residuals"</span>], cv[<span class="st">"B"</span>], r, lags<span class="op">=</span><span class="dv">3</span>)</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>                  <span class="cf">for</span> r <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">6</span>)])</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(rank[rank[<span class="st">"test"</span>] <span class="op">!=</span> <span class="st">"Q2"</span>][[<span class="st">"test"</span>, <span class="st">"r"</span>, <span class="st">"statistic"</span>, <span class="st">"df"</span>, <span class="st">"p_value"</span>]].<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<p>Homoskedasticity is rejected for every <span class="math inline">\(r\)</span>, down to the shock with the smallest <span class="math inline">\(\lambda\)</span> alone: all six shocks show volatility clustering beyond the two regimes. This does not invalidate <span class="math inline">\(B\)</span>, which diagonalises the average covariance of each regime as long as <span class="math inline">\(B\)</span> itself is constant. It does mean that the two-regime model is a simplification, and that the p-values of <code>fTestHeteroCV()</code>, which assume independent errors within each regime, are approximate.</p>
+</section>
+<section id="bootstrap-1" class="level3" data-number="9.4">
+<h3 data-number="9.4" class="anchored" data-anchor-id="bootstrap-1"><span class="header-section-number">9.4</span> Bootstrap</h3>
+<p><code>fBootstrapHeteroCV()</code> resamples the residuals within each regime, so the dates stay fixed, re-estimates the VAR and identifies the shock again in every draw. It also returns the <span class="math inline">\(\lambda\)</span>’s of every draw.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="language">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-11-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-11-1" role="tab" aria-controls="tabset-11-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-11-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-11-2" role="tab" aria-controls="tabset-11-2" aria-selected="false" href="">Python</a></li></ul>
+<div class="tab-content" data-group="language">
+<div id="tabset-11-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-11-1-tab">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2021</span>)</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="fu">tic</span>()</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>boot_cv <span class="ot">&lt;-</span> <span class="fu">fBootstrapHeteroCV</span>(</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">y          =</span> finaldata,</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">var_result =</span> var_result,</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">regime     =</span> regime,</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">nboot      =</span> <span class="dv">2000</span>,</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">hor        =</span> hor,</span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">nvar       =</span> <span class="dv">1</span>,</span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">scale      =</span> <span class="dv">1</span>,</span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">n_threads  =</span> <span class="dv">2</span></span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a><span class="fu">toc</span>()</span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2.832 sec elapsed</span></span>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a><span class="co"># lambda_1 and lambda_2 across draws: 5%, 50% and 95% quantiles</span></span>
+<span id="cb21-17"><a href="#cb21-17" aria-hidden="true" tabindex="-1"></a>lam_q <span class="ot">&lt;-</span> <span class="fu">apply</span>(boot_cv<span class="sc">$</span>lambda[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, ], <span class="dv">1</span>, quantile, <span class="at">probs =</span> <span class="fu">c</span>(<span class="fl">0.05</span>, <span class="fl">0.5</span>, <span class="fl">0.95</span>))</span>
+<span id="cb21-18"><a href="#cb21-18" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(lam_q) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"lambda1"</span>, <span class="st">"lambda2"</span>)</span>
+<span id="cb21-19"><a href="#cb21-19" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(lam_q, <span class="dv">2</span>)</span>
+<span id="cb21-20"><a href="#cb21-20" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;     lambda1 lambda2</span></span>
+<span id="cb21-21"><a href="#cb21-21" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 5%     2.98    1.36</span></span>
+<span id="cb21-22"><a href="#cb21-22" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 50%    5.06    1.95</span></span>
+<span id="cb21-23"><a href="#cb21-23" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 95%    7.69    2.83</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<div id="tabset-11-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-11-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>t0 <span class="op">=</span> time.perf_counter()</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>boot_cv <span class="op">=</span> tm.fBootstrapHeteroCV(</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>    y          <span class="op">=</span> finaldata,</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>    var_result <span class="op">=</span> var_result,</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>    regime     <span class="op">=</span> regime,</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>    nboot      <span class="op">=</span> <span class="dv">2000</span>,</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>    hor        <span class="op">=</span> hor,</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>    nvar       <span class="op">=</span> <span class="dv">1</span>,</span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>    scale      <span class="op">=</span> <span class="dv">1</span>,</span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>    n_threads  <span class="op">=</span> <span class="dv">2</span>,</span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a>    seed       <span class="op">=</span> <span class="dv">2021</span>,</span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>time<span class="sc">.</span>perf_counter() <span class="op">-</span> t0<span class="sc">:.2f}</span><span class="ss"> sec elapsed"</span>)</span>
+<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-15"><a href="#cb22-15" aria-hidden="true" tabindex="-1"></a><span class="co"># lambda_1 and lambda_2 across draws: 5%, 50% and 95% quantiles</span></span>
+<span id="cb22-16"><a href="#cb22-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.<span class="bu">round</span>(np.quantile(boot_cv[<span class="st">"lambda"</span>][:<span class="dv">2</span>], [<span class="fl">0.05</span>, <span class="fl">0.5</span>, <span class="fl">0.95</span>], axis<span class="op">=</span><span class="dv">1</span>), <span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+</section>
+<section id="impulse-response-functions-1" class="level3" data-number="9.5">
+<h3 data-number="9.5" class="anchored" data-anchor-id="impulse-response-functions-1"><span class="header-section-number">9.5</span> Impulse Response Functions</h3>
+<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="language">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-12-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-12-1" role="tab" aria-controls="tabset-12-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-12-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-12-2" role="tab" aria-controls="tabset-12-2" aria-selected="false" href="">Python</a></li></ul>
+<div class="tab-content" data-group="language">
+<div id="tabset-12-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-12-1-tab">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">fPlotIRF</span>(</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>    boot_cv,</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">varnames   =</span> varnames,</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">shocknames =</span> <span class="st">"Oil Shock (Regime Dates)"</span>,</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">scale      =</span> <span class="dv">10</span>,</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">facet_ncol =</span> <span class="dv">3</span></span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>) <span class="sc">+</span></span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="cn">NULL</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="fig-irf-cv" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-irf-cv-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="03_3_Heteroskedasticity_files/figure-html/fig-irf-cv-1.png" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-irf-cv-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: IRFs identified from regime dates (23 oil supply event months against all other months), 10% oil price increase on impact (68% and 90% confidence bands)
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div id="tabset-12-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-12-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>(tm.fPlotIRF(boot_cv, varnames<span class="op">=</span>varnames, shocknames<span class="op">=</span><span class="st">"Oil Shock (Regime Dates)"</span>,</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>             scale<span class="op">=</span><span class="dv">10</span>, facet_ncol<span class="op">=</span><span class="dv">3</span>)</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a> <span class="op">+</span> p9.labs(x<span class="op">=</span><span class="st">""</span>, y<span class="op">=</span><span class="st">""</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<p>A 10% rise in the oil price lowers world oil production by about 1.3% on impact and raises US consumer prices in the first year. World and US industrial production decline over the following two years.</p>
+</section>
 </section>
 <section id="references" class="level2 unnumbered">
 
@@ -612,8 +895,23 @@ Figure&nbsp;1: IRFs identified via heteroskedasticity: OPEC announcement windows
 </section>
 
 <a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a><div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-bertsche2022" class="csl-entry" role="listitem">
+Bertsche, Dominik, and Robin Braun. 2022. <span>“Identification of Structural Vector Autoregressions by Stochastic Volatility.”</span> <em>Journal of Business &amp; Economic Statistics</em> 40 (1): 328–41.
+</div>
 <div id="ref-känzig2021" class="csl-entry" role="listitem">
 Känzig, Diego R. 2021. <span>“The Macroeconomic Effects of Oil Supply News: Evidence from OPEC Announcements.”</span> <em>American Economic Review</em> 111 (4): 1092–125. <a href="https://doi.org/10.1257/aer.20190964">https://doi.org/10.1257/aer.20190964</a>.
+</div>
+<div id="ref-lanne2008" class="csl-entry" role="listitem">
+Lanne, Markku, and Helmut Lütkepohl. 2008. <span>“Identifying Monetary Policy Shocks via Changes in Volatility.”</span> <em>Journal of Money, Credit and Banking</em> 40 (6): 1131–49.
+</div>
+<div id="ref-lanne2007" class="csl-entry" role="listitem">
+Lanne, Markku, and Pentti Saikkonen. 2007. <span>“A Multivariate Generalized Orthogonal Factor <span>GARCH</span> Model.”</span> <em>Journal of Business &amp; Economic Statistics</em> 25 (1): 61–75.
+</div>
+<div id="ref-lutkepohl2021" class="csl-entry" role="listitem">
+Lütkepohl, Helmut, Mika Meitz, Aleksei Netšunajev, and Pentti Saikkonen. 2021. <span>“Testing Identification via Heteroskedasticity in Structural Vector Autoregressive Models.”</span> <em>The Econometrics Journal</em> 24 (1): 1–22. <a href="https://doi.org/10.1093/ectj/utaa008">https://doi.org/10.1093/ectj/utaa008</a>.
+</div>
+<div id="ref-lutkepohl2016" class="csl-entry" role="listitem">
+Lütkepohl, Helmut, and George Milunovich. 2016. <span>“Testing for Identification in <span>SVAR-GARCH</span> Models.”</span> <em>Journal of Economic Dynamics and Control</em> 73: 241–58.
 </div>
 <div id="ref-nakamura2018" class="csl-entry" role="listitem">
 Nakamura, Emi, and Jón Steinsson. 2018. <span>“High-Frequency Identification of Monetary Non-Neutrality: The Information Effect.”</span> <em>The Quarterly Journal of Economics</em> 133 (3): 1283–330. <a href="https://doi.org/10.1093/qje/qjy004">https://doi.org/10.1093/qje/qjy004</a>.
@@ -625,6 +923,26 @@ Rigobon, Roberto. 2003. <span>“Identification Through Heteroskedasticity.”</
 Rigobon, Roberto, and Brian Sack. 2004. <span>“The Impact of Monetary Policy on Asset Prices.”</span> <em>Journal of Monetary Economics</em> 51 (8): 1553–75. <a href="https://doi.org/10.1016/j.jmoneco.2004.02.004">https://doi.org/10.1016/j.jmoneco.2004.02.004</a>.
 </div>
 </div></section></div></main> <!-- /main -->
+<script>
+// Quarto marks the first navbar link that also appears in the sidebar as
+// active. The sidebar's "Main" entry is index.qmd, so Home would be
+// highlighted on every page; highlight the link to the current page instead.
+document.addEventListener("DOMContentLoaded", function () {
+  var norm = function (p) {
+    return p.replace(/index\.html$/, "").replace(/\.html$/, "").replace(/\/$/, "");
+  };
+  var here = norm(window.location.pathname);
+  document.querySelectorAll("#quarto-header .navbar-nav .nav-link").forEach(function (a) {
+    var on = norm(new URL(a.href, window.location.href).pathname) === here;
+    a.classList.toggle("active", on);
+    if (on) {
+      a.setAttribute("aria-current", "page");
+    } else {
+      a.removeAttribute("aria-current");
+    }
+  });
+});
+</script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";

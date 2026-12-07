@@ -1175,3 +1175,73 @@ def test_fplotirf_named_ribbon_fill():
     p.draw()
     with pytest.raises(ValueError, match="has no colour for"):
         tm.fPlotIRF(d, ribbon_fill={"Anderson-Rubin": "#910048", "Other": "#407EC9"}).draw()
+
+
+# ---------------------------------------------------------------------------
+# heteroskedasticity with regime dates (fHeteroCV) and its tests
+# ---------------------------------------------------------------------------
+def test_hetero_cv():
+    c = load_case("hetero_cv")
+    y, reg, reg_na = c["inputs/y"], c["inputs/regime"], c["inputs/regime_na"]
+    v = tm.fVAR(y, 1, 1)
+    ll = tm.fHeteroCV(v, reg, hor=6, nvar=2, scale=0.5)
+    for k in ("IRF", "b1", "B", "lambda", "Sigma0", "Sigma1"):
+        close(ll[k], c[f"output/ll/{k}"], f"LL {k}")
+    rs = tm.fHeteroCV(v, reg, hor=6, method="RS")
+    for k in ("IRF", "b1"):
+        close(rs[k], c[f"output/rs/{k}"], f"RS {k}")
+    assert np.isnan(reg_na).sum() == 30
+    ll3 = tm.fHeteroCV(v, reg_na, hor=4, nvar=3, shock=3)
+    for k in ("IRF", "b1", "lambda"):
+        close(ll3[k], c[f"output/ll3/{k}"], f"LL shock 3 {k}")
+    reg_bool = [bool(x) for x in reg]
+    close(tm.fHeteroCV(v, reg_bool, hor=6)["b1"], tm.fHeteroCV(v, reg, hor=6)["b1"], "bool")
+    with pytest.raises(RuntimeError, match="one entry per residual row"):
+        tm.fHeteroCV(v, reg[1:])
+    with pytest.raises(RuntimeError, match="\"LL\" or \"RS\""):
+        tm.fHeteroCV(v, reg, method="ML")
+
+
+def test_hetero_cv_tests():
+    c = load_case("hetero_cv")
+    y, reg, reg_na = c["inputs/y"], c["inputs/regime"], c["inputs/regime_na"]
+    v = tm.fVAR(y, 1, 1)
+    for name, regime, kurt in (("test_est", reg, "estimate"), ("test_gauss", reg_na, "gaussian")):
+        t = tm.fTestHeteroCV(v, regime, kurtosis=kurt)
+        r = c[f"output/{name}/table"]
+        for k in ("first", "size", "statistic", "df", "p_value"):
+            close(t[k].to_numpy(dtype=float), r[k], f"{name} {k}")
+        close(t.attrs["lambda"], c[f"output/{name}/lambda"], f"{name} lambda")
+        close(list(t.attrs["kappa"].values()), c[f"output/{name}/kappa"], f"{name} kappa")
+        close(t.attrs["tau"], c[f"output/{name}/tau"], f"{name} tau")
+    assert list(t["hypothesis"]) == ["lambda1 = lambda2 = lambda3", "lambda1 = lambda2",
+                                     "lambda2 = lambda3"]
+    repr(t)                                   # attrs must not break printing / concat
+    assert len(pd.concat([t, t])) == 6
+    S = np.linalg.cholesky(v["sigma"])
+    rk = tm.fTestHeteroRank(v["residuals"], S, 1, lags=[1, 3])
+    r = c["output/rank"]
+    for k in ("lags", "statistic", "df", "p_value"):
+        close(rk[k].to_numpy(dtype=float), r[k], f"rank {k}")
+    assert list(rk["test"]) == ["Q1", "Q2", "LM"] * 2
+    with pytest.raises(RuntimeError, match="'r' must be between 0 and 2"):
+        tm.fTestHeteroRank(v["residuals"], S, 3)
+    with pytest.raises(ValueError, match="should be one of"):
+        tm.fTestHeteroCV(v, reg, kurtosis="t")
+
+
+def test_boot_hetero_cv():
+    c = load_case("hetero_cv")
+    y, reg = c["inputs/y"], c["inputs/regime"]
+    v = tm.fVAR(y, 1, 1)
+    a = tm.fBootstrapHeteroCV(y, v, reg, nboot=150, hor=6, n_threads=1, seed=4)
+    b = tm.fBootstrapHeteroCV(y, v, reg, nboot=150, hor=6, n_threads=2, seed=4)
+    np.testing.assert_array_equal(a["upper"], b["upper"])
+    np.testing.assert_array_equal(a["lambda"], b["lambda"])
+    close(a["point"], tm.fHeteroCV(v, reg, hor=6)["IRF"], "point")
+    assert a["lambda"].shape == (3, 150)
+    tol = 1e-12
+    assert np.all(a["lower"] <= a["lower2"] + tol) and np.all(a["upper2"] <= a["upper"] + tol)
+    np.testing.assert_allclose(a["conf"], [90, 68])
+    f = tm.fIRF(a)
+    assert len(f) == 3 * 7 * 2          # one row per band level (90%, 68%)

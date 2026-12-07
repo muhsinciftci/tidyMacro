@@ -1,0 +1,205 @@
+[
+  {
+    "path": "inputs/y",
+    "type": "float64",
+    "dim": [
+      401,
+      3
+    ],
+    "file": "inputs__y.bin"
+  },
+  {
+    "path": "inputs/p",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "inputs__p.bin"
+  },
+  {
+    "path": "inputs/c",
+    "type": "int32",
+    "dim": [
+      1
+    ],
+    "file": "inputs__c.bin"
+  },
+  {
+    "path": "inputs/regime",
+    "type": "float64",
+    "dim": [
+      400
+    ],
+    "file": "inputs__regime.bin"
+  },
+  {
+    "path": "inputs/regime_na",
+    "type": "float64",
+    "dim": [
+      400
+    ],
+    "file": "inputs__regime_na.bin"
+  },
+  {
+    "path": "output/ll/IRF",
+    "type": "float64",
+    "dim": [
+      3,
+      7
+    ],
+    "file": "output__ll__IRF.bin"
+  },
+  {
+    "path": "output/ll/b1",
+    "type": "float64",
+    "dim": [
+      3,
+      1
+    ],
+    "file": "output__ll__b1.bin"
+  },
+  {
+    "path": "output/ll/B",
+    "type": "float64",
+    "dim": [
+      3,
+      3
+    ],
+    "file": "output__ll__B.bin"
+  },
+  {
+    "path": "output/ll/lambda",
+    "type": "float64",
+    "dim": [
+      3,
+      1
+    ],
+    "file": "output__ll__lambda.bin"
+  },
+  {
+    "path": "output/ll/Sigma0",
+    "type": "float64",
+    "dim": [
+      3,
+      3
+    ],
+    "file": "output__ll__Sigma0.bin"
+  },
+  {
+    "path": "output/ll/Sigma1",
+    "type": "float64",
+    "dim": [
+      3,
+      3
+    ],
+    "file": "output__ll__Sigma1.bin"
+  },
+  {
+    "path": "output/rs/IRF",
+    "type": "float64",
+    "dim": [
+      3,
+      7
+    ],
+    "file": "output__rs__IRF.bin"
+  },
+  {
+    "path": "output/rs/b1",
+    "type": "float64",
+    "dim": [
+      3,
+      1
+    ],
+    "file": "output__rs__b1.bin"
+  },
+  {
+    "path": "output/ll3/IRF",
+    "type": "float64",
+    "dim": [
+      3,
+      5
+    ],
+    "file": "output__ll3__IRF.bin"
+  },
+  {
+    "path": "output/ll3/b1",
+    "type": "float64",
+    "dim": [
+      3,
+      1
+    ],
+    "file": "output__ll3__b1.bin"
+  },
+  {
+    "path": "output/ll3/lambda",
+    "type": "float64",
+    "dim": [
+      3,
+      1
+    ],
+    "file": "output__ll3__lambda.bin"
+  },
+  {
+    "path": "output/test_est/table",
+    "type": "data.frame",
+    "file": "output__test_est__table.csv"
+  },
+  {
+    "path": "output/test_est/lambda",
+    "type": "float64",
+    "dim": [
+      3
+    ],
+    "file": "output__test_est__lambda.bin"
+  },
+  {
+    "path": "output/test_est/kappa",
+    "type": "float64",
+    "dim": [
+      2
+    ],
+    "file": "output__test_est__kappa.bin"
+  },
+  {
+    "path": "output/test_est/tau",
+    "type": "float64",
+    "dim": [
+      1
+    ],
+    "file": "output__test_est__tau.bin"
+  },
+  {
+    "path": "output/test_gauss/table",
+    "type": "data.frame",
+    "file": "output__test_gauss__table.csv"
+  },
+  {
+    "path": "output/test_gauss/lambda",
+    "type": "float64",
+    "dim": [
+      3
+    ],
+    "file": "output__test_gauss__lambda.bin"
+  },
+  {
+    "path": "output/test_gauss/kappa",
+    "type": "float64",
+    "dim": [
+      2
+    ],
+    "file": "output__test_gauss__kappa.bin"
+  },
+  {
+    "path": "output/test_gauss/tau",
+    "type": "float64",
+    "dim": [
+      1
+    ],
+    "file": "output__test_gauss__tau.bin"
+  },
+  {
+    "path": "output/rank",
+    "type": "data.frame",
+    "file": "output__rank.csv"
+  }
+]

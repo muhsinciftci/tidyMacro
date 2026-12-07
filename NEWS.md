@@ -54,6 +54,30 @@
   `unit_var` and `store_draws`. With `unit = TRUE`, each draw is normalised so
   that the impact response of `unit_var` equals `size`; `store_draws = TRUE`
   returns the draws.
+* New `fHeteroCV()` and `fBootstrapHeteroCV()`: identification through
+  heteroskedasticity from user-supplied regime dates, with no instrument
+  (Rigobon 2003; Lanne and Luetkepohl 2008). `regime` marks each residual
+  row as base (0), high variance (1) or unused (`NA`). `method = "LL"`
+  returns the full decomposition Sigma0 = B B', Sigma1 = B diag(lambda) B'
+  and the shock picked by `shock` (1 = largest variance ratio);
+  `method = "RS"` gives the Rigobon-Sack column, valid when only one shock
+  changes variance. The bootstrap resamples residuals within each regime
+  with the dates fixed and also returns the lambdas of every draw. With
+  fixed VAR coefficients the LL estimate is the maximum of the
+  `svars::id.cv()` likelihood (validated in `inst/validation`).
+* New `fTestHeteroCV()`: tests whether heteroskedasticity identifies the
+  shocks with two volatility regimes (Luetkepohl, Meitz, Netsunajev and
+  Saikkonen 2021). For every block of consecutive relative variances it tests
+  H0: lambda_{s+1} = ... = lambda_{s+r} with the statistic of their eq. (15),
+  asymptotically chi-square with (r + 2)(r - 1) / 2 degrees of freedom, and
+  kurtosis parameters estimated per regime (`kurtosis = "estimate"`, the
+  default) or set to zero (`"gaussian"`). The pairwise Wald test with one
+  degree of freedom used elsewhere over-rejects when two lambdas are equal.
+* New `fTestHeteroRank()`: tests that the last K - r structural shocks of a
+  given B are homoskedastic, i.e. that at most r shocks are heteroskedastic
+  (Lanne and Saikkonen 2007 Q1 and Q2 portmanteau tests, Luetkepohl and
+  Milunovich 2016 LM test). Port of `svar_sv_tests.m` from the Bertsche and
+  Braun SV-SVAR replication code; reproduces its saved outputs.
 
 ## Behaviour changes
 

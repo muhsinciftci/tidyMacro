@@ -97,7 +97,7 @@ div.csl-indent {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-de63f62b328812d8e578a4d74e282472.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-4dc7a0a1c379dfe597de3776b2e979c6.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-a4092c1087c172b3bccc17a2ebff53b2.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -178,8 +178,8 @@ div.csl-indent {
 <span class="menu-text">FAQ</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="./pay_it_forward.html"> 
-<span class="menu-text">Pay It Forward</span></a>
+    <a class="nav-link" href="./save_children.html"> 
+<span class="menu-text">Save Children</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="./about.html"> 
@@ -456,10 +456,20 @@ div.csl-indent {
 <li>Other options in short run / recursive identification apply here</li>
 <li>Replication: <span class="citation" data-cites="kaenzig2021">Känzig (<a href="#ref-kaenzig2021" role="doc-biblioref">2021</a>)</span></li>
 </ul></li>
-<li><p><strong>Identification via Heteroskedasticity</strong> following <span class="citation" data-cites="rigobon2003">Rigobon (<a href="#ref-rigobon2003" role="doc-biblioref">2003</a>)</span> (R only for now; the Python version is under construction)</p>
+<li><p><strong>Identification via Heteroskedasticity</strong> following <span class="citation" data-cites="rigobon2003">Rigobon (<a href="#ref-rigobon2003" role="doc-biblioref">2003</a>)</span></p>
+<ul>
+<li>With a high-frequency instrument: announcement against control windows (R only for now; the Python version is under construction)
 <ul>
 <li>Impulse Response functions</li>
 <li>Replication: <span class="citation" data-cites="kaenzig2021">Känzig (<a href="#ref-kaenzig2021" role="doc-biblioref">2021</a>)</span></li>
+</ul></li>
+<li>With regime dates and no instrument, following <span class="citation" data-cites="lanne2008">Lanne and Lütkepohl (<a href="#ref-lanne2008" role="doc-biblioref">2008</a>)</span>
+<ul>
+<li>Full impact matrix (eigen-decomposition) or the Rigobon-Sack column</li>
+<li>Within-regime bootstrap bands</li>
+<li>Test of identification (equal relative variances) following <span class="citation" data-cites="lutkepohl2021">Lütkepohl et al. (<a href="#ref-lutkepohl2021" role="doc-biblioref">2021</a>)</span></li>
+<li>Tests for the number of heteroskedastic shocks following <span class="citation" data-cites="lanne2007">Lanne and Saikkonen (<a href="#ref-lanne2007" role="doc-biblioref">2007</a>)</span> and <span class="citation" data-cites="lutkepohl2016">Lütkepohl and Milunovich (<a href="#ref-lutkepohl2016" role="doc-biblioref">2016</a>)</span></li>
+</ul></li>
 </ul></li>
 <li><p><strong>Identification via Sign, Narrative and Zero Restrictions</strong></p>
 <ul>
@@ -603,6 +613,18 @@ Jorda, Oscar, and Alan M. Taylor. 2025. <span>“Local <span>Projections</span>.
 <div id="ref-kaenzig2021" class="csl-entry" role="listitem">
 Känzig, Diego R. 2021. <span>“The Macroeconomic Effects of Oil Supply News: Evidence from OPEC Announcements.”</span> <em>American Economic Review</em> 111 (4): 1092–125. <a href="https://doi.org/10.1257/aer.20190964">https://doi.org/10.1257/aer.20190964</a>.
 </div>
+<div id="ref-lanne2008" class="csl-entry" role="listitem">
+Lanne, Markku, and Helmut Lütkepohl. 2008. <span>“Identifying Monetary Policy Shocks via Changes in Volatility.”</span> <em>Journal of Money, Credit and Banking</em> 40 (6): 1131–49.
+</div>
+<div id="ref-lanne2007" class="csl-entry" role="listitem">
+Lanne, Markku, and Pentti Saikkonen. 2007. <span>“A Multivariate Generalized Orthogonal Factor <span>GARCH</span> Model.”</span> <em>Journal of Business &amp; Economic Statistics</em> 25 (1): 61–75.
+</div>
+<div id="ref-lutkepohl2021" class="csl-entry" role="listitem">
+Lütkepohl, Helmut, Mika Meitz, Aleksei Netšunajev, and Pentti Saikkonen. 2021. <span>“Testing Identification via Heteroskedasticity in Structural Vector Autoregressive Models.”</span> <em>The Econometrics Journal</em> 24 (1): 1–22. <a href="https://doi.org/10.1093/ectj/utaa008">https://doi.org/10.1093/ectj/utaa008</a>.
+</div>
+<div id="ref-lutkepohl2016" class="csl-entry" role="listitem">
+Lütkepohl, Helmut, and George Milunovich. 2016. <span>“Testing for Identification in <span>SVAR-GARCH</span> Models.”</span> <em>Journal of Economic Dynamics and Control</em> 73: 241–58.
+</div>
 <div id="ref-mianverner2017" class="csl-entry" role="listitem">
 Mian, Atif, Amir Sufi, and Emil Verner. 2017. <span>“Household Debt and Business Cycles Worldwide.”</span> <em>The Quarterly Journal of Economics</em> 132 (4): 1755–817. <a href="https://doi.org/10.1093/qje/qjx017">https://doi.org/10.1093/qje/qjx017</a>.
 </div>
@@ -616,6 +638,26 @@ Tenreyro, Silvana, and Gregory Thwaites. 2016. <span>“Pushing on a <span>Strin
 Uhlig, Harald. 2005. <span>“What Are the Effects of Monetary Policy on Output? Results from an Agnostic Identification Procedure.”</span> <em>Journal of Monetary Economics</em> 52 (2): 381–419.
 </div>
 </div></section></div></main> <!-- /main -->
+<script>
+// Quarto marks the first navbar link that also appears in the sidebar as
+// active. The sidebar's "Main" entry is index.qmd, so Home would be
+// highlighted on every page; highlight the link to the current page instead.
+document.addEventListener("DOMContentLoaded", function () {
+  var norm = function (p) {
+    return p.replace(/index\.html$/, "").replace(/\.html$/, "").replace(/\/$/, "");
+  };
+  var here = norm(window.location.pathname);
+  document.querySelectorAll("#quarto-header .navbar-nav .nav-link").forEach(function (a) {
+    var on = norm(new URL(a.href, window.location.href).pathname) === here;
+    a.classList.toggle("active", on);
+    if (on) {
+      a.setAttribute("aria-current", "page");
+    } else {
+      a.removeAttribute("aria-current");
+    }
+  });
+});
+</script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";

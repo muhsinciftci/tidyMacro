@@ -53,6 +53,8 @@ from .fPlotVarDec import fPlotVarDec
 from .fPlotNLLP import fPlotNLLP
 from .datasets import list_datasets, load_data, data_help
 from .fHDShock import fHDShock
+from .fHeteroCV import fHeteroCV, fBootstrapHeteroCV
+from .fHeteroTests import fTestHeteroCV, fTestHeteroRank
 from .fIRF import fIRF
 from .fPlotIRF import fPlotIRF
 from .fThemeTidyMacro import fThemeTidyMacro
@@ -77,7 +79,8 @@ __all__ = [
     "fSpectralFEVD", "fGenerateVARData", "fAICBIC", "fVARX", "fHistDec",
     "fMBBVAR", "fBootstrapIVMBB", "fFEVDIV", "fHDIV", "fBootstrapHDIV", "fMSW",
     "fTestInvertibility", "fTestRecoverability", "fBootstrapIVInvertible",
-    "fBootstrapIVRecover", "fSVARSteps", "fGenerateQ", "fCheckRestrictions",
+    "fBootstrapIVRecover", "fHeteroCV", "fBootstrapHeteroCV", "fTestHeteroCV",
+    "fTestHeteroRank", "fSVARSteps", "fGenerateQ", "fCheckRestrictions",
     "fSignRestr", "fSignRestrResult", "fLPIV", "fLPIVResult", "fNLLP",
     "fNLLPResult", "tidy_fNLLP", "predict_fNLLP", "fHDShock",
     "fLPPanel", "fLPPanelResult", "tidy_fLPPanel", "fLPDID", "is_fLPDID",

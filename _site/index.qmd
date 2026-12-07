@@ -91,10 +91,16 @@ On the replication pages each code chunk has an **R** and a **Python** tab; the 
     - Other options in short run / recursive identification apply here
     - Replication: @kaenzig2021
 
-5.  **Identification via Heteroskedasticity** following @rigobon2003 (R only for now; the Python version is under construction)
+5.  **Identification via Heteroskedasticity** following @rigobon2003
 
-    - Impulse Response functions
-    - Replication: @kaenzig2021
+    - With a high-frequency instrument: announcement against control windows (R only for now; the Python version is under construction)
+      - Impulse Response functions
+      - Replication: @kaenzig2021
+    - With regime dates and no instrument, following @lanne2008
+      - Full impact matrix (eigen-decomposition) or the Rigobon-Sack column
+      - Within-regime bootstrap bands
+      - Test of identification (equal relative variances) following @lutkepohl2021
+      - Tests for the number of heteroskedastic shocks following @lanne2007 and @lutkepohl2016
 
 6.  **Identification via Sign, Narrative and Zero Restrictions**
 

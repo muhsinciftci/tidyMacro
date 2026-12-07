@@ -1,6 +1,6 @@
 # Run ONCE with the reference (pre-refactor) version of tidyMacro installed:
 #
-#   Rscript tools/make_baseline.R [lib_path]
+#   Rscript tools/make_baseline.R [lib_path] [case1,case2,...]
 #
 # Writes
 #   tests/testthat/_baseline/<case>.rds    R regression baseline
@@ -18,6 +18,13 @@ root <- normalizePath(".")
 env  <- new.env(parent = asNamespace("tidyMacro"))
 sys.source(file.path(root, "tests/testthat/helper-baseline-cases.R"), envir = env)
 cases <- env$baseline_cases
+# Optional second argument: comma-separated case names to (re)write only those,
+# e.g. cases added after the CRAN baseline:  Rscript tools/make_baseline.R <lib> hetero_cv
+if (length(args) >= 2) {
+  keep <- strsplit(args[2], ",", fixed = TRUE)[[1]]
+  stopifnot(all(keep %in% names(cases)))
+  cases <- cases[keep]
+}
 
 rds_dir <- file.path(root, "tests/testthat/_baseline")
 py_dir  <- file.path(root, "python/tests/reference")

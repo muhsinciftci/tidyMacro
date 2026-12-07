@@ -17,6 +17,8 @@ arguments, same results: both packages compile the same C++ core
 > * External instruments: `fBootstrapIVMBB`, `fFEVDIV`, `fHDIV`,
 >   `fBootstrapHDIV`, `fMSW`, `fTestInvertibility`, `fTestRecoverability`,
 >   `fBootstrapIVInvertible`, `fBootstrapIVRecover`
+> * Heteroskedasticity with regime dates: `fHeteroCV`, `fBootstrapHeteroCV`,
+>   `fTestHeteroCV`, `fTestHeteroRank`
 > * Sign restrictions: `fSignRestr` (narrative and `sign+iv`), `fGenerateQ`,
 >   `fCheckRestrictions`
 > * Local projections: `fLP`, `fLPIV`, `fNLLP` (+ `tidy_fNLLP`,

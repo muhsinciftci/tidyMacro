@@ -57,6 +57,9 @@
 #include "fLPPanel_core.h"
 #include "fLPDID_core.h"
 #include "fHDShock_core.h"
+#include "fHeteroCV_core.h"
+#include "fTestHeteroCV_core.h"
+#include "fTestHeteroRank_core.h"
 #include <cstdint>
 #include <string>
 
@@ -1106,4 +1109,82 @@ NB_MODULE(_core, m) {
         },
         "y"_a, "beta"_a, "B"_a, "p"_a, "c"_a, "exog"_a = nb::none(),
         "Historical decomposition of y into structural shocks.");
+  // ---- identification through heteroskedasticity, regime dates ----------
+  // regime: one entry per residual row, 0 / 1 / -1 (unused; NaN in Python).
+  m.def("fHeteroCV",
+        [](nb::dict var_result, std::vector<int> regime, int hor, int nvar, double scale,
+           std::string method, int shock) {
+          HeteroCVResult r = fHeteroCV_cpp(var_from_dict(var_result), as_ivec(regime), hor,
+                                           nvar, scale, method, shock);
+          nb::dict d;
+          d["IRF"] = to_numpy(std::move(r.IRF));
+          d["b1"] = to_numpy_vec(std::move(r.b1));
+          d["B"] = to_numpy(std::move(r.B));
+          d["lambda"] = to_numpy_vec(std::move(r.lambda));
+          d["Sigma0"] = to_numpy(std::move(r.Sigma0));
+          d["Sigma1"] = to_numpy(std::move(r.Sigma1));
+          d["n"] = std::vector<int>{r.n0, r.n1};
+          d["method"] = method;
+          return d;
+        },
+        "var_result"_a, "regime"_a, "hor"_a, "nvar"_a, "scale"_a, "method"_a, "shock"_a,
+        "Heteroskedasticity-based identification with regime dates.");
+
+  m.def("fBootstrapHeteroCV",
+        [](MatIn y, nb::dict var_result, std::vector<int> regime, int nboot, int hor,
+           int nvar, double scale, std::string method, int shock, double conf,
+           double conf2, int n_threads, bool verbose, std::uint64_t seed) {
+          VARResult vr = var_from_dict(var_result);
+          const arma::mat Y = as_mat(y);
+          const arma::ivec reg = as_ivec(regime);
+          tm_set_seed(seed);
+          BootHeteroCVResult r;
+          {
+            nb::gil_scoped_release nogil;
+            r = fBootstrapHeteroCV_cpp(Y, vr, reg, nboot, hor, nvar, scale, method, shock,
+                                       conf, conf2, n_threads, verbose);
+          }
+          flush_warnings();
+          nb::dict d;
+          d["upper"] = to_numpy(std::move(r.upper));
+          d["lower"] = to_numpy(std::move(r.lower));
+          d["upper2"] = to_numpy(std::move(r.upper2));
+          d["lower2"] = to_numpy(std::move(r.lower2));
+          d["point"] = to_numpy(std::move(r.point));
+          d["lambda"] = to_numpy(std::move(r.lambda));
+          d["conf"] = to_numpy_vec(std::move(r.conf));
+          return d;
+        },
+        "y"_a, "var_result"_a, "regime"_a, "nboot"_a, "hor"_a, "nvar"_a, "scale"_a,
+        "method"_a, "shock"_a, "conf"_a, "conf2"_a, "n_threads"_a, "verbose"_a, "seed"_a,
+        "Within-regime residual bootstrap for fHeteroCV.");
+
+  m.def("fTestHeteroCV_cpp",
+        [](nb::dict var_result, std::vector<int> regime, bool estimate_kurtosis) {
+          HeteroCVTestResult r = fTestHeteroCVStats_cpp(var_from_dict(var_result),
+                                                        as_ivec(regime), estimate_kurtosis);
+          nb::dict d;
+          d["lambda"] = to_numpy_vec(std::move(r.lambda));
+          d["first"] = std::vector<int>(r.first.begin(), r.first.end());
+          d["size"] = std::vector<int>(r.size.begin(), r.size.end());
+          d["stat"] = to_numpy_vec(std::move(r.stat));
+          d["df"] = to_numpy_vec(std::move(r.df));
+          d["kappa"] = std::vector<double>{r.kappa0, r.kappa1};
+          d["tau"] = r.tau;
+          d["n"] = std::vector<int>{r.n0, r.n1};
+          return d;
+        },
+        "var_result"_a, "regime"_a, "estimate_kurtosis"_a,
+        "LMNS (2021) statistics for equal relative variances.");
+
+  m.def("fTestHeteroRank_cpp",
+        [](MatIn u, MatIn B, int r, int lags) {
+          HeteroRankTestResult t = fTestHeteroRankStats_cpp(as_mat(u), as_mat(B), r, lags);
+          nb::dict d;
+          d["Q1"] = t.Q1; d["Q2"] = t.Q2; d["LM"] = t.LM;
+          d["df_Q1"] = t.df_Q1; d["df_Q2"] = t.df_Q2; d["df_LM"] = t.df_LM;
+          return d;
+        },
+        "u"_a, "B"_a, "r"_a, "lags"_a,
+        "Lanne-Saikkonen Q1/Q2 and LM statistics (svar_sv_tests.m).");
 }

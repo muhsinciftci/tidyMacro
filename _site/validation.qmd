@@ -1,6 +1,6 @@
 ---
 title: "Validation"
-subtitle: "tidyMacro against the reference MATLAB and Stata codes"
+subtitle: "tidyMacro against the reference MATLAB, Stata and R codes"
 editor: visual
 number-sections: false
 # cited in the gt source note, which citeproc does not see
@@ -21,7 +21,7 @@ library(gt)
 library(gtExtras)
 ```
 
-Each method in tidyMacro was run on the package datasets and compared with the different set of code suits in MATLAB and STATA.
+Each method in tidyMacro was run on the package datasets and compared with the different set of code suits in MATLAB, Stata and R (svars for identification through heteroskedasticity with regime dates).
 
 Two kinds of objects are compared:
 
@@ -44,6 +44,7 @@ groups <- summ |>
 
 verdict_cols <- c(
   "Identical (numerical precision)"             = "#1A7F37",
+  "Equal up to rounding"                        = "#3D9A50",
   "Same distribution (gap = Monte Carlo noise)" = "#1F6FB2",
   "Close (gap below 5% of band width)"          = "#5B8DB8",
   "Differs by df convention only"               = "#B7791F"

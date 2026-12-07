@@ -1,6 +1,6 @@
 ---
 title: "Identification via Heteroskedasticity"
-subtitle: "Oil Supply News via Regime-Based Variance Shifts (Kaenzig 2021)"
+subtitle: "Oil Supply Shocks from Variance Shifts: Announcement Windows (Kaenzig 2021) and Regime Dates"
 editor: visual
 bibliography: references.bib
 ---
@@ -16,6 +16,8 @@ knitr::opts_chunk$set(
 ## Overview
 
 This chapter identifies the same oil supply news shock as in @känzig2021 (his Figure 4a), but relaxes the assumption that the high-frequency surprise is free of other news. Following @rigobon2003, @rigobon2004 and @nakamura2018, it only assumes that the variance of the oil supply news shock rises in OPEC announcement windows, while the noise in the futures surprise has the same variance in announcement windows and in control windows of the same length without an announcement.
+
+The [second part](#regime-dates-without-an-instrument) drops the instrument: it identifies the shock from dates on which the variance of the VAR residuals changes, tests whether these dates identify it, and computes bootstrap bands.
 
 ## Model and Identification
 
@@ -226,5 +228,253 @@ fPlotIRF(
 ```
 
 :::
+
+------------------------------------------------------------------------
+
+## Regime Dates without an Instrument
+
+The approach above needs a high-frequency surprise. Without one, @rigobon2003 and @lanne2008 identify the shocks from the VAR residuals themselves, given dates on which the variance of the shocks changes. With a base regime $R_0$ and a high-variance regime $R_1$,
+
+$$\Sigma_0 = B B', \qquad \Sigma_1 = B \Lambda B', \qquad \Lambda = \operatorname{diag}(\lambda_1, \dots, \lambda_K),$$
+
+where $\Sigma_m$ is the covariance of the residuals in regime $m$ and $\lambda_k$ is the variance of shock $k$ in $R_1$ relative to $R_0$. The $\lambda_k$ are the eigenvalues of $\Sigma_0^{-1}\Sigma_1$ and the columns of $B$ the corresponding eigenvectors, so `fHeteroCV()` needs no numerical optimisation. With the VAR coefficients fixed at OLS, this is the maximum likelihood estimate of `svars::id.cv()` (see [Validation](validation.qmd)). $B$ is unique, up to the sign and order of its columns, if all $\lambda_k$ are distinct; a single column is identified if its $\lambda_k$ differs from all the others. The shocks are ordered by $\lambda_k$, largest first.
+
+`method = "RS"` gives the @rigobon2004 column $(\Sigma_1 - \Sigma_0)_{\cdot j}$ instead. It is valid when only one shock changes its variance between the regimes.
+
+### Regime Dates
+
+We mark 23 months with major oil supply events as the high-variance regime and use all other months as the base regime. `regime` has one entry per residual row: 0 for the base regime, 1 for the high-variance regime and `NA` for months that are left out.
+
+::: {.panel-tabset group="language"}
+
+## R
+
+```{r}
+#| label: cv-dates
+oil_events <- as.Date(c(
+  "1978-11-01", "1978-12-01", "1979-01-01",   # Iranian revolution
+  "1980-09-01", "1980-10-01",                 # Iran-Iraq war
+  "1986-01-01", "1986-02-01", "1986-03-01",   # Saudi price war
+  "1990-08-01", "1990-09-01", "1990-10-01",   # Iraq invades Kuwait
+  "1991-01-01",                               # Desert Storm
+  "1998-03-01", "1999-03-01",                 # OPEC cuts
+  "2002-12-01", "2003-01-01",                 # Venezuelan strike
+  "2003-03-01",                               # Iraq war
+  "2011-02-01", "2011-03-01",                 # Libyan civil war
+  "2014-11-01", "2014-12-01",                 # OPEC decides not to cut
+  "2016-11-01", "2016-12-01"))                # OPEC+ Vienna agreement
+
+u_dates <- Kaenzig2021$Date[(p + 1):nrow(Kaenzig2021)]   # residual sample
+regime  <- as.integer(u_dates %in% oil_events)
+table(regime)
+```
+
+## Python
+
+```python
+import time
+
+import numpy as np
+import pandas as pd
+import plotnine as p9
+import tidyMacro as tm
+
+tm.fSetTidyMacroTheme()
+
+Kaenzig2021 = tm.load_data("Kaenzig2021")
+finaldata = Kaenzig2021[["Oil_Price", "World_Oil_Prod", "World_Oil_Inven",
+                         "World_IP", "US_IP", "US_CPI"]].to_numpy()
+varnames = ["Oil Price", "World Oil Prod.", "World Oil Inven.",
+            "World IP", "US IP", "US CPI"]
+p, hor = 12, 48
+var_result = tm.fVAR(finaldata, p, 1)
+
+oil_events = pd.to_datetime([
+    "1978-11-01", "1978-12-01", "1979-01-01",   # Iranian revolution
+    "1980-09-01", "1980-10-01",                 # Iran-Iraq war
+    "1986-01-01", "1986-02-01", "1986-03-01",   # Saudi price war
+    "1990-08-01", "1990-09-01", "1990-10-01",   # Iraq invades Kuwait
+    "1991-01-01",                               # Desert Storm
+    "1998-03-01", "1999-03-01",                 # OPEC cuts
+    "2002-12-01", "2003-01-01",                 # Venezuelan strike
+    "2003-03-01",                               # Iraq war
+    "2011-02-01", "2011-03-01",                 # Libyan civil war
+    "2014-11-01", "2014-12-01",                 # OPEC decides not to cut
+    "2016-11-01", "2016-12-01"])                # OPEC+ Vienna agreement
+
+u_dates = pd.to_datetime(Kaenzig2021["Date"]).iloc[p:]   # residual sample
+regime = u_dates.isin(oil_events).astype(int).to_numpy()
+print(np.bincount(regime))
+```
+
+:::
+
+### Point Estimate
+
+::: {.panel-tabset group="language"}
+
+## R
+
+```{r}
+#| label: cv-point
+cv <- fHeteroCV(var_result, regime, hor = hor, nvar = 1, scale = 1)
+round(drop(cv$lambda), 3)        # relative variances, largest first
+
+cv_rs <- fHeteroCV(var_result, regime, hor = hor, method = "RS")
+round(cbind(LL = drop(cv$b1), RS = drop(cv_rs$b1)), 3)   # impact, oil price = 1
+```
+
+## Python
+
+```python
+cv = tm.fHeteroCV(var_result, regime, hor=hor, nvar=1, scale=1)
+print(np.round(cv["lambda"], 3))         # relative variances, largest first
+
+cv_rs = tm.fHeteroCV(var_result, regime, hor=hor, method="RS")
+print(np.round(np.column_stack([cv["b1"], cv_rs["b1"]]), 3))   # impact, oil price = 1
+```
+
+:::
+
+The first shock has about five times its usual variance in the event months; the others change much less. Its impact on oil production is negative, as for a supply shock, and both methods give nearly the same column.
+
+### Is the Shock Identified?
+
+Identification requires the $\lambda_k$ to differ, and the estimates always do in a sample. `fTestHeteroCV()` tests @lutkepohl2021's null hypothesis $H_0\colon \lambda_{s+1} = \dots = \lambda_{s+r}$ for every block of consecutive $\lambda$'s. Its statistic compares the geometric and the arithmetic mean of the block and is asymptotically $\chi^2$ with $(r+2)(r-1)/2$ degrees of freedom. By default, the kurtosis of the residuals is estimated in each regime, which keeps the size correct for fat-tailed errors. The pairwise Wald test with one degree of freedom used in earlier work over-rejects when two $\lambda$'s are equal.
+
+::: {.panel-tabset group="language"}
+
+## R
+
+```{r}
+#| label: cv-test
+cv_test <- fTestHeteroCV(var_result, regime)
+cv_test |> select(hypothesis, statistic, df, p_value)
+```
+
+## Python
+
+```python
+cv_test = tm.fTestHeteroCV(var_result, regime)
+print(cv_test[["hypothesis", "statistic", "df", "p_value"]].round(4))
+```
+
+:::
+
+The tests are read from the top. That all six $\lambda$'s are equal is rejected (p = `r signif(cv_test$p_value[1], 2)`), so the event months carry identifying information. Equality of $\lambda_1, \dots, \lambda_5$ is rejected as well (p = `r signif(cv_test$p_value[2], 2)`), while equality of $\lambda_2, \dots, \lambda_6$ is not (p = `r signif(cv_test$p_value[3], 2)`). The data therefore separate the first shock from the others but not the remaining five from each other: the oil shock is identified, the other columns of $B$ are not. That is all the impulse responses below need. The p-values of the shorter blocks that contain $\lambda_2$ are only approximate, because the asymptotic distribution of @lutkepohl2021 assumes that the $\lambda$'s outside the block differ from those inside it.
+
+The same test shows why the OPEC announcement months of the first part do not work here: with them as the high-variance regime and the other months from April 1983 on as the base regime, every $\lambda_k$ is between 0.68 and 1.36 and no hypothesis is rejected (all p-values above 0.7). The variance shift is in the futures surprise, not in the monthly residuals.
+
+`fTestHeteroRank()` asks a different question: do the last $K - r$ shocks have a constant variance at all? It ports the tests in the replication code of @bertsche2022, the portmanteau tests $Q_1$ and $Q_2$ of @lanne2007 and the LM test of @lutkepohl2016, which look for autocorrelation in the squared structural shocks.
+
+::: {.panel-tabset group="language"}
+
+## R
+
+```{r}
+#| label: cv-rank
+map(0:5, \(r) fTestHeteroRank(residuals, cv$B, r = r, lags = 3)) |>
+  list_rbind() |>
+  filter(test != "Q2") |>
+  select(test, r, statistic, df, p_value)
+```
+
+## Python
+
+```python
+rank = pd.concat([tm.fTestHeteroRank(var_result["residuals"], cv["B"], r, lags=3)
+                  for r in range(6)])
+print(rank[rank["test"] != "Q2"][["test", "r", "statistic", "df", "p_value"]].round(4))
+```
+
+:::
+
+Homoskedasticity is rejected for every $r$, down to the shock with the smallest $\lambda$ alone: all six shocks show volatility clustering beyond the two regimes. This does not invalidate $B$, which diagonalises the average covariance of each regime as long as $B$ itself is constant. It does mean that the two-regime model is a simplification, and that the p-values of `fTestHeteroCV()`, which assume independent errors within each regime, are approximate.
+
+### Bootstrap
+
+`fBootstrapHeteroCV()` resamples the residuals within each regime, so the dates stay fixed, re-estimates the VAR and identifies the shock again in every draw. It also returns the $\lambda$'s of every draw.
+
+::: {.panel-tabset group="language"}
+
+## R
+
+```{r}
+#| label: cv-boot
+#| cache: false
+set.seed(2021)
+tic()
+boot_cv <- fBootstrapHeteroCV(
+    y          = finaldata,
+    var_result = var_result,
+    regime     = regime,
+    nboot      = 2000,
+    hor        = hor,
+    nvar       = 1,
+    scale      = 1,
+    n_threads  = 2
+)
+toc()
+
+# lambda_1 and lambda_2 across draws: 5%, 50% and 95% quantiles
+lam_q <- apply(boot_cv$lambda[1:2, ], 1, quantile, probs = c(0.05, 0.5, 0.95))
+colnames(lam_q) <- c("lambda1", "lambda2")
+round(lam_q, 2)
+```
+
+## Python
+
+```python
+t0 = time.perf_counter()
+boot_cv = tm.fBootstrapHeteroCV(
+    y          = finaldata,
+    var_result = var_result,
+    regime     = regime,
+    nboot      = 2000,
+    hor        = hor,
+    nvar       = 1,
+    scale      = 1,
+    n_threads  = 2,
+    seed       = 2021,
+)
+print(f"{time.perf_counter() - t0:.2f} sec elapsed")
+
+# lambda_1 and lambda_2 across draws: 5%, 50% and 95% quantiles
+print(np.round(np.quantile(boot_cv["lambda"][:2], [0.05, 0.5, 0.95], axis=1), 2))
+```
+
+:::
+
+### Impulse Response Functions
+
+::: {.panel-tabset group="language"}
+
+## R
+
+```{r}
+#| label: fig-irf-cv
+#| fig-cap: "IRFs identified from regime dates (23 oil supply event months against all other months), 10% oil price increase on impact (68% and 90% confidence bands)"
+
+fPlotIRF(
+    boot_cv,
+    varnames   = varnames,
+    shocknames = "Oil Shock (Regime Dates)",
+    scale      = 10,
+    facet_ncol = 3
+) +
+  labs(x = NULL, y = NULL)
+```
+
+## Python
+
+```python
+(tm.fPlotIRF(boot_cv, varnames=varnames, shocknames="Oil Shock (Regime Dates)",
+             scale=10, facet_ncol=3)
+ + p9.labs(x="", y=""))
+```
+
+:::
+
+A 10% rise in the oil price lowers world oil production by about 1.3% on impact and raises US consumer prices in the first year. World and US industrial production decline over the following two years.
 
 ## References {.unnumbered}

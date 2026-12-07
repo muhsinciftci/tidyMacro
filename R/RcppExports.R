@@ -1214,6 +1214,20 @@ fHDShock_cpp <- function(y, beta, B, p, c, exog = NULL) {
     .Call(`_tidyMacro_fHDShock_cpp`, y, beta, B, p, c, exog)
 }
 
+#' Heteroskedasticity-Based VAR Identification with Regime Dates
+#'
+#' @export
+fHeteroCV <- function(var_result, regime, hor = 48L, nvar = 1L, scale = 1.0, method = "LL", shock = 1L) {
+    .Call(`_tidyMacro_fHeteroCV`, var_result, regime, hor, nvar, scale, method, shock)
+}
+
+#' Bootstrap for Heteroskedasticity-Based VAR Identification with Regime Dates
+#'
+#' @export
+fBootstrapHeteroCV <- function(y, var_result, regime, nboot = 1000L, hor = 48L, nvar = 1L, scale = 1.0, method = "LL", shock = 1L, conf = 90.0, conf2 = 68.0, n_threads = 0L, verbose = FALSE) {
+    .Call(`_tidyMacro_fBootstrapHeteroCV`, y, var_result, regime, nboot, hor, nvar, scale, method, shock, conf, conf2, n_threads, verbose)
+}
+
 #' Heteroskedasticity-Based VAR Identification (Treatment and Control Months)
 #'
 #' Identifies a structural shock from the change in the variance of a
@@ -1316,6 +1330,26 @@ fHeteroIRF <- function(var_result, Z, adjustu, indsR1, hor, nvar, scale = 10.0, 
 #' @export
 fBootstrapHetero <- function(y, var_result, Z, indsR1, adjustu, nboot = 1000L, blocksize = 0L, hor = 48L, nvar = 1L, scale = 10.0, conf = 90.0, conf2 = 68.0, n_threads = 0L, verbose = FALSE, Zc = NULL, indsR2 = NULL) {
     .Call(`_tidyMacro_fBootstrapHetero`, y, var_result, Z, indsR1, adjustu, nboot, blocksize, hor, nvar, scale, conf, conf2, n_threads, verbose, Zc, indsR2)
+}
+
+#' Identification test for two volatility regimes — internal C++ engine
+#'
+#' Users should call \code{fTestHeteroCV()} instead.
+#'
+#' @keywords internal
+#' @noRd
+fTestHeteroCV_cpp <- function(var_result, regime, estimate_kurtosis = TRUE) {
+    .Call(`_tidyMacro_fTestHeteroCV_cpp`, var_result, regime, estimate_kurtosis)
+}
+
+#' Tests for the number of heteroskedastic shocks — internal C++ engine
+#'
+#' Users should call \code{fTestHeteroRank()} instead.
+#'
+#' @keywords internal
+#' @noRd
+fTestHeteroRank_cpp <- function(u, B, r, lags) {
+    .Call(`_tidyMacro_fTestHeteroRank_cpp`, u, B, r, lags)
 }
 
 #' Historical Decomposition of a VAR Variable

@@ -486,6 +486,46 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// fHeteroCV
+Rcpp::List fHeteroCV(const Rcpp::List& var_result, const Rcpp::IntegerVector& regime, int hor, int nvar, double scale, const std::string& method, int shock);
+RcppExport SEXP _tidyMacro_fHeteroCV(SEXP var_resultSEXP, SEXP regimeSEXP, SEXP horSEXP, SEXP nvarSEXP, SEXP scaleSEXP, SEXP methodSEXP, SEXP shockSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const Rcpp::List& >::type var_result(var_resultSEXP);
+    Rcpp::traits::input_parameter< const Rcpp::IntegerVector& >::type regime(regimeSEXP);
+    Rcpp::traits::input_parameter< int >::type hor(horSEXP);
+    Rcpp::traits::input_parameter< int >::type nvar(nvarSEXP);
+    Rcpp::traits::input_parameter< double >::type scale(scaleSEXP);
+    Rcpp::traits::input_parameter< const std::string& >::type method(methodSEXP);
+    Rcpp::traits::input_parameter< int >::type shock(shockSEXP);
+    rcpp_result_gen = Rcpp::wrap(fHeteroCV(var_result, regime, hor, nvar, scale, method, shock));
+    return rcpp_result_gen;
+END_RCPP
+}
+// fBootstrapHeteroCV
+Rcpp::List fBootstrapHeteroCV(const arma::mat& y, const Rcpp::List& var_result, const Rcpp::IntegerVector& regime, int nboot, int hor, int nvar, double scale, const std::string& method, int shock, double conf, double conf2, int n_threads, bool verbose);
+RcppExport SEXP _tidyMacro_fBootstrapHeteroCV(SEXP ySEXP, SEXP var_resultSEXP, SEXP regimeSEXP, SEXP nbootSEXP, SEXP horSEXP, SEXP nvarSEXP, SEXP scaleSEXP, SEXP methodSEXP, SEXP shockSEXP, SEXP confSEXP, SEXP conf2SEXP, SEXP n_threadsSEXP, SEXP verboseSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::mat& >::type y(ySEXP);
+    Rcpp::traits::input_parameter< const Rcpp::List& >::type var_result(var_resultSEXP);
+    Rcpp::traits::input_parameter< const Rcpp::IntegerVector& >::type regime(regimeSEXP);
+    Rcpp::traits::input_parameter< int >::type nboot(nbootSEXP);
+    Rcpp::traits::input_parameter< int >::type hor(horSEXP);
+    Rcpp::traits::input_parameter< int >::type nvar(nvarSEXP);
+    Rcpp::traits::input_parameter< double >::type scale(scaleSEXP);
+    Rcpp::traits::input_parameter< const std::string& >::type method(methodSEXP);
+    Rcpp::traits::input_parameter< int >::type shock(shockSEXP);
+    Rcpp::traits::input_parameter< double >::type conf(confSEXP);
+    Rcpp::traits::input_parameter< double >::type conf2(conf2SEXP);
+    Rcpp::traits::input_parameter< int >::type n_threads(n_threadsSEXP);
+    Rcpp::traits::input_parameter< bool >::type verbose(verboseSEXP);
+    rcpp_result_gen = Rcpp::wrap(fBootstrapHeteroCV(y, var_result, regime, nboot, hor, nvar, scale, method, shock, conf, conf2, n_threads, verbose));
+    return rcpp_result_gen;
+END_RCPP
+}
 // fHeteroIRF
 Rcpp::List fHeteroIRF(const Rcpp::List& var_result, const arma::mat& Z, const arma::ivec& adjustu, const arma::ivec& indsR1, int hor, int nvar, double scale, Rcpp::Nullable<arma::mat> Zc, Rcpp::Nullable<Rcpp::IntegerVector> indsR2);
 RcppExport SEXP _tidyMacro_fHeteroIRF(SEXP var_resultSEXP, SEXP ZSEXP, SEXP adjustuSEXP, SEXP indsR1SEXP, SEXP horSEXP, SEXP nvarSEXP, SEXP scaleSEXP, SEXP ZcSEXP, SEXP indsR2SEXP) {
@@ -528,6 +568,33 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< Rcpp::Nullable<arma::mat> >::type Zc(ZcSEXP);
     Rcpp::traits::input_parameter< Rcpp::Nullable<Rcpp::IntegerVector> >::type indsR2(indsR2SEXP);
     rcpp_result_gen = Rcpp::wrap(fBootstrapHetero(y, var_result, Z, indsR1, adjustu, nboot, blocksize, hor, nvar, scale, conf, conf2, n_threads, verbose, Zc, indsR2));
+    return rcpp_result_gen;
+END_RCPP
+}
+// fTestHeteroCV_cpp
+Rcpp::List fTestHeteroCV_cpp(const Rcpp::List& var_result, const Rcpp::IntegerVector& regime, bool estimate_kurtosis);
+RcppExport SEXP _tidyMacro_fTestHeteroCV_cpp(SEXP var_resultSEXP, SEXP regimeSEXP, SEXP estimate_kurtosisSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const Rcpp::List& >::type var_result(var_resultSEXP);
+    Rcpp::traits::input_parameter< const Rcpp::IntegerVector& >::type regime(regimeSEXP);
+    Rcpp::traits::input_parameter< bool >::type estimate_kurtosis(estimate_kurtosisSEXP);
+    rcpp_result_gen = Rcpp::wrap(fTestHeteroCV_cpp(var_result, regime, estimate_kurtosis));
+    return rcpp_result_gen;
+END_RCPP
+}
+// fTestHeteroRank_cpp
+Rcpp::NumericVector fTestHeteroRank_cpp(const arma::mat& u, const arma::mat& B, int r, int lags);
+RcppExport SEXP _tidyMacro_fTestHeteroRank_cpp(SEXP uSEXP, SEXP BSEXP, SEXP rSEXP, SEXP lagsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::mat& >::type u(uSEXP);
+    Rcpp::traits::input_parameter< const arma::mat& >::type B(BSEXP);
+    Rcpp::traits::input_parameter< int >::type r(rSEXP);
+    Rcpp::traits::input_parameter< int >::type lags(lagsSEXP);
+    rcpp_result_gen = Rcpp::wrap(fTestHeteroRank_cpp(u, B, r, lags));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -987,8 +1054,12 @@ static const R_CallMethodDef CallEntries[] = {
     {"_tidyMacro_fHDIV", (DL_FUNC) &_tidyMacro_fHDIV, 6},
     {"_tidyMacro_fBootstrapHDIV", (DL_FUNC) &_tidyMacro_fBootstrapHDIV, 12},
     {"_tidyMacro_fHDShock_cpp", (DL_FUNC) &_tidyMacro_fHDShock_cpp, 6},
+    {"_tidyMacro_fHeteroCV", (DL_FUNC) &_tidyMacro_fHeteroCV, 7},
+    {"_tidyMacro_fBootstrapHeteroCV", (DL_FUNC) &_tidyMacro_fBootstrapHeteroCV, 13},
     {"_tidyMacro_fHeteroIRF", (DL_FUNC) &_tidyMacro_fHeteroIRF, 9},
     {"_tidyMacro_fBootstrapHetero", (DL_FUNC) &_tidyMacro_fBootstrapHetero, 16},
+    {"_tidyMacro_fTestHeteroCV_cpp", (DL_FUNC) &_tidyMacro_fTestHeteroCV_cpp, 3},
+    {"_tidyMacro_fTestHeteroRank_cpp", (DL_FUNC) &_tidyMacro_fTestHeteroRank_cpp, 4},
     {"_tidyMacro_fHistDec", (DL_FUNC) &_tidyMacro_fHistDec, 4},
     {"_tidyMacro_fLP_cpp", (DL_FUNC) &_tidyMacro_fLP_cpp, 13},
     {"_tidyMacro_fLPDID_cpp", (DL_FUNC) &_tidyMacro_fLPDID_cpp, 15},

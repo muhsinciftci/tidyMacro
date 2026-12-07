@@ -98,7 +98,7 @@ div.csl-indent {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-de63f62b328812d8e578a4d74e282472.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-4dc7a0a1c379dfe597de3776b2e979c6.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-a4092c1087c172b3bccc17a2ebff53b2.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -208,8 +208,8 @@ window.Quarto = {
 <span class="menu-text">FAQ</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="./pay_it_forward.html"> 
-<span class="menu-text">Pay It Forward</span></a>
+    <a class="nav-link" href="./save_children.html"> 
+<span class="menu-text">Save Children</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="./about.html"> 
@@ -1016,6 +1016,26 @@ Jorda, Oscar, and Alan M. Taylor. 2025. <span>“Local <span>Projections</span>.
 Mian, Atif, Amir Sufi, and Emil Verner. 2017. <span>“Household Debt and Business Cycles Worldwide.”</span> <em>The Quarterly Journal of Economics</em> 132 (4): 1755–817. <a href="https://doi.org/10.1093/qje/qjx017">https://doi.org/10.1093/qje/qjx017</a>.
 </div>
 </div></section></div></main> <!-- /main -->
+<script>
+// Quarto marks the first navbar link that also appears in the sidebar as
+// active. The sidebar's "Main" entry is index.qmd, so Home would be
+// highlighted on every page; highlight the link to the current page instead.
+document.addEventListener("DOMContentLoaded", function () {
+  var norm = function (p) {
+    return p.replace(/index\.html$/, "").replace(/\.html$/, "").replace(/\/$/, "");
+  };
+  var here = norm(window.location.pathname);
+  document.querySelectorAll("#quarto-header .navbar-nav .nav-link").forEach(function (a) {
+    var on = norm(new URL(a.href, window.location.href).pathname) === here;
+    a.classList.toggle("active", on);
+    if (on) {
+      a.setAttribute("aria-current", "page");
+    } else {
+      a.removeAttribute("aria-current");
+    }
+  });
+});
+</script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
