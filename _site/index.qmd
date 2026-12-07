@@ -3,6 +3,9 @@
 subtitle: "High-Performance Vector Autoregressions and Local Projections in R and Python"
 image: social-card.png
 image-alt: "tidyMacro hex logo"
+include-in-header:
+  text: |
+    <link href="./logo.png" rel="icon" type="image/png">
 source: visual
 editor: visual
 number-sections: false

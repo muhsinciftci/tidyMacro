@@ -42,7 +42,8 @@ website:
   repo-url: https://github.com/muhsinciftci/tidyMacro
   repo-subdir: _site
   repo-actions: [edit, issue]
-  favicon: logo.png
+  # no site-wide favicon: the browser-tab icon is set on the home page only
+  # (include-in-header in index.qmd)
 
   # Link previews (LinkedIn, X, Slack, WhatsApp). Only the home page has a
   # preview picture (image: social-card.png in index.qmd); the other pages
