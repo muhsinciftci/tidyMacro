@@ -1,0 +1,405 @@
+---
+title: "Local Projections with Recursive (Cholesky) Identification"
+subtitle: "The LP counterpart of a Cholesky VAR, following Jordà and Taylor (2025)"
+editor: visual
+bibliography: references.bib
+editor_options:
+  chunk_output_type: console
+---
+
+```{r, include=FALSE}
+knitr::opts_chunk$set(
+    collapse = TRUE,
+    comment = "#>",
+    out.width = "100%"
+)
+```
+
+## Overview
+
+A local projection does not need an external shock series. @jorda2025 list recursive identification among the traditional VAR schemes that carry over to LPs: to mimic a Cholesky VAR, add the **contemporaneous values of the variables ordered before the shock** to the controls, together with lags of **all** system variables. In large samples the Cholesky VAR and this LP recover the same impulse responses [@plagborg-møller2021]; in small samples they differ.
+
+This chapter estimates a textbook monetary policy system both ways with `fLP()` and `fVAR()`, shows where the two coincide exactly in the sample, and checks the numbers against independent software. Formula conventions (`..macros`, `l()`, multi-band `conf`) are documented in the [syntax primer](05_2_LP_Syntax.html).
+
+------------------------------------------------------------------------
+
+## Model and identification
+
+Let $w_t = (x_t',\, r_t,\, z_t')'$, where $x_t$ collects the variables ordered **before** the shock variable $r_t$ and $z_t$ those ordered **after** it. The reduced-form VAR($p$) is
+
+$$w_t = c + A_1 w_{t-1} + \cdots + A_p w_{t-p} + u_t, \qquad \Sigma = PP', \quad P \text{ lower triangular}.$$
+
+The Cholesky shock to $r_t$ is the part of $u_{r,t}$ orthogonal to $u_{x,t}$. Its responses are $\Theta_h e_r = \Phi_h P e_r$, scaled so that $r_t$ rises by one unit on impact (the unit effect normalisation of @stockwatson2018).
+
+The recursive LP regresses the outcome directly on $r_t$, holding fixed what the ordering says the shock cannot move within the period:
+
+$$y_{t+h} = \alpha_h + \beta_h\, r_t + \gamma_h' x_t + \sum_{j=1}^{p} \delta_{h,j}'\, w_{t-j} + v_{t+h}, \qquad h = 0, 1, \dots, H.$$
+
+- $x_t$ enters **contemporaneously**: the shock may not move these variables on impact, and they may move $r_t$.
+- $z_t$ enters **only with lags**: it may respond to the shock within the period.
+- $\beta_h$ is the response of $y$ at horizon $h$ to a shock that raises $r_t$ by one unit.
+
+By Frisch–Waugh–Lovell, $\beta_0$ is the projection of $u_{y,t}$ on the part of $u_{r,t}$ orthogonal to $u_{x,t}$, which is exactly the Cholesky impact ratio $P_{yr}/P_{rr}$. The LP and the VAR therefore agree **exactly** at $h = 0$ when they use the same lags and the same sample. At longer horizons the VAR iterates the dynamics forward from its $p$ lags, while the LP estimates each horizon directly, so the two drift apart in finite samples.
+
+------------------------------------------------------------------------
+
+## Setup
+
+::: {.panel-tabset group="language"}
+## R
+
+```{r}
+#| label: setup
+library(tidyverse)
+library(tidyMacro)
+library(zoo)
+
+set_theme(fThemeTidyMacro())
+```
+
+## Python
+
+``` python
+import numpy as np
+import pandas as pd
+import plotnine as p9
+import tidyMacro as tm
+
+tm.fSetTidyMacroTheme()
+```
+:::
+
+------------------------------------------------------------------------
+
+## Data
+
+The `JordaTaylor2025` quarterly data set holds U.S. log real GDP, log CPI and the short-term interest rate. The system is the classic monetary policy ordering: output and prices are slow-moving and do not react to the policy rate within the quarter, the rate is ordered last. Both logs are multiplied by 100, so responses are in percent; the rate is in percentage points. The sample, 1960Q1–2007Q4, ends before the zero lower bound.
+
+::: {.panel-tabset group="language"}
+## R
+
+```{r}
+#| label: data
+data("JordaTaylor2025")
+
+mp <- JordaTaylor2025 |>
+    mutate(Date = as.Date(as.yearqtr(Date, format = "%YQ%q"))) |>
+    filter(Date >= "1960-01-01", Date <= "2007-10-01") |>
+    transmute(
+        Date,
+        GDP  = 100 * lGDP,
+        CPI  = 100 * logCPI,
+        STIR
+    )
+
+mp |> head()
+```
+
+## Python
+
+``` python
+JordaTaylor2025 = tm.load_data("JordaTaylor2025")
+
+jt = JordaTaylor2025.assign(
+    Date=pd.PeriodIndex(JordaTaylor2025["Date"], freq="Q").to_timestamp())
+jt = jt[(jt["Date"] >= "1960-01-01") & (jt["Date"] <= "2007-10-01")]
+
+mp = pd.DataFrame({
+    "Date": jt["Date"],
+    "GDP":  100 * jt["lGDP"],
+    "CPI":  100 * jt["logCPI"],
+    "STIR": jt["STIR"],
+}).reset_index(drop=True)
+
+mp.head()
+```
+:::
+
+::: {.panel-tabset group="language"}
+## R
+
+```{r}
+#| label: fig-chol-data
+#| fig-cap: "Variables of the recursive system, 1960Q1–2007Q4"
+mp |>
+    pivot_longer(-Date, names_to = "variable") |>
+    mutate(variable = factor(variable, levels = c("GDP", "CPI", "STIR"))) |>
+    ggplot(aes(x = Date, y = value)) +
+    geom_line(linewidth = 0.7) +
+    facet_wrap(~ variable, scales = "free", ncol = 3) +
+    labs(x = NULL, y = NULL)
+```
+
+## Python
+
+``` python
+long = mp.melt(id_vars="Date", var_name="variable")
+long["variable"] = pd.Categorical(long["variable"], categories=["GDP", "CPI", "STIR"])
+
+(p9.ggplot(long, p9.aes(x="Date", y="value"))
+ + p9.geom_line(size=0.7)
+ + p9.facet_wrap("variable", scales="free", ncol=3)
+ + p9.labs(x="", y=""))
+```
+:::
+
+------------------------------------------------------------------------
+
+## 1 · The recursive LP
+
+The ordering is written into the formula. `STIR` is the shock; `GDP` and `CPI`, ordered before it, enter contemporaneously through the `..slow` macro; four lags of all three variables enter through `l(..endo, 1:4)`. With a vector LHS, one call projects every variable of the system. There are no variables ordered after the shock here; if there were, they would enter only through `l(..endo, 1:4)`.
+
+The Newey–West bandwidth is the classic Jordà rule, $h$ (`nw_lags = 0`, `nw_offset = 0`), as in the [next chapter](05_3_LP_Exo_IV.html).
+
+::: {.panel-tabset group="language"}
+## R
+
+```{r}
+#| label: lp-chol
+endo <- c("GDP", "CPI", "STIR")   # system, in causal order
+slow <- c("GDP", "CPI")           # ordered before the shock
+
+lp_chol <- fLP(
+    c(GDP, CPI, STIR) ~ STIR + ..slow + l(..endo, 1:4),
+    data      = mp,
+    horizons  = 20,
+    shock     = "STIR",
+    conf      = c(90, 68),
+    nw_lags   = 0,
+    nw_offset = 0,          # bandwidth = h (Jordà 2005)
+    n_threads = 1
+)
+
+lp_chol
+```
+
+## Python
+
+``` python
+endo = ["GDP", "CPI", "STIR"]   # system, in causal order
+slow = ["GDP", "CPI"]           # ordered before the shock
+
+lp_chol = tm.fLP(
+    "c(GDP, CPI, STIR) ~ STIR + ..slow + l(..endo, 1:4)",
+    data      = mp,
+    horizons  = 20,
+    shock     = "STIR",
+    conf      = [90, 68],
+    nw_lags   = 0,
+    nw_offset = 0,          # bandwidth = h (Jordà 2005)
+    n_threads = 1,
+)
+
+lp_chol
+```
+:::
+
+::: {.panel-tabset group="language"}
+## R
+
+```{r}
+#| label: fig-lp-chol
+#| fig-cap: "Recursive LP: responses to a shock that raises the short rate by one percentage point on impact (68% and 90% Newey–West bands)"
+fPlotIRF(lp_chol, facet_ncol = 3) +
+    labs(y = NULL)
+```
+
+## Python
+
+``` python
+(tm.fPlotIRF(lp_chol, facet_ncol=3)
+ + p9.labs(y=""))
+```
+:::
+
+At $h = 0$ the responses of `GDP` and `CPI` are zero and the response of `STIR` is one, with degenerate bands: the outcome is itself a regressor, so the impact restrictions hold by construction, exactly as in the Cholesky VAR.
+
+::: callout-note
+## Levels or long differences give the same answer here
+
+With `cumulative = TRUE` the outcome becomes $y_{t+h} - y_{t-1}$. Because $y_{t-1}$ is already among the controls (`l(..endo, 1:4)` contains each variable's own first lag), subtracting it only shifts that control's coefficient: $\beta_h$ and its standard error are identical in the two specifications. The choice between levels and long differences matters when the own lag is *not* a control, as in the [next chapter](05_3_LP_Exo_IV.html).
+:::
+
+------------------------------------------------------------------------
+
+## 2 · The Cholesky VAR counterpart
+
+The same system as a VAR(4) with a constant, identified with the lower-triangular Cholesky factor. `normalize` rescales the responses so that `STIR` rises by one percentage point on impact — the units of the LP — and applies the scaling to every bootstrap draw with that draw's own impact response (see [Short-run restrictions](01_SR.html)).
+
+::: {.panel-tabset group="language"}
+## R
+
+```{r}
+#| label: var-chol
+y <- mp |> select(all_of(endo)) |> as.matrix()
+
+var_chol  <- fVAR(y, p = 4, c = 1)
+S         <- t(chol(var_chol$sigma))          # lower triangular
+point_irf <- fCholeskyIRF(fWoldIRF(var_chol, horizon = 20), S)
+
+boot_chol <- fBootstrapChol(
+    y          = y,
+    var_result = var_chol,
+    nboot      = 1000,
+    horizon    = 20,
+    conf       = 90,
+    conf2      = 68,
+    bootscheme = "residual",
+    n_threads  = 2
+)
+
+irf_var <- fIRF(
+    point_irf,
+    bands      = boot_chol,
+    varnames   = endo,
+    shocknames = endo,
+    normalize  = list(variable = "STIR", shock = "STIR", size = 1)
+)
+```
+
+## Python
+
+``` python
+y = mp[endo].to_numpy()
+
+var_chol  = tm.fVAR(y, 4, 1)
+S         = np.linalg.cholesky(var_chol["sigma"])   # lower triangular
+point_irf = tm.fCholeskyIRF(tm.fWoldIRF(var_chol, horizon=20), S)
+
+boot_chol = tm.fBootstrapChol(
+    y          = y,
+    var_result = var_chol,
+    nboot      = 1000,
+    horizon    = 20,
+    conf       = 90,
+    conf2      = 68,
+    bootscheme = "residual",
+    n_threads  = 2,
+)
+
+irf_var = tm.fIRF(
+    point_irf,
+    bands      = boot_chol,
+    varnames   = endo,
+    shocknames = endo,
+    normalize  = {"variable": "STIR", "shock": "STIR", "size": 1},
+)
+```
+:::
+
+------------------------------------------------------------------------
+
+## 3 · LP versus VAR
+
+Both results are in the same tidy format, so one `fPlotIRF()` call overlays them; argument names become the legend labels.
+
+::: {.panel-tabset group="language"}
+## R
+
+```{r}
+#| label: fig-lp-vs-var
+#| fig-cap: "Recursive LP versus Cholesky VAR(4): responses to a one percentage point rise in the short rate (68% and 90% bands)"
+fPlotIRF(`LP` = lp_chol, `VAR(4)` = irf_var, facet_ncol = 3) +
+    labs(y = NULL)
+```
+
+## Python
+
+``` python
+(tm.fPlotIRF(**{"LP": lp_chol, "VAR(4)": irf_var}, facet_ncol=3)
+ + p9.labs(y=""))
+```
+:::
+
+The two estimators agree closely over the first year and then part ways. The VAR extrapolates the dynamics of its four lags: its responses are smooth, and after the first quarter its interest rate response decays steadily toward zero. The LP re-estimates every horizon, so its responses are noisier and its bands wider; its interest rate response turns negative after about two and a half years, and its GDP response is back near zero by the end of the fifth year while the VAR's stays clearly negative. The price response shows the gap most clearly: in the VAR, prices rise and stay above baseline over the whole five years (the familiar *price puzzle*), whereas in the LP they turn negative after about two and a half years. Which one to trust is the bias–variance trade-off discussed in the [LP primer](05_1_LP_Primer.html): the LP has lower bias when the VAR's lag length is too short, the VAR is more precise when it is not [@li2024a; @olea2025].
+
+### Where the two coincide exactly
+
+Two equalities hold in the sample, not only asymptotically:
+
+- **Impact ($h = 0$).** The LP equals the normalised Cholesky impact response of a VAR with the same $p$ lags, for any ordering (the Frisch–Waugh–Lovell argument above).
+- **One step ahead ($h = 1$), shock ordered last.** The $h = 1$ projection on $r_t$, $x_t$ and $p$ lags is a regression of $w_{t+1}$ on $w_t, \dots, w_{t-p}$ — the equation of a VAR($p+1$), estimated on the same dates. With nothing ordered after the shock, the LP at $h = 1$ therefore equals the Cholesky response of a **VAR($p+1$)**. With variables ordered after the shock this second equality no longer holds exactly.
+
+::: {.panel-tabset group="language"}
+## R
+
+```{r}
+#| label: exact-equalities
+var5  <- fVAR(y, p = 5, c = 1)
+irf5  <- fCholeskyIRF(fWoldIRF(var5, horizon = 20), t(chol(var5$sigma)))
+
+# Responses to the STIR shock, normalised to a unit impact on STIR
+unit_irf <- function(irf) t(irf[, 3, ] / irf[3, 3, 1])
+
+h_show <- c(0, 1, 2, 4, 8, 12)
+
+data.frame(
+    horizon  = h_show,
+    LP       = lp_chol$irfs[h_show + 1, "GDP"],
+    `VAR(4)` = unit_irf(point_irf)[h_show + 1, 1],
+    `VAR(5)` = unit_irf(irf5)[h_show + 1, 1],
+    check.names = FALSE,
+    row.names   = NULL
+) |>
+    round(5)
+
+# Largest gap over all three responses
+c(`h = 0, LP vs VAR(4)` = max(abs(lp_chol$irfs[1, ] - unit_irf(point_irf)[1, ])),
+  `h = 1, LP vs VAR(5)` = max(abs(lp_chol$irfs[2, ] - unit_irf(irf5)[2, ])))
+```
+
+## Python
+
+``` python
+var5 = tm.fVAR(y, 5, 1)
+irf5 = tm.fCholeskyIRF(tm.fWoldIRF(var5, horizon=20), np.linalg.cholesky(var5["sigma"]))
+
+# Responses to the STIR shock, normalised to a unit impact on STIR
+def unit_irf(irf):
+    irf = np.asarray(irf)
+    return (irf[:, 2, :] / irf[2, 2, 0]).T
+
+h_show = [0, 1, 2, 4, 8, 12]
+
+print(pd.DataFrame({
+    "horizon": h_show,
+    "LP":      lp_chol.irfs["GDP"].to_numpy()[h_show],
+    "VAR(4)":  unit_irf(point_irf)[h_show, 0],
+    "VAR(5)":  unit_irf(irf5)[h_show, 0],
+}).round(5))
+
+# Largest gap over all three responses
+lp_irfs = lp_chol.irfs.to_numpy()
+{"h = 0, LP vs VAR(4)": np.abs(lp_irfs[0] - unit_irf(point_irf)[0]).max(),
+ "h = 1, LP vs VAR(5)": np.abs(lp_irfs[1] - unit_irf(irf5)[1]).max()}
+```
+:::
+
+The LP matches the VAR(4) at $h = 0$ and the VAR(5) at $h = 1$ up to rounding error (differences of order $10^{-11}$ or smaller). With the rate ordered last, the impact equality is the trivial one (zeros for GDP and CPI, one for the rate); the $h = 1$ equality is not. From $h = 2$ on, no VAR reproduces the LP exactly.
+
+------------------------------------------------------------------------
+
+## 4 · Cross-check with other software
+
+The point estimates and standard errors above were reproduced outside `tidyMacro`, with the same data, sample, regressors and Newey–West bandwidth $h$:
+
+| Quantity | Reference implementation | Max. abs. difference (all variables, $h = 0,\dots,20$) |
+|---|---|---|
+| LP coefficients $\beta_h$ | R `lm()` | $< 10^{-12}$ |
+| LP Newey–West SE | R `sandwich::NeweyWest(lag = h, prewhite = FALSE, adjust = FALSE)` | $< 10^{-10}$ |
+| LP coefficients $\beta_h$ | Python `statsmodels` `OLS` | $< 10^{-12}$ |
+| LP Newey–West SE | Python `statsmodels` `OLS(cov_type = "HAC", maxlags = h)` | $< 10^{-10}$ |
+| VAR(4) and VAR(5) Cholesky IRFs, unit-normalised | Python `statsmodels` `VAR(...).irf().orth_irfs` | $< 10^{-9}$ |
+| LP and VAR point estimates, LP standard errors | `tidyMacro` for Python vs `tidyMacro` for R | $< 10^{-9}$ |
+
+The standard errors carry no degrees-of-freedom correction ($T$ rather than $T-k$ in the denominator), which is what `adjust = FALSE` in `sandwich` and the default `use_correction = False` in `statsmodels` select. Bootstrap bands depend on the random draws and are not part of the comparison.
+
+------------------------------------------------------------------------
+
+## Summary
+
+- Recursive identification in an LP needs no new machinery: put the shock variable on the right-hand side, add the contemporaneous values of the variables ordered before it, and control for lags of the whole system [@jorda2025].
+- At impact the LP and the Cholesky VAR are numerically identical; with the shock ordered last, the LP at $h = 1$ equals a VAR with one more lag. Beyond that they agree only asymptotically [@plagborg-møller2021].
+- `fPlotIRF()` overlays the LP and the unit-normalised VAR in one call, which makes the horizon at which the two methods diverge easy to see.
+
+## References {.unnumbered}

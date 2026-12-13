@@ -122,6 +122,8 @@ On the replication pages each code chunk has an **R** and a **Python** tab; the 
 
 8.  **Local Projections**
 
+    - Local projections with recursive (Cholesky) identification
+      - Comparison with the Cholesky VAR, following @jorda2025 and @plagborg-møller2021
     - Local projections with Exogenous Shocks
       - Replicaion: @jorda2025
     - Local projections IV

@@ -21,6 +21,7 @@ project:
     - 04_3_Sign_ExternalIV.qmd
     - 05_1_LP_Primer.qmd
     - 05_2_LP_Syntax.qmd
+    - 05_2b_LP_Cholesky.qmd
     - 05_3_LP_Exo_IV.qmd
     - 05_4_LP_NL_StateDep.qmd
     - 06_LP_Panel.qmd
@@ -126,6 +127,9 @@ website:
       - href: 05_2_LP_Syntax.qmd
         text: LP Syntax Primer
         
+      - href: 05_2b_LP_Cholesky.qmd
+        text: LP with Cholesky Identification
+
       - href: 05_3_LP_Exo_IV.qmd
         text: LP with Exogenous Shocks and IV
 
